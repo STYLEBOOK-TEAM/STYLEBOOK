@@ -37,13 +37,82 @@ public class EmailService {
     @Value("${stylebook.app.name}")
     private String appName;
 
-    @Value("${sendgrid.api.key}")
+    @Value("${sendgrid.api.key:}")
     private String sendGridApiKey;
 
-    @Value("${sendgrid.from.address}")
+    /** The "from" address. Must be a sender your email provider has verified. */
+    @Value("${stylebook.email.from}")
     private String fromAddress;
 
+    /** console (default) | brevo | sendgrid. Chosen with the EMAIL_PROVIDER variable. */
+    @Value("${stylebook.email.provider:console}")
+    private String provider;
+
+    @Value("${stylebook.demo-mode:false}")
+    private boolean demoMode;
+
+    @Value("${brevo.api.key:}")
+    private String brevoApiKey;
+
     private static final String SENDGRID_API_URL = "https://api.sendgrid.com/v3/mail/send";
+    private static final String BREVO_API_URL = "https://api.brevo.com/v3/smtp/email";
+
+    /**
+     * The single place every outgoing email goes through. The provider is picked by the
+     * EMAIL_PROVIDER variable, so switching provider never means touching the code that builds
+     * the messages (OTP, password reset, receipts).
+     */
+    private void send(String to, String subject, String textBody) {
+        String chosen = provider == null ? "console" : provider.trim().toLowerCase();
+        switch (chosen) {
+            case "brevo" -> sendViaBrevo(to, subject, textBody);
+            case "sendgrid" -> sendViaSendGrid(to, subject, textBody);
+            default -> sendToConsole(to, subject, textBody);
+        }
+    }
+
+    /**
+     * No provider configured: nothing is sent. In demo mode the whole message is printed in the
+     * terminal, so you can read the sign-up code while testing. Outside demo mode only a warning
+     * is logged, so verification codes never end up in production logs.
+     */
+    private void sendToConsole(String to, String subject, String textBody) {
+        if (demoMode) {
+            log.info("[Email:console] To: {} | Subject: {}\n{}", to, subject, textBody);
+        } else {
+            log.warn("EMAIL_PROVIDER is 'console', so '{}' for {} was NOT sent. "
+                    + "Set EMAIL_PROVIDER=brevo and BREVO_API_KEY.", subject, to);
+        }
+    }
+
+    /** Posts one plain-text message to Brevo's transactional email API. */
+    private void sendViaBrevo(String to, String subject, String textBody) {
+        if (brevoApiKey == null || brevoApiKey.isBlank()) {
+            log.error("EMAIL_PROVIDER is 'brevo' but BREVO_API_KEY is not set: '{}' for {} was NOT sent",
+                    subject, to);
+            return;
+        }
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.setAccept(List.of(MediaType.APPLICATION_JSON));
+        headers.set("api-key", brevoApiKey);
+
+        Map<String, Object> payload = Map.of(
+            "sender", Map.of("name", appName, "email", fromAddress),
+            "to", List.of(Map.of("email", to)),
+            "subject", subject,
+            "textContent", textBody
+        );
+
+        try {
+            ResponseEntity<String> response = restTemplate.postForEntity(
+                    BREVO_API_URL, new HttpEntity<>(payload, headers), String.class);
+            log.info("Brevo accepted '{}' for {} ({})", subject, to, response.getStatusCode());
+        } catch (RestClientException ex) {
+            log.error("Brevo rejected '{}' for {}: {}", subject, to, ex.getMessage());
+        }
+    }
 
     /**
      * Posts one plain-text message to SendGrid.
@@ -92,7 +161,7 @@ public class EmailService {
             "The " + appName + " Team\n" +
             appName + " — Book your next look in seconds";
 
-        sendViaSendGrid(user.getEmail(), subject, body);
+        send(user.getEmail(), subject, body);
     }
 
     public void sendVerificationEmail(User user) {
@@ -105,7 +174,7 @@ public class EmailService {
             "If you did not create an account, please ignore this email.\n\n" +
             "The StyleBook Team";
 
-        sendViaSendGrid(user.getEmail(), subject, body);
+        send(user.getEmail(), subject, body);
     }
 
     /**
@@ -126,7 +195,7 @@ public class EmailService {
             "you can safely ignore this message — your password will remain unchanged.\n\n" +
             "The " + appName + " Team";
 
-        sendViaSendGrid(user.getEmail(), subject, body);
+        send(user.getEmail(), subject, body);
     }
 
     /**
@@ -157,7 +226,7 @@ public class EmailService {
             "Thanks for using " + appName + ",\n" +
             "The " + appName + " Team";
 
-        sendViaSendGrid(toEmail, subject, body);
+        send(toEmail, subject, body);
     }
 
     public void sendBookingConfirmationEmail(String toEmail, String customerName,
@@ -174,7 +243,7 @@ public class EmailService {
             "We look forward to seeing you!\n\n" +
             "The StyleBook Team";
 
-        sendViaSendGrid(toEmail, subject, body);
+        send(toEmail, subject, body);
     }
 
     public void sendBookingCancellationEmail(String toEmail, String customerName,
@@ -187,6 +256,6 @@ public class EmailService {
             "You can rebook anytime through the StyleBook app.\n\n" +
             "The StyleBook Team";
 
-        sendViaSendGrid(toEmail, subject, body);
+        send(toEmail, subject, body);
     }
 }
