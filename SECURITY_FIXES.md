@@ -13,6 +13,7 @@ review them with `git diff` before you commit.
 | 6 | Free upgrade to paid plans | Upgrades/choosing a paid plan only in demo mode | ShopService, AuthService |
 | 7 | Write endpoints under /api/shops and /api/posts were open to unauthenticated requests | Only GET is public there | SecurityConfig |
 | 8 | CORS wildcard + credentials; error text leaked | Credentials off; unexpected-error details removed | SecurityConfig, GlobalExceptionHandler |
+| 9 | No limit on how fast one address could hit login/sign-up/code endpoints | Per-IP rate limiting, answers 429 with Retry-After | RateLimitFilter, application.properties |
 
 ## Environment variables
 
@@ -33,4 +34,12 @@ removed by turning demo mode off. Delete those users (and their shops) before go
 
 - SMS verification and a verified SendGrid sending domain
 - Real Paystack/Hubtel payments (replaces the simulated checkout)
-- Rate limiting by IP (a good next step)
+- Per-account login lockout (rate limiting is per IP; a spread-out attack on one account is only slowed by the 5-code limit)
+
+## Rate limiting notes
+
+- Limits per IP: login 20/min, sign-up 20 per 10 min, verify/resend/forgot/reset 15 per 10 min, everything else under /api 1000/min.
+- Limits are generous on purpose: many phones in Ghana share one public IP through their carrier.
+- Counters are in memory (reset on restart, not shared between several app copies).
+- `RATE_LIMIT_ENABLED=false` switches it off (e.g. for load tests). Default is on.
+- Behind Railway the real address comes from the LAST X-Forwarded-For entry. After deploying, test once from your phone on mobile data to confirm users are not all sharing one counter.
