@@ -31,7 +31,7 @@ public class NotificationController {
 
     @GetMapping
     public ResponseEntity<Map<String, Object>> listNotifications(
-            @RequestParam UUID userId,
+            @AuthenticationPrincipal UUID userId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(required = false) Boolean unread) {
@@ -49,17 +49,19 @@ public class NotificationController {
     }
 
     @GetMapping("/unread-count")
-    public ResponseEntity<Map<String, Long>> unreadCount(@RequestParam UUID userId) {
+    public ResponseEntity<Map<String, Long>> unreadCount(@AuthenticationPrincipal UUID userId) {
         return ResponseEntity.ok(Map.of("unreadCount", notificationService.countUnread(userId)));
     }
 
     @PatchMapping("/{id}/read")
-    public ResponseEntity<NotificationDTO> markRead(@PathVariable UUID id) {
-        return ResponseEntity.ok(NotificationDTO.from(notificationService.markAsRead(id)));
+    public ResponseEntity<NotificationDTO> markRead(
+            @AuthenticationPrincipal UUID userId,
+            @PathVariable UUID id) {
+        return ResponseEntity.ok(NotificationDTO.from(notificationService.markAsRead(userId, id)));
     }
 
     @PatchMapping("/mark-all-read")
-    public ResponseEntity<Map<String, Integer>> markAllRead(@RequestParam UUID userId) {
+    public ResponseEntity<Map<String, Integer>> markAllRead(@AuthenticationPrincipal UUID userId) {
         int updated = notificationService.markAllAsRead(userId);
         return ResponseEntity.ok(Map.of("updated", updated));
     }
@@ -101,8 +103,10 @@ public class NotificationController {
 
     /** Stops push to this device. Called on sign-out. */
     @DeleteMapping("/devices")
-    public ResponseEntity<Void> unregisterDevice(@RequestParam String token) {
-        userDeviceService.unregister(token);
+    public ResponseEntity<Void> unregisterDevice(
+            @AuthenticationPrincipal UUID userId,
+            @RequestParam String token) {
+        userDeviceService.unregister(userId, token);
         return ResponseEntity.noContent().build();
     }
 }

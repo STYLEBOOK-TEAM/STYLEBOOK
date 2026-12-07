@@ -15,6 +15,11 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class ShopService {
+
+    /** See AuthService: demo mode keeps the simulated checkout working. */
+    @org.springframework.beans.factory.annotation.Value("${stylebook.demo-mode:false}")
+    private boolean demoMode;
+
     private final ShopRepository shopRepository;
     private final UserRepository userRepository;
     private final ServiceRepository serviceRepository;
@@ -117,6 +122,11 @@ public class ShopService {
             newPlan = Shop.SubscriptionPlan.valueOf(plan.toUpperCase());
         } catch (Exception e) {
             throw new RuntimeException("Unknown plan: " + plan);
+        }
+        // Until real payments (Paystack / Hubtel) are wired in, a paid plan can't be granted
+        // by simply asking for it. Staying on the current plan or dropping to FREE is fine.
+        if (!demoMode && newPlan != Shop.SubscriptionPlan.FREE && newPlan != shop.getPlan()) {
+            throw new RuntimeException("Plan upgrades are not available yet. Online payment is coming soon.");
         }
         shop.setPlan(newPlan);
         shopRepository.save(shop);

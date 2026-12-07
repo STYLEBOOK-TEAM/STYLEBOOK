@@ -5,6 +5,7 @@ import com.stylebook.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.annotation.Order;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -21,6 +22,7 @@ import java.time.LocalTime;
  * Images are hand-picked files served from the backend's own /uploads folder.
  */
 @Component
+@ConditionalOnProperty(name = "stylebook.demo-mode", havingValue = "true")
 @Order(2)
 @RequiredArgsConstructor
 public class DemoDataSeeder implements CommandLineRunner {
