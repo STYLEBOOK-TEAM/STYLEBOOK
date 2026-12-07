@@ -101,9 +101,13 @@ public class NotificationService {
     }
 
     @Transactional
-    public Notification markAsRead(UUID notificationId) {
+    public Notification markAsRead(UUID userId, UUID notificationId) {
         Notification notification = notificationRepository.findById(notificationId)
                 .orElseThrow(() -> new RuntimeException("Notification not found"));
+        // Same message as "missing" on purpose, so ids can't be probed.
+        if (!userId.equals(notification.getUserId())) {
+            throw new RuntimeException("Notification not found");
+        }
         notification.setRead(true);
         return notificationRepository.save(notification);
     }

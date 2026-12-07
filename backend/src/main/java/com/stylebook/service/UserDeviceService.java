@@ -45,8 +45,9 @@ public class UserDeviceService {
      * survives and a re-login can simply flip it back on.
      */
     @Transactional
-    public void unregister(String token) {
+    public void unregister(UUID userId, String token) {
         userDeviceRepository.findByFcmTokenAndActiveTrue(token)
+                .filter(device -> userId.equals(device.getUserId()))
                 .ifPresent(device -> {
                     device.setActive(false);
                     userDeviceRepository.save(device);

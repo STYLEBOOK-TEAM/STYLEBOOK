@@ -4,6 +4,7 @@ import com.stylebook.security.JwtAuthFilter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -15,14 +16,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-import org.springframework.web.filter.OncePerRequestFilter;
 
-import jakarta.servlet.FilterChain;
-import jakarta.servlet.ServletException;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-
-import java.io.IOException;
 import java.util.List;
 
 @Configuration
@@ -40,13 +34,14 @@ public class SecurityConfig {
             .sessionManagement(session ->
                 session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers(
-                    "/api/auth/**",
-                    "/api/shops/**",
-                    "/api/posts/**",
-                    "/uploads/**",
-                    "/ws/**"
-                ).permitAll()
+                .requestMatchers("/api/auth/**", "/uploads/**", "/ws/**").permitAll()
+                // These two GETs live under /api/shops but belong to a signed-in user. They must
+                // be listed before the public GET rule below, because the first match wins.
+                .requestMatchers(HttpMethod.GET, "/api/shops/my-shop", "/api/shops/favourites").authenticated()
+                // Browsing is public, but ONLY reading. Everything that changes data under
+                // /api/shops or /api/posts now needs a valid token (before, any method was open,
+                // so a request without a token reached the controller and crashed with a 500).
+                .requestMatchers(HttpMethod.GET, "/api/shops/**", "/api/posts/**").permitAll()
                 .anyRequest().authenticated()
             )
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
@@ -61,11 +56,14 @@ public class SecurityConfig {
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
+        // The app is a native client that sends its token in the Authorization header, not in
+        // cookies, so credentialed CORS isn't needed. Wildcard origins + credentials together
+        // is the risky combination, so credentials are off.
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowedOriginPatterns(List.of("*"));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
-        config.setAllowCredentials(true);
+        config.setAllowCredentials(false);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config);

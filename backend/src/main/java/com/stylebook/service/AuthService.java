@@ -13,12 +13,18 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.security.SecureRandom;
+import java.time.LocalDateTime;
 
 @Service
 @RequiredArgsConstructor
 public class AuthService {
+
+    /** Demo mode (DEMO_MODE=true) keeps the free plan choice and simulated upgrades for demos. */
+    @org.springframework.beans.factory.annotation.Value("${stylebook.demo-mode:false}")
+    private boolean demoMode;
 
     private final UserRepository userRepository;
     private final ShopRepository shopRepository;
@@ -31,6 +37,9 @@ public class AuthService {
     private static final SecureRandom OTP_RANDOM = new SecureRandom();
     private static final int OTP_VALID_MINUTES = 10;
     private static final int RESEND_COOLDOWN_SECONDS = 30;
+    private static final int MAX_CODE_ATTEMPTS = 5;
+    private static final String RESET_MESSAGE =
+            "If that email is registered, you will receive password reset instructions.";
 
     /**
      * Trims and lowercases an email before it is stored.
@@ -51,9 +60,24 @@ public class AuthService {
         return String.format("%06d", code);
     }
 
+    private int attemptsOf(Integer value) {
+        return value == null ? 0 : value;
+    }
+
+    /** Constant-time comparison, so response timing can't leak how many digits matched. */
+    private boolean codesMatch(String stored, String provided) {
+        if (stored == null || provided == null) {
+            return false;
+        }
+        return MessageDigest.isEqual(
+                stored.getBytes(StandardCharsets.UTF_8),
+                provided.getBytes(StandardCharsets.UTF_8));
+    }
+
     private void issueAndSendOtp(User user) {
         String code = generateOtp();
         user.setEmailVerificationToken(code);
+        user.setEmailVerificationAttempts(0);
         user.setEmailVerificationTokenExpiry(LocalDateTime.now().plusMinutes(OTP_VALID_MINUTES));
         userRepository.save(user);
         emailService.sendOtpEmail(user, code);
@@ -112,7 +136,9 @@ public class AuthService {
                         request.getCategory() : Shop.ShopCategory.SALON)
                 .city(request.getCity())
                 .googleMapsLink(request.getGoogleMapsLink())
-                .plan(request.getPlan() != null ?
+                // A paid plan must be paid for. Outside demo mode every new shop starts on FREE,
+                // whatever the request says.
+                .plan(demoMode && request.getPlan() != null ?
                         request.getPlan() : Shop.SubscriptionPlan.FREE)
                 .isActive(true)
                 .avgRating(0.0)
@@ -153,7 +179,9 @@ public class AuthService {
 
     // --- Email verification ------------------------------------------
 
-    @Transactional
+    // noRollbackFor: this method throws on a wrong code, and a plain @Transactional would roll
+    // back the attempt counter along with the exception, so guesses would never be counted.
+    @Transactional(noRollbackFor = RuntimeException.class)
     public AuthResponse verifyOtp(VerifyOtpRequest request) {
         User user = userRepository.findByEmailIgnoreCase(normaliseEmail(request.getEmail()))
                 .orElseThrow(() -> new RuntimeException("Account not found"));
@@ -173,7 +201,17 @@ public class AuthService {
             throw new RuntimeException("This code has expired. Please request a new one.");
         }
 
-        if (!storedCode.equals(request.getCode())) {
+        if (!codesMatch(storedCode, request.getCode())) {
+            int attempts = attemptsOf(user.getEmailVerificationAttempts()) + 1;
+            user.setEmailVerificationAttempts(attempts);
+            if (attempts >= MAX_CODE_ATTEMPTS) {
+                // Burn the code: the person must request a fresh one (which has a cooldown).
+                user.setEmailVerificationToken(null);
+                user.setEmailVerificationTokenExpiry(null);
+                userRepository.save(user);
+                throw new RuntimeException("Too many incorrect attempts. Please request a new code.");
+            }
+            userRepository.save(user);
             throw new RuntimeException("Incorrect verification code");
         }
 
@@ -234,8 +272,21 @@ public class AuthService {
             return new MessageResponse("If that email is registered, you will receive password reset instructions.");
         }
 
+        // Same cooldown as resend-otp. Without it, an attacker could request a fresh code
+        // (and a fresh set of guesses) over and over. The reply stays identical either way.
+        LocalDateTime lastExpiry = user.getPasswordResetTokenExpiry();
+        if (lastExpiry != null) {
+            long secondsSinceSent = java.time.Duration
+                    .between(lastExpiry.minusMinutes(OTP_VALID_MINUTES), LocalDateTime.now())
+                    .getSeconds();
+            if (secondsSinceSent < RESEND_COOLDOWN_SECONDS) {
+                return new MessageResponse(RESET_MESSAGE);
+            }
+        }
+
         String code = generateOtp();
         user.setPasswordResetToken(code);
+        user.setPasswordResetAttempts(0);
         user.setPasswordResetTokenExpiry(LocalDateTime.now().plusMinutes(OTP_VALID_MINUTES));
         userRepository.save(user);
 
@@ -245,7 +296,7 @@ public class AuthService {
         return new MessageResponse("If that email is registered, you will receive password reset instructions.");
     }
 
-    @Transactional
+    @Transactional(noRollbackFor = RuntimeException.class) // see verifyOtp
     public MessageResponse resetPassword(ResetPasswordRequest request) {
         User user = userRepository.findByEmailIgnoreCase(normaliseEmail(request.getEmail()))
                 .orElseThrow(() -> new RuntimeException("Invalid or expired code"));
@@ -261,7 +312,16 @@ public class AuthService {
             throw new RuntimeException("This code has expired. Please request a new one.");
         }
 
-        if (!storedCode.equals(request.getCode())) {
+        if (!codesMatch(storedCode, request.getCode())) {
+            int attempts = attemptsOf(user.getPasswordResetAttempts()) + 1;
+            user.setPasswordResetAttempts(attempts);
+            if (attempts >= MAX_CODE_ATTEMPTS) {
+                user.setPasswordResetToken(null);
+                user.setPasswordResetTokenExpiry(null);
+                userRepository.save(user);
+                throw new RuntimeException("Too many incorrect attempts. Please request a new code.");
+            }
+            userRepository.save(user);
             throw new RuntimeException("Incorrect verification code");
         }
 
