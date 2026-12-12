@@ -35,6 +35,12 @@ public class Booking {
     @JoinColumn(name = "service_id", nullable = false)
     private Service service;
 
+    // The stylist doing the appointment. Null for shops that haven't added any stylists,
+    // and for bookings made before stylists existed.
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "staff_id")
+    private Staff staff;
+
     @Column(nullable = false)
     private LocalDate bookingDate;
 
@@ -74,6 +80,9 @@ public class Booking {
     private BigDecimal amountPaid;
 
     private LocalDateTime paidAt;
+
+    // Set when this booking is a loyalty reward visit: the percentage taken off the price.
+    private Integer loyaltyDiscountPercent;
 
     @CreationTimestamp
     private LocalDateTime createdAt;

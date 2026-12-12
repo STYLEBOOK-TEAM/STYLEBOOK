@@ -11,6 +11,8 @@ public class ReviewDTO {
         private String shopId;
         private Integer rating;
         private String comment;
+        /** Optional: a URL returned by POST /api/reviews/upload-image. */
+        private String imageUrl;
     }
 
     @Data
@@ -28,6 +30,7 @@ public class ReviewDTO {
         private String bookingId;
         private Integer rating;
         private String comment;
+        private String imageUrl;
         private String ownerReply;
         private String ownerRepliedAt;
         private String createdAt;
@@ -42,6 +45,7 @@ public class ReviewDTO {
             response.setBookingId(review.getBooking().getId().toString());
             response.setRating(review.getRating());
             response.setComment(review.getComment());
+            response.setImageUrl(review.getImageUrl());
             response.setOwnerReply(review.getOwnerReply());
             if (review.getOwnerRepliedAt() != null) {
                 response.setOwnerRepliedAt(review.getOwnerRepliedAt().toString());

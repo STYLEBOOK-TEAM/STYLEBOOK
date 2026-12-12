@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, StyleSheet, TouchableOpacity,
-  FlatList, ActivityIndicator, RefreshControl,
+  FlatList, ActivityIndicator, RefreshControl, Image,
 } from 'react-native';
 import { reviewsAPI } from '../../services/api';
 import { useTheme } from '../../context/ThemeContext';
@@ -34,6 +34,9 @@ export default function MyReviewsScreen({ navigation }: any) {
         <Text style={styles.rating}>{'⭐'.repeat(item.rating)}</Text>
       </View>
       <Text style={[styles.comment, { color: theme.textSecondary }]}>{item.comment}</Text>
+      {item.imageUrl ? (
+        <Image source={{ uri: item.imageUrl }} style={[styles.reviewPhoto, { backgroundColor: theme.surfaceSecondary }]} />
+      ) : null}
       {item.ownerReply && (
         <View style={[styles.ownerReply, { backgroundColor: theme.background }]}>
           <Text style={[styles.ownerReplyLabel, { color: theme.accent }]}>Owner's Reply</Text>
@@ -86,6 +89,7 @@ export default function MyReviewsScreen({ navigation }: any) {
 }
 
 const styles = StyleSheet.create({
+  reviewPhoto: { width: '100%', height: 160, borderRadius: 10, marginTop: 8, resizeMode: 'cover' },
   header: { padding: 20, paddingTop: 16 },
   backText: { fontSize: 16, marginBottom: 12 },
   title: { fontSize: 28, fontWeight: '900' },

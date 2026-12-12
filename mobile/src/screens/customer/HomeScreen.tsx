@@ -11,14 +11,15 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Location from 'expo-location';
 import { shopsAPI, promosAPI } from '../../services/api';
 import { useTheme } from '../../context/ThemeContext';
+import { useLanguage } from '../../context/LanguageContext';
 import NotificationBell from '../../components/NotificationBell';
 const CATEGORIES = [
-  { id: 'ALL', label: 'All', icon: '✨' },
-  { id: 'SALON', label: 'Salons', icon: '💇' },
-  { id: 'BARBERSHOP', label: 'Barbershops', icon: '✂️' },
-  { id: 'SPA', label: 'Spas', icon: '🧖' },
-  { id: 'NAILS', label: 'Nails', icon: '💅' },
-];
+  { id: 'ALL', labelKey: 'home.catAll', icon: '✨' },
+  { id: 'SALON', labelKey: 'home.catSalons', icon: '💇' },
+  { id: 'BARBERSHOP', labelKey: 'home.catBarbers', icon: '✂️' },
+  { id: 'SPA', labelKey: 'home.catSpas', icon: '🧖' },
+  { id: 'NAILS', labelKey: 'home.catNails', icon: '💅' },
+] as const;
 const CITIES = [
   { id: 'ALL', label: 'All Ghana', subtitle: 'Search nationwide', icon: 'GH' },
   { id: 'Accra', label: 'Accra', subtitle: 'Greater Accra Region', icon: '🏙️' },
@@ -37,6 +38,8 @@ const SEED_SHOPS = [
 ];
 export default function HomeScreen({ navigation }: any) {
   const { theme, isDark } = useTheme();
+  const { t } = useLanguage();
+  const cityLabel = (city: typeof CITIES[number]) => (city.id === 'ALL' ? t('home.allGhana') : city.label);
   const [shops, setShops] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -102,7 +105,7 @@ export default function HomeScreen({ navigation }: any) {
     }
     const { status } = await Location.requestForegroundPermissionsAsync();
     if (status !== 'granted') {
-      Alert.alert('Permission needed', 'Allow location access to find shops near you.');
+      Alert.alert(t('home.permissionTitle'), t('home.permissionText'));
       return;
     }
     try {
@@ -110,7 +113,7 @@ export default function HomeScreen({ navigation }: any) {
       setUserLoc({ lat: pos.coords.latitude, lng: pos.coords.longitude });
       setNearMe(true);
     } catch (error) {
-      Alert.alert('Error', 'Could not get your location. Make sure GPS is on.');
+      Alert.alert(t('common.error'), t('home.locationFailed'));
     }
   };
   const getShopEmoji = (category: string) => {
@@ -155,7 +158,7 @@ export default function HomeScreen({ navigation }: any) {
             disabled={nearMe}
           >
             <Text style={styles.citySelectorIcon}>📍</Text>
-            <Text style={[styles.citySelectorText, { color: theme.text }]}>{selectedCity.label}</Text>
+            <Text style={[styles.citySelectorText, { color: theme.text }]}>{cityLabel(selectedCity)}</Text>
             <Text style={[styles.citySelectorChevron, { color: theme.text }]}>▾</Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -171,7 +174,7 @@ export default function HomeScreen({ navigation }: any) {
               { color: theme.textSecondary },
               nearMe && { color: '#000', fontWeight: '700' },
             ]}>
-              🧭 Near me
+              🧭 {t('home.nearMe')}
             </Text>
           </TouchableOpacity>
         </View>
@@ -185,7 +188,7 @@ export default function HomeScreen({ navigation }: any) {
         {/* Title */}
         <View style={styles.titleSection}>
           <Text style={[styles.appTitle, { color: theme.text }]}>StyleBook</Text>
-          <Text style={[styles.appSubtitle, { color: theme.textSecondary }]}>Find your perfect style</Text>
+          <Text style={[styles.appSubtitle, { color: theme.textSecondary }]}>{t('home.subtitle')}</Text>
         </View>
         {/* Search */}
         <View style={styles.searchRow}>
@@ -193,7 +196,7 @@ export default function HomeScreen({ navigation }: any) {
             <Ionicons name="search-outline" size={18} color={theme.textTertiary} style={styles.searchIcon} />
             <TextInput
               style={[styles.searchInput, { color: theme.text }]}
-              placeholder="Search salons, barbershops, spas..."
+              placeholder={t('home.searchPlaceholder')}
               placeholderTextColor={theme.textTertiary}
               value={search}
               onChangeText={setSearch}
@@ -220,7 +223,7 @@ export default function HomeScreen({ navigation }: any) {
                 { color: theme.textSecondary },
                 category === cat.id && { color: '#fff' },
               ]}>
-                {cat.label}
+                {t(cat.labelKey)}
               </Text>
             </TouchableOpacity>
           ))}
@@ -233,7 +236,7 @@ export default function HomeScreen({ navigation }: any) {
             {promos.length > 0 && (
               <View style={styles.section}>
                 <View style={styles.sectionHeader}>
-                  <Text style={[styles.sectionTitle, { color: theme.text }]}>🎁 Promo Offers</Text>
+                  <Text style={[styles.sectionTitle, { color: theme.text }]}>🎁 {t('home.promos')}</Text>
                 </View>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.featuredList}>
                   {promos.map((pr: any) => (
@@ -261,9 +264,9 @@ export default function HomeScreen({ navigation }: any) {
             {featuredShops.length > 0 && (
               <View style={styles.section}>
                 <View style={styles.sectionHeader}>
-                  <Text style={[styles.sectionTitle, { color: theme.text }]}>🔥 Featured & Trending</Text>
+                  <Text style={[styles.sectionTitle, { color: theme.text }]}>🔥 {t('home.featured')}</Text>
                   <TouchableOpacity onPress={showAllShops} hitSlop={10}>
-                    <Text style={[styles.seeAll, { color: theme.accent }]}>See all ›</Text>
+                    <Text style={[styles.seeAll, { color: theme.accent }]}>{t('home.seeAll')}</Text>
                   </TouchableOpacity>
                 </View>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.featuredList}>
@@ -284,12 +287,12 @@ export default function HomeScreen({ navigation }: any) {
                         <View style={styles.featuredBadgeRow}>
                           {shop.plan === 'PRO' && (
                             <View style={styles.trendingBadge}>
-                              <Text style={styles.trendingBadgeText}>🔥 TRENDING</Text>
+                              <Text style={styles.trendingBadgeText}>🔥 {t('home.trending')}</Text>
                             </View>
                           )}
                           {shop.avgRating >= 4.5 && (
                             <View style={styles.topRatedBadge}>
-                              <Text style={styles.topRatedBadgeText}>⭐ TOP RATED</Text>
+                              <Text style={styles.topRatedBadgeText}>⭐ {t('home.topRated')}</Text>
                             </View>
                           )}
                         </View>
@@ -302,7 +305,7 @@ export default function HomeScreen({ navigation }: any) {
                           <Text style={[styles.featuredCategory, { color: theme.accent }]}>{shop.category}</Text>
                         </View>
                         <Text style={[styles.featuredRating, { color: theme.textSecondary }]}>
-                          {shop.avgRating > 0 ? `⭐ ${shop.avgRating.toFixed(1)}` : '☆☆☆☆☆ New'}
+                          {shop.avgRating > 0 ? `⭐ ${shop.avgRating.toFixed(1)}` : '☆☆☆☆☆ ' + t('home.new')}
                         </Text>
                       </View>
                     </TouchableOpacity>
@@ -317,17 +320,27 @@ export default function HomeScreen({ navigation }: any) {
             >
               <View style={styles.sectionHeader}>
                 <Text style={[styles.sectionTitle, { color: theme.text }]}>
-                  {nearMe ? '🧭 Shops Near You' : '📍 Discover Shops'}
+                  {nearMe ? '🧭 ' + t('home.nearYou') : '📍 ' + t('home.discover')}
                 </Text>
-                <TouchableOpacity onPress={showAllShops} hitSlop={10}>
-                  <Text style={[styles.seeAll, { color: theme.accent }]}>See all ›</Text>
-                </TouchableOpacity>
+                <View style={styles.sectionActions}>
+                  <TouchableOpacity
+                    onPress={() => navigation.navigate('ShopMap', { shops, userLoc: nearMe ? userLoc : null })}
+                    hitSlop={10}
+                    style={[styles.mapBtn, { backgroundColor: theme.surfaceSecondary }]}
+                  >
+                    <Ionicons name="map-outline" size={14} color={theme.accent} />
+                    <Text style={[styles.mapBtnText, { color: theme.accent }]}>{t('home.map')}</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity onPress={showAllShops} hitSlop={10}>
+                    <Text style={[styles.seeAll, { color: theme.accent }]}>{t('home.seeAll')}</Text>
+                  </TouchableOpacity>
+                </View>
               </View>
               {shops.length === 0 ? (
                 <View style={styles.empty}>
-                  <Text style={[styles.emptyText, { color: theme.text }]}>No shops found</Text>
+                  <Text style={[styles.emptyText, { color: theme.text }]}>{t('home.noShops')}</Text>
                   <Text style={[styles.emptySubtext, { color: theme.textSecondary }]}>
-                    Try a different search or category
+                    {t('home.noShopsSub')}
                   </Text>
                 </View>
               ) : (
@@ -360,7 +373,7 @@ export default function HomeScreen({ navigation }: any) {
                       <View style={styles.discoverDistanceBadge}>
                         <Text style={styles.discoverDistanceText}>
                           {nearMe && shop.distanceKm != null
-                            ? `🧭 ${shop.distanceKm} km away`
+                            ? `🧭 ${t('home.kmAway', { km: shop.distanceKm })}`
                             : `📍 ${shop.city}`}
                         </Text>
                       </View>
@@ -378,7 +391,7 @@ export default function HomeScreen({ navigation }: any) {
                           {shop.avgRating > 0 ? `⭐ ${shop.avgRating.toFixed(1)}` : '☆☆☆☆☆'}
                         </Text>
                         <Text style={[styles.ratingNew, { color: theme.textSecondary }]}>
-                          {shop.reviewCount > 0 ? `(${shop.reviewCount})` : 'New'}
+                          {shop.reviewCount > 0 ? `(${shop.reviewCount})` : t('home.new')}
                         </Text>
                       </View>
                     </View>
@@ -393,9 +406,9 @@ export default function HomeScreen({ navigation }: any) {
       <Modal visible={cityModal} animationType="slide" transparent>
         <View style={styles.modalOverlay}>
           <View style={[styles.modalContent, { backgroundColor: theme.surface }]}>
-            <Text style={[styles.modalTitle, { color: theme.text }]}>Choose City</Text>
+            <Text style={[styles.modalTitle, { color: theme.text }]}>{t('home.chooseCity')}</Text>
             <Text style={[styles.modalSubtitle, { color: theme.textSecondary }]}>
-              Filter shops by your preferred location
+              {t('home.chooseCitySub')}
             </Text>
             <ScrollView>
               {CITIES.map((city) => (
@@ -417,10 +430,10 @@ export default function HomeScreen({ navigation }: any) {
                       { color: theme.text },
                       selectedCity.id === city.id && { color: theme.accent },
                     ]}>
-                      {city.label}
+                      {cityLabel(city)}
                     </Text>
                     <Text style={[styles.citySubtitle, { color: theme.textSecondary }]}>
-                      {city.subtitle}
+                      {city.id === 'ALL' ? t('home.nationwide') : city.subtitle}
                     </Text>
                   </View>
                   {selectedCity.id === city.id && (
@@ -482,6 +495,9 @@ const styles = StyleSheet.create({
   },
   sectionTitle: { fontSize: 16, fontWeight: '700' },
   seeAll: { fontSize: 13, fontWeight: '600' },
+  sectionActions: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  mapBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 4 },
+  mapBtnText: { fontSize: 13, fontWeight: '700' },
   featuredList: { paddingHorizontal: 20, gap: 12 },
   featuredCard: {
     width: 160, borderRadius: 16, overflow: 'hidden',

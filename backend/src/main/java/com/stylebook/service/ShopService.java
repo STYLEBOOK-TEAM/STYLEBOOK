@@ -48,12 +48,14 @@ public class ShopService {
             }
         }
         return shops.stream()
+                .filter(Shop::isPubliclyVisible)
                 .map(shop -> mapToResponse(shop, currentUserId))
                 .filter(r -> r.getServices() != null && !r.getServices().isEmpty())
                 .collect(Collectors.toList());
     }
     public List<ShopDTO.ShopResponse> getNearbyShops(double lat, double lng, UUID currentUserId) {
         return shopRepository.findByIsActiveTrue().stream()
+                .filter(Shop::isPubliclyVisible)
                 .map(shop -> {
                     ShopDTO.ShopResponse response = mapToResponse(shop, currentUserId);
                     if (shop.getLatitude() != null && shop.getLongitude() != null) {

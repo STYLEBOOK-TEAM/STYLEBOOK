@@ -4,9 +4,11 @@ import com.stylebook.dto.BookingDTO;
 import com.stylebook.entity.Booking;
 import com.stylebook.entity.Service;
 import com.stylebook.entity.Shop;
+import com.stylebook.entity.Staff;
 import com.stylebook.repository.BookingRepository;
 import com.stylebook.repository.ServiceRepository;
 import com.stylebook.repository.ShopRepository;
+import com.stylebook.repository.StaffRepository;
 import com.stylebook.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -24,6 +26,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
@@ -54,6 +57,7 @@ class BookingSlotEngineTest {
     @Mock private ServiceRepository serviceRepository;
     @Mock private EmailService emailService;
     @Mock private ApplicationEventPublisher eventPublisher;
+    @Mock private StaffRepository staffRepository;
 
     private BookingService bookingService;
 
@@ -64,7 +68,7 @@ class BookingSlotEngineTest {
     void setUp() {
         bookingService = new BookingService(
                 bookingRepository, userRepository, shopRepository,
-                serviceRepository, emailService, eventPublisher);
+                serviceRepository, emailService, eventPublisher, staffRepository);
     }
 
     private Shop shopOpen(String hoursJson) {
@@ -236,5 +240,85 @@ class BookingSlotEngineTest {
 
         assertThat(response.isOpen()).isFalse();
         assertThat(response.getSlots()).isEmpty();
+    }
+
+    // ---- Stylists -------------------------------------------------------------------
+
+    private Staff stylist(String name) {
+        return Staff.builder().id(UUID.randomUUID()).name(name).active(true).build();
+    }
+
+    private Booking bookingWith(Staff staff, String time, int durationMinutes) {
+        return Booking.builder()
+                .id(UUID.randomUUID())
+                .staff(staff)
+                .bookingTime(LocalTime.parse(time))
+                .service(Service.builder().durationMinutes(durationMinutes).build())
+                .build();
+    }
+
+    @Test
+    @DisplayName("With two stylists, one busy stylist does not block the time for \"any stylist\"")
+    void anyStylistStaysFreeWhileOneIsBusy() {
+        shopOpen(OPEN_9_TO_7);
+        service(30);
+        Staff ama = stylist("Ama");
+        Staff kojo = stylist("Kojo");
+        when(staffRepository.findByShopAndActiveTrueOrderByNameAsc(any())).thenReturn(List.of(ama, kojo));
+        when(bookingRepository.findActiveByShopAndDate(any(), any()))
+                .thenReturn(List.of(bookingWith(ama, "11:00", 60)));
+
+        BookingDTO.SlotsResponse response =
+                bookingService.getAvailableSlots(shopId, serviceId, MONDAY, null);
+
+        assertThat(response.getSlots()).contains("11:00", "11:30");
+    }
+
+    @Test
+    @DisplayName("Choosing a busy stylist hides their booked times")
+    void chosenStylistSeesOwnBookings() {
+        shopOpen(OPEN_9_TO_7);
+        service(30);
+        Staff ama = stylist("Ama");
+        Staff kojo = stylist("Kojo");
+        when(staffRepository.findByShopAndActiveTrueOrderByNameAsc(any())).thenReturn(List.of(ama, kojo));
+        when(bookingRepository.findActiveByShopAndDate(any(), any()))
+                .thenReturn(List.of(bookingWith(ama, "11:00", 60)));
+
+        BookingDTO.SlotsResponse forAma =
+                bookingService.getAvailableSlots(shopId, serviceId, MONDAY, ama.getId());
+
+        assertThat(forAma.getSlots()).doesNotContain("11:00", "11:30");
+        assertThat(forAma.getSlots()).contains("10:30", "12:00");
+    }
+
+    @Test
+    @DisplayName("When every stylist is busy, the time is gone for \"any stylist\" too")
+    void allStylistsBusyBlocksTheTime() {
+        shopOpen(OPEN_9_TO_7);
+        service(30);
+        Staff ama = stylist("Ama");
+        Staff kojo = stylist("Kojo");
+        when(staffRepository.findByShopAndActiveTrueOrderByNameAsc(any())).thenReturn(List.of(ama, kojo));
+        when(bookingRepository.findActiveByShopAndDate(any(), any()))
+                .thenReturn(List.of(bookingWith(ama, "11:00", 30), bookingWith(kojo, "11:00", 30)));
+
+        BookingDTO.SlotsResponse response =
+                bookingService.getAvailableSlots(shopId, serviceId, MONDAY, null);
+
+        assertThat(response.getSlots()).doesNotContain("11:00");
+        assertThat(response.getSlots()).contains("11:30");
+    }
+
+    @Test
+    @DisplayName("A stylist from another shop is refused")
+    void unknownStylistIsRefused() {
+        shopOpen(OPEN_9_TO_7);
+        service(30);
+        when(staffRepository.findByShopAndActiveTrueOrderByNameAsc(any())).thenReturn(List.of(stylist("Ama")));
+        when(bookingRepository.findActiveByShopAndDate(any(), any())).thenReturn(List.of());
+
+        assertThatThrownBy(() -> bookingService.getAvailableSlots(shopId, serviceId, MONDAY, UUID.randomUUID()))
+                .hasMessageContaining("not available");
     }
 }

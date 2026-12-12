@@ -34,6 +34,11 @@ public class ShopDTO {
         private boolean isFavourited;
         private boolean isOpen;
         private String todayHours;
+        private String approvalStatus;
+        private String rejectionReason;
+        private boolean loyaltyEnabled;
+        private Integer loyaltyVisits;
+        private Integer loyaltyDiscountPercent;
         public static ShopResponse from(Shop shop) {
             ShopResponse response = new ShopResponse();
             response.setId(shop.getId().toString());
@@ -53,6 +58,11 @@ public class ShopDTO {
             response.setOpeningHours(shop.getOpeningHours());
             response.setAvgRating(shop.getAvgRating());
             response.setReviewCount(shop.getReviewCount());
+            response.setApprovalStatus(shop.getApprovalStatus() == null ? "APPROVED" : shop.getApprovalStatus());
+            response.setRejectionReason(shop.getRejectionReason());
+            response.setLoyaltyEnabled(shop.hasLoyaltyOffer());
+            response.setLoyaltyVisits(shop.getLoyaltyVisits());
+            response.setLoyaltyDiscountPercent(shop.getLoyaltyDiscountPercent());
             return response;
         }
     }

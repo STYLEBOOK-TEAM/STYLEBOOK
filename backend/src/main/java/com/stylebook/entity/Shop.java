@@ -74,11 +74,40 @@ public class Shop {
     @OneToMany(mappedBy = "shop", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Post> posts;
 
+    // --- Approval by the app admin ---
+    // Plain text rather than an enum column, so adding a status never needs a database change.
+    // PENDING, APPROVED, REJECTED or HIDDEN. Null counts as approved, so shops created before
+    // approval existed stay visible.
+    @Column(length = 20)
+    private String approvalStatus;
+
+    @Column(length = 500)
+    private String rejectionReason;
+
+    // --- Loyalty offer: every Nth visit gets a discount ---
+    // Nullable so the columns can be added to an existing table; null means "off".
+    private Boolean loyaltyEnabled;
+    private Integer loyaltyVisits;
+    private Integer loyaltyDiscountPercent;
+
     @CreationTimestamp
     private LocalDateTime createdAt;
 
     @UpdateTimestamp
     private LocalDateTime updatedAt;
+
+    /** Whether customers can find this shop (approved, or created before approval existed). */
+    @Transient
+    public boolean isPubliclyVisible() {
+        return isActive && (approvalStatus == null || "APPROVED".equals(approvalStatus));
+    }
+
+    @Transient
+    public boolean hasLoyaltyOffer() {
+        return Boolean.TRUE.equals(loyaltyEnabled)
+                && loyaltyVisits != null && loyaltyVisits >= 2
+                && loyaltyDiscountPercent != null && loyaltyDiscountPercent > 0;
+    }
 
     public enum ShopCategory {
         SALON, BARBERSHOP, SPA, NAILS

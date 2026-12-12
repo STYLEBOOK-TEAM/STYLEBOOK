@@ -59,6 +59,10 @@ public class User {
     @Builder.Default
     private Integer passwordResetAttempts = 0;
 
+    // App administrator: can approve, reject and hide shops. A flag rather than a new role,
+    // so no existing role column or check needs to change. Null means false.
+    private Boolean admin;
+
     @CreationTimestamp
     private LocalDateTime createdAt;
 

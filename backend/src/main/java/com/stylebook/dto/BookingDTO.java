@@ -20,6 +20,8 @@ public class BookingDTO {
     public static class CreateBookingRequest {
         private String shopId;
         private String serviceId;
+        /** Optional. The stylist to book; left out means "any available stylist". */
+        private String staffId;
         private LocalDate bookingDate;
         private LocalTime bookingTime;
     }
@@ -59,6 +61,8 @@ public class BookingDTO {
         private String serviceName;
         private String servicePrice;
         private Integer serviceDuration;
+        private String staffId;
+        private String staffName;
         private LocalDate bookingDate;
         private LocalTime bookingTime;
         private String status;
@@ -71,6 +75,9 @@ public class BookingDTO {
         private String paymentMethod;
         private BigDecimal amountPaid;
         private String paidAt;
+        // Loyalty reward visit: percent off, and the price after the discount.
+        private Integer loyaltyDiscountPercent;
+        private String finalPrice;
 
         public static BookingResponse from(Booking booking) {
             BookingResponse response = new BookingResponse();
@@ -85,6 +92,10 @@ public class BookingDTO {
             response.setServiceName(booking.getService().getName());
             response.setServicePrice(booking.getService().getPrice().toString());
             response.setServiceDuration(booking.getService().getDurationMinutes());
+            if (booking.getStaff() != null) {
+                response.setStaffId(booking.getStaff().getId().toString());
+                response.setStaffName(booking.getStaff().getName());
+            }
             response.setBookingDate(booking.getBookingDate());
             response.setBookingTime(booking.getBookingTime());
             response.setStatus(booking.getStatus().name());
@@ -105,8 +116,20 @@ public class BookingDTO {
             if (booking.getPaidAt() != null) {
                 response.setPaidAt(booking.getPaidAt().toString());
             }
+            response.setLoyaltyDiscountPercent(booking.getLoyaltyDiscountPercent());
+            response.setFinalPrice(priceAfterDiscount(booking).toPlainString());
 
             return response;
+        }
+
+        /** The service price with any loyalty discount taken off, to 2 decimal places. */
+        public static BigDecimal priceAfterDiscount(Booking booking) {
+            BigDecimal price = booking.getService().getPrice();
+            Integer percent = booking.getLoyaltyDiscountPercent();
+            if (price == null) return BigDecimal.ZERO;
+            if (percent == null || percent <= 0) return price;
+            return price.multiply(BigDecimal.valueOf(100 - Math.min(percent, 100)))
+                    .divide(BigDecimal.valueOf(100), 2, java.math.RoundingMode.HALF_UP);
         }
     }
 }

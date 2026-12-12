@@ -29,9 +29,10 @@ public class BookingController {
     public ResponseEntity<BookingDTO.SlotsResponse> getAvailableSlots(
             @PathVariable UUID shopId,
             @RequestParam String date,
-            @RequestParam UUID serviceId) {
+            @RequestParam UUID serviceId,
+            @RequestParam(required = false) UUID staffId) {
         return ResponseEntity.ok(bookingService.getAvailableSlots(
-                shopId, serviceId, java.time.LocalDate.parse(date)));
+                shopId, serviceId, java.time.LocalDate.parse(date), staffId));
     }
 
     @GetMapping("/upcoming")

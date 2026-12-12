@@ -101,8 +101,9 @@ export const shopsAPI = {
 
 export const bookingsAPI = {
   create: (data: any) => api.post('/bookings', data),
-  getSlots: (shopId: string, date: string, serviceId: string) =>
-    api.get(`/bookings/shop/${shopId}/slots`, { params: { date, serviceId } }),
+  // staffId is optional: left out, the times shown are those when any stylist is free.
+  getSlots: (shopId: string, date: string, serviceId: string, staffId?: string) =>
+    api.get(`/bookings/shop/${shopId}/slots`, { params: { date, serviceId, staffId } }),
   getUpcoming: () => api.get('/bookings/upcoming'),
   getPast: () => api.get('/bookings/past'),
   getShopUpcoming: () => api.get('/bookings/shop/upcoming'),
@@ -122,8 +123,32 @@ export const reviewsAPI = {
   getByShop: (shopId: string) => api.get(`/reviews/shop/${shopId}`),
   getBreakdown: (shopId: string) => api.get(`/reviews/shop/${shopId}/breakdown`),
   getMyReviews: () => api.get('/reviews/my-reviews'),
+  // Returns the photo's URL as plain text; send it as imageUrl when creating the review.
+  uploadImage: (formData: FormData) => api.post('/reviews/upload-image', formData, { headers: { 'Content-Type': 'multipart/form-data' } }),
   addReply: (reviewId: string, data: any) => api.post(`/reviews/${reviewId}/reply`, data),
   deleteReply: (reviewId: string) => api.delete(`/reviews/${reviewId}/reply`),
+};
+
+export const staffAPI = {
+  getForShop: (shopId: string) => api.get(`/shops/${shopId}/staff`),
+  getMine: () => api.get('/staff/my'),
+  add: (data: { name: string; specialty?: string }) => api.post('/staff', data),
+  update: (staffId: string, data: { name: string; specialty?: string }) => api.put(`/staff/${staffId}`, data),
+  remove: (staffId: string) => api.delete(`/staff/${staffId}`),
+};
+
+export const loyaltyAPI = {
+  // Public; when signed in it also returns this customer's stamps.
+  getStatus: (shopId: string) => api.get(`/shops/${shopId}/loyalty`),
+  update: (data: { enabled: boolean; visits?: number; discountPercent?: number }) => api.put('/loyalty/my-shop', data),
+};
+
+export const adminAPI = {
+  counts: () => api.get('/admin/counts'),
+  listShops: (status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'HIDDEN') => api.get('/admin/shops', { params: { status } }),
+  approve: (shopId: string) => api.post(`/admin/shops/${shopId}/approve`),
+  reject: (shopId: string, reason: string) => api.post(`/admin/shops/${shopId}/reject`, { reason }),
+  hide: (shopId: string, reason?: string) => api.post(`/admin/shops/${shopId}/hide`, { reason }),
 };
 
 export const postsAPI = {

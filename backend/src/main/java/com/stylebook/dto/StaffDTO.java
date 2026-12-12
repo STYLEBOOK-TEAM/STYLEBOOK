@@ -1,0 +1,28 @@
+package com.stylebook.dto;
+
+import com.stylebook.entity.Staff;
+import lombok.Data;
+
+public class StaffDTO {
+
+    @Data
+    public static class StaffResponse {
+        private String id;
+        private String name;
+        private String specialty;
+
+        public static StaffResponse from(Staff staff) {
+            StaffResponse response = new StaffResponse();
+            response.setId(staff.getId().toString());
+            response.setName(staff.getName());
+            response.setSpecialty(staff.getSpecialty());
+            return response;
+        }
+    }
+
+    @Data
+    public static class SaveStaffRequest {
+        private String name;
+        private String specialty;
+    }
+}

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet,
   FlatList, ActivityIndicator, RefreshControl, TextInput,
-  Alert, Modal,
+  Alert, Modal, Image,
 } from 'react-native';
 import { reviewsAPI } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
@@ -86,6 +86,10 @@ export default function OwnerReviewsScreen({ navigation }: any) {
       {item.comment && (
         <Text style={[styles.reviewComment, { color: theme.textSecondary }]}>{item.comment}</Text>
       )}
+
+      {item.imageUrl ? (
+        <Image source={{ uri: item.imageUrl }} style={[styles.reviewPhoto, { backgroundColor: theme.surfaceSecondary }]} />
+      ) : null}
 
       {item.ownerReply ? (
         <View style={[styles.ownerReply, { backgroundColor: theme.background }]}>
@@ -220,6 +224,7 @@ export default function OwnerReviewsScreen({ navigation }: any) {
 }
 
 const styles = StyleSheet.create({
+  reviewPhoto: { width: '100%', height: 180, borderRadius: 10, marginBottom: 10, resizeMode: 'cover' },
   header: { padding: 20, paddingTop: 16 },
   title: { fontSize: 24, fontWeight: '900' },
   breakdownCard: { borderRadius: 16, padding: 16, marginHorizontal: 20, marginBottom: 16 },

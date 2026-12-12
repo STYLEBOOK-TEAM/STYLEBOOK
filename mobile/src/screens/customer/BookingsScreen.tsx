@@ -5,9 +5,11 @@ import {
   ScrollView, TextInput,
 } from 'react-native';
 import * as Notifications from 'expo-notifications';
-import { bookingsAPI, reviewsAPI } from '../../services/api';
+import { bookingsAPI, reviewsAPI, shopsAPI } from '../../services/api';
 import { useTheme } from '../../context/ThemeContext';
 import ThemedScreen from '../../components/ThemedScreen';
+import ReviewPhotoPicker from '../../components/ReviewPhotoPicker';
+import { useLanguage } from '../../context/LanguageContext';
 
 const SECTIONS = [
   { id: 'upcoming', label: 'Upcoming' },
@@ -28,6 +30,8 @@ Notifications.setNotificationHandler({
 
 export default function BookingsScreen({ navigation }: any) {
   const { theme } = useTheme();
+  const { t } = useLanguage();
+  const [rebookingId, setRebookingId] = useState<string | null>(null);
   const [upcoming, setUpcoming] = useState<any[]>([]);
   const [past, setPast] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -43,6 +47,7 @@ export default function BookingsScreen({ navigation }: any) {
   const [reviewBooking, setReviewBooking] = useState<any>(null);
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewText, setReviewText] = useState('');
+  const [reviewPhoto, setReviewPhoto] = useState<string | null>(null);
   const alertedIds = useRef<Set<string>>(new Set());
 
   useEffect(() => { loadBookings(); }, []);
@@ -128,6 +133,26 @@ export default function BookingsScreen({ navigation }: any) {
     ]);
   };
 
+  /**
+   * "Book again": opens the booking flow for the same shop with the same service (and
+   * stylist, if there was one) already picked, so only a new date and time are needed.
+   */
+  const bookAgain = async (item: any) => {
+    setRebookingId(item.id);
+    try {
+      const res = await shopsAPI.getById(item.shopId);
+      navigation.navigate('Booking', {
+        shop: res.data,
+        preselectServiceId: item.serviceId,
+        preselectStaffId: item.staffId,
+      });
+    } catch (error: any) {
+      Alert.alert(t('common.error'), error.response?.data?.error || t('rebook.failed'));
+    } finally {
+      setRebookingId(null);
+    }
+  };
+
   const openReschedule = (booking: any) => {
     setSelectedBooking(booking);
     setSelectedDate('');
@@ -179,10 +204,12 @@ export default function BookingsScreen({ navigation }: any) {
         bookingId: reviewBooking.id,
         rating: reviewRating,
         comment: reviewText,
+        imageUrl: reviewPhoto || undefined,
       });
       setReviewModal(false);
       setReviewText('');
       setReviewRating(5);
+      setReviewPhoto(null);
       Alert.alert('Thank you!', 'Your review has been posted.');
     } catch (error: any) {
       Alert.alert('Error', error.response?.data?.error || 'Failed to submit review');
@@ -253,6 +280,14 @@ export default function BookingsScreen({ navigation }: any) {
         <Text style={[styles.detailText, { color: theme.textSecondary }]}>📅 {item.bookingDate}</Text>
         <Text style={[styles.detailText, { color: theme.textSecondary }]}>🕐 {item.bookingTime}</Text>
         <Text style={[styles.detailText, { color: theme.textSecondary }]}>💰 GHS {item.servicePrice}</Text>
+        {item.staffName ? (
+          <Text style={[styles.detailText, { color: theme.textSecondary }]}>💈 {item.staffName}</Text>
+        ) : null}
+        {item.loyaltyDiscountPercent ? (
+          <Text style={[styles.detailText, { color: theme.accent, fontWeight: '700' }]}>
+            🎁 {t('loyalty.rewardLine', { percent: item.loyaltyDiscountPercent, price: item.finalPrice })}
+          </Text>
+        ) : null}
         {item.paymentStatus === 'PAID' && (
           <Text style={styles.paidLine}>✅ Paid GHS {item.amountPaid} — receipt on file</Text>
         )}
@@ -274,12 +309,25 @@ export default function BookingsScreen({ navigation }: any) {
         </View>
       )}
       {item.status === 'COMPLETED' && (
-        <TouchableOpacity
-          style={[styles.reviewBtn, { backgroundColor: theme.accent }]}
-          onPress={() => { setReviewBooking(item); setReviewModal(true); }}
-        >
-          <Text style={styles.reviewBtnText}>⭐ Leave a Review</Text>
-        </TouchableOpacity>
+        <View style={styles.actionRow}>
+          <TouchableOpacity
+            style={[styles.rescheduleBtn, { borderColor: theme.accent }]}
+            onPress={() => bookAgain(item)}
+            disabled={rebookingId === item.id}
+          >
+            {rebookingId === item.id ? (
+              <ActivityIndicator color={theme.accent} size="small" />
+            ) : (
+              <Text style={[styles.rescheduleBtnText, { color: theme.accent }]}>🔁 {t('rebook.button')}</Text>
+            )}
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.reviewBtn, { backgroundColor: theme.accent, flex: 1 }]}
+            onPress={() => { setReviewBooking(item); setReviewModal(true); }}
+          >
+            <Text style={styles.reviewBtnText}>⭐ {t('review.leave')}</Text>
+          </TouchableOpacity>
+        </View>
       )}
     </View>
   );
@@ -417,10 +465,11 @@ export default function BookingsScreen({ navigation }: any) {
               value={reviewText}
               onChangeText={setReviewText}
             />
+            <ReviewPhotoPicker imageUrl={reviewPhoto} onChange={setReviewPhoto} />
             <View style={styles.modalActions}>
               <TouchableOpacity
                 style={[styles.modalCancelBtn, { backgroundColor: theme.background, borderColor: theme.border }]}
-                onPress={() => setReviewModal(false)}
+                onPress={() => { setReviewModal(false); setReviewPhoto(null); }}
               >
                 <Text style={[styles.modalCancelBtnText, { color: theme.textSecondary }]}>Cancel</Text>
               </TouchableOpacity>
