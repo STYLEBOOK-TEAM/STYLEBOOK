@@ -30,6 +30,7 @@ public class Post {
     @Column(length = 2000)
     private String caption;
 
+    @Builder.Default
     private Integer likeCount = 0;
 
     @OneToMany(mappedBy = "post", cascade = CascadeType.ALL, fetch = FetchType.LAZY)

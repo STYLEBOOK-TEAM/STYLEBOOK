@@ -14,15 +14,21 @@ backend/uploads/*-*-*-*-*.jpeg
 backend/uploads/*-*-*-*-*.png
 
 # Secrets
+backend/.demo-jwt-secret
+backend/src/main/resources/firebase-service-account.json
 .env
 .env.local
 *.env.local
 backend/src/main/resources/application-local.properties
 
+# Demo database created by start-demo.bat
+backend/data/
+
 # Local env / IDE
 .vscode/
 .idea/
 *.log
+backend/run-log.txt
 
 # OS files
 Thumbs.db

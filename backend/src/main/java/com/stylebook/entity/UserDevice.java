@@ -36,6 +36,7 @@ public class UserDevice {
     private Platform platform;
 
     @Column(nullable = false)
+    @Builder.Default
     private boolean active = true;
 
     @CreationTimestamp

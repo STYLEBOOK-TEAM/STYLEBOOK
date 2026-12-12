@@ -32,5 +32,6 @@ public class Service {
     @Column(nullable = false)
     private Integer durationMinutes;
 
+    @Builder.Default
     private boolean isActive = true;
 }

@@ -38,6 +38,7 @@ public class User {
     private UserRole role;
 
     @Column(nullable = false)
+    @Builder.Default
     private boolean emailVerified = false;
 
     private String emailVerificationToken;
@@ -51,9 +52,11 @@ public class User {
     // Wrong-guess counters for the 6-digit codes. Nullable on purpose: existing rows get
     // no value when Hibernate adds the column, and the service treats null as zero.
     @Column(columnDefinition = "integer default 0")
+    @Builder.Default
     private Integer emailVerificationAttempts = 0;
 
     @Column(columnDefinition = "integer default 0")
+    @Builder.Default
     private Integer passwordResetAttempts = 0;
 
     @CreationTimestamp

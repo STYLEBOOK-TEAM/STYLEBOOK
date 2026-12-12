@@ -23,7 +23,9 @@ review them with `git diff` before you commit.
 | `DEMO_MODE` | your computer only | `true` = demo shops + simulated upgrades. Leave unset on Railway. |
 | `WS_REQUIRE_AUTH` | optional | Defaults to `true`. |
 
-`run-backend.bat` now sets `DEMO_MODE=true` for you and stops with a message if `JWT_SECRET` is missing.
+`run-backend.bat` sets `DEMO_MODE=true` unless you set it yourself, and stops with a message if `JWT_SECRET` or the database settings are missing. `start-demo.bat` needs neither: it creates a local-only secret in `backend/.demo-jwt-secret` (not committed) and uses a built-in database.
+
+**Old secret in Git history.** Before fix 1, a default JWT secret was written in `application.properties`, so it is still visible in old commits. Make sure the Railway `JWT_SECRET` is a different, newly generated value before the app goes public.
 
 ## If your Railway database already has demo data
 

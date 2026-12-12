@@ -76,7 +76,23 @@ Push notifications go through the **Expo Push API**, which fans out to FCM and A
 
 ## Running locally
 
-**Prerequisites:** JDK 17 · Maven · PostgreSQL · Node.js · Expo Go app on your phone
+### Quick demo (recommended for walkthroughs)
+
+**Needs:** JDK 17 · Maven · Node.js · the Expo Go app on your phone. No database to install.
+
+1. Double-click **`start-demo.bat`** in the project folder.
+2. Wait until it says **READY** (the first run downloads libraries and takes a few minutes).
+3. With your phone on the same WiFi, open Expo Go and scan the QR code in the *StyleBook app* window.
+4. Sign in with a demo account — password `demo123` for all:
+   customer `ama@demoshops.com` · owners `kofi@demoshops.com` (Free plan), `adjoa@demoshops.com` (Pro plan).
+
+The demo uses a built-in database stored in `backend/data/`, finds your computer's WiFi address
+by itself and points the app at it. Options: `start-demo.bat -Reset` (fresh demo data),
+`start-demo.bat -Hotspot` (phone connected to this laptop's Windows Mobile Hotspot — use this when
+the venue WiFi stops devices from seeing each other), `start-demo.bat -Ip 192.168.1.20`.
+To stop, close the two StyleBook windows.
+
+### Full setup with PostgreSQL
 
 ```bash
 # 1. Database (one time)
@@ -88,14 +104,15 @@ GRANT ALL PRIVILEGES ON DATABASE stylebook_db TO stylebook_user;
 GRANT ALL ON SCHEMA public TO stylebook_user;
 
 # 2. Backend  (http://localhost:8080 — tables auto-create)
+#    Set JWT_SECRET and SPRING_DATASOURCE_* first (see the table below), then:
 cd backend
-mvn spring-boot:run
+run-backend.bat
 
 # 3. Mobile app
 cd mobile
 npm install --legacy-peer-deps
-# put YOUR computer's IP (or the deployed Railway URL) in src/services/api.ts (API_BASE_URL)
-npx expo start
+# put EXPO_PUBLIC_API_URL=http://<your computer's IP>:8080/api in mobile/.env.local
+npx expo start --clear
 # scan the QR with Expo Go — phone and computer on the same WiFi
 ```
 
@@ -106,7 +123,7 @@ npx expo start
 | `JWT_SECRET` | **Always** | Long random secret for signing tokens. There is no default: the app will not start without it. Use a different value locally and in production, and never commit it. |
 | `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` | Always | Database connection, e.g. `jdbc:postgresql://localhost:5432/stylebook_db` locally. |
 | `DEMO_MODE` | Local demos only | `true` seeds the demo shops and accounts (password `demo123`), lets new owners pick any plan and makes the simulated plan checkout work. **Never set on a public deployment.** |
-| `APP_BASE_URL` | Production | Public URL of the backend, used in image links. |
+| `APP_BASE_URL` | Production | Public URL of the backend, used in image links. Defaults to `http://localhost:8080`; `start-demo.bat` sets it to your WiFi address. |
 | `EMAIL_PROVIDER` | Optional | `console` (default), `brevo` or `sendgrid`. |
 | `EMAIL_FROM_ADDRESS` | With a real provider | A sender address verified with your provider. |
 | `BREVO_API_KEY` / `SENDGRID_API_KEY` | With that provider | Provider API key. Keep it in the host's variables, never in a file. |
@@ -134,6 +151,8 @@ stylebook/
 ├── backend/          Spring Boot API — controllers / services / repositories / entities / DTOs
 ├── mobile/           Expo app — screens (auth, customer, owner) / navigation / contexts / api client
 ├── docs/             Defense presentation and Q&A
+├── tools/            One-time repository clean-up script
+├── start-demo.bat    One-click local demo (no database needed)
 └── ARCHITECTURE.md   How the system fits together, end to end
 ```
 

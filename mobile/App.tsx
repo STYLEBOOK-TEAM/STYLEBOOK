@@ -1,5 +1,5 @@
 import 'react-native-gesture-handler';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { LogBox } from 'react-native';
 
 // Hide dev-only warnings (Expo Go limitations; not present in real builds)
@@ -13,6 +13,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider } from './src/context/AuthContext';
 import { ThemeProvider, useTheme } from './src/context/ThemeContext';
 import AppNavigator from './src/navigation/AppNavigator';
+import { wakeServer } from './src/services/api';
 
 function AppContent() {
   const { isDark } = useTheme();
@@ -25,6 +26,11 @@ function AppContent() {
 }
 
 export default function App() {
+  // Wake the backend straight away (the free host sleeps when idle).
+  useEffect(() => {
+    wakeServer();
+  }, []);
+
   // SafeAreaProvider must wrap everything: it measures the device's real insets —
   // Android's status bar, the iPhone notch and home indicator — and feeds them to
   // every SafeAreaView below. Without it those insets read as zero and content

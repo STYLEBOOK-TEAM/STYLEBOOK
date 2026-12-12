@@ -1,9 +1,16 @@
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-// Backend is hosted on Railway - works from any network, no local IP or ngrok needed
-const API_BASE_URL = 'https://stylebook-production-0f92.up.railway.app/api';
-console.log('>>> API_BASE_URL IS:', API_BASE_URL);
+// Where the backend lives. Set EXPO_PUBLIC_API_URL in mobile/.env.local — start-demo.bat writes
+// it for you with this computer's WiFi address. Without it the app uses the Railway
+// deployment. Expo bakes the value in when the app is bundled, so restart Expo with
+// `npx expo start --clear` after changing it.
+const RAILWAY_API_URL = 'https://stylebook-production-0f92.up.railway.app/api';
+export const API_BASE_URL = (process.env.EXPO_PUBLIC_API_URL || RAILWAY_API_URL).replace(/\/+$/, '');
+
+if (__DEV__) {
+  console.log('[api] Using backend:', API_BASE_URL);
+}
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -27,12 +34,23 @@ api.interceptors.response.use(
     // a timeout, no signal, or the backend being unreachable. Screens all read
     // error.response.data.error, so fill that in centrally rather than leaving each one
     // to show its own vague fallback — "Failed to save" gave no hint it was the network.
+    // The server answers 401/403 when it doesn't accept the saved sign-in at all: the token
+    // ran out, or the demo database was reset so the account no longer exists. Business-rule
+    // refusals come back as 400, so this message never hides a real error.
+    const status = error.response?.status;
+    if ((status === 401 || status === 403) && error.config?.headers?.Authorization) {
+      error.response.data = {
+        ...(typeof error.response.data === 'object' ? error.response.data : {}),
+        error: 'Your session has ended. Please sign out and sign in again.',
+      };
+    }
+
     if (!error.response) {
       error.response = {
         status: 0,
         data: {
           error: error.code === 'ECONNABORTED'
-            ? 'The server took too long to respond. Check your connection and try again.'
+            ? 'The server is taking a while. If the app has not been used for a while it can need up to a minute to wake up, so please try again shortly.'
             : 'Could not reach the server. Check your connection and try again.',
         },
       };
@@ -40,6 +58,19 @@ api.interceptors.response.use(
     return Promise.reject(error);
   }
 );
+
+/**
+ * Sends one request with a long timeout as soon as the app opens. The free demo server
+ * sleeps after 15 quiet minutes and needs about a minute to wake; starting that now means
+ * it is usually awake by the time someone has typed their email and password.
+ */
+export async function wakeServer(): Promise<void> {
+  try {
+    await api.get('/shops', { timeout: 120000 });
+  } catch {
+    // Best effort only; the screens show their own errors if the server stays down.
+  }
+}
 
 export const authAPI = {
   registerCustomer: (data: any) => api.post('/auth/register/customer', data),
