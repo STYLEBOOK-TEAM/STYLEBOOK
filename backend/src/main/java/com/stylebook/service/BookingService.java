@@ -5,6 +5,7 @@ import com.stylebook.dto.BookingDTO;
 import com.stylebook.entity.Booking;
 import com.stylebook.entity.Service;
 import com.stylebook.entity.Shop;
+import com.stylebook.entity.Staff;
 import com.stylebook.entity.User;
 import com.stylebook.event.BookingRequestedEvent;
 import com.stylebook.event.BookingStatusChangedEvent;
@@ -35,6 +36,7 @@ public class BookingService {
     private final ServiceRepository serviceRepository;
     private final EmailService emailService;
     private final ApplicationEventPublisher eventPublisher;
+    private final StaffRepository staffRepository;
 
     @Transactional
     public BookingDTO.BookingResponse createBooking(UUID customerId,
@@ -48,13 +50,15 @@ public class BookingService {
         Service service = serviceRepository.findById(UUID.fromString(request.getServiceId()))
                 .orElseThrow(() -> new RuntimeException("Service not found"));
 
-        assertSlotAvailable(shop, service, request.getBookingDate(),
-                request.getBookingTime(), null);
+        Staff staff = resolveStaff(shop, service, request.getBookingDate(),
+                request.getBookingTime(), null, parseUuid(request.getStaffId()));
 
         Booking booking = Booking.builder()
                 .customer(customer)
                 .shop(shop)
                 .service(service)
+                .staff(staff)
+                .loyaltyDiscountPercent(loyaltyDiscountFor(customer, shop))
                 .bookingDate(request.getBookingDate())
                 .bookingTime(request.getBookingTime())
                 .status(Booking.BookingStatus.PENDING)
@@ -76,6 +80,22 @@ public class BookingService {
         ));
 
         return BookingDTO.BookingResponse.from(booking);
+    }
+
+    /**
+     * Loyalty: with an offer of "every Nth visit X% off", this booking is the customer's
+     * visit number (all their earlier bookings at the shop that weren't cancelled) + 1, and
+     * every Nth visit gets the discount. Counting upcoming bookings too stops someone from
+     * booking several appointments at once and getting the reward on all of them.
+     */
+    private Integer loyaltyDiscountFor(User customer, Shop shop) {
+        if (!shop.hasLoyaltyOffer()) return null;
+        long earlierVisits = bookingRepository.findByCustomerOrderByBookingDateDescBookingTimeDesc(customer)
+                .stream()
+                .filter(b -> b.getShop().getId().equals(shop.getId()))
+                .filter(b -> b.getStatus() != Booking.BookingStatus.CANCELLED)
+                .count();
+        return (earlierVisits + 1) % shop.getLoyaltyVisits() == 0 ? shop.getLoyaltyDiscountPercent() : null;
     }
 
     public List<BookingDTO.BookingResponse> getCustomerUpcomingBookings(UUID customerId) {
@@ -186,10 +206,11 @@ public class BookingService {
             throw new RuntimeException("Cannot record payment for a cancelled booking");
         }
 
-        // Default to the listed price — the usual case is a standard appointment paid in full.
+        // Default to the listed price (less any loyalty reward) — the usual case is a
+        // standard appointment paid in full.
         BigDecimal amount = request != null && request.getAmount() != null
                 ? request.getAmount()
-                : booking.getService().getPrice();
+                : BookingDTO.BookingResponse.priceAfterDiscount(booking);
 
         if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new RuntimeException("Payment amount must be greater than zero");
@@ -311,9 +332,13 @@ public class BookingService {
             throw new RuntimeException("Unauthorized");
         }
 
-        assertSlotAvailable(booking.getShop(), booking.getService(),
-                request.getBookingDate(), request.getBookingTime(), booking.getId());
+        // Keep the same stylist when they are still at the shop; otherwise any free one.
+        UUID keepStaffId = booking.getStaff() != null && booking.getStaff().isActive()
+                ? booking.getStaff().getId() : null;
+        Staff staff = resolveStaff(booking.getShop(), booking.getService(),
+                request.getBookingDate(), request.getBookingTime(), booking.getId(), keepStaffId);
 
+        booking.setStaff(staff);
         booking.setBookingDate(request.getBookingDate());
         booking.setBookingTime(request.getBookingTime());
         booking.setStatus(Booking.BookingStatus.PENDING);
@@ -392,6 +417,19 @@ public class BookingService {
     }
 
     public BookingDTO.SlotsResponse getAvailableSlots(UUID shopId, UUID serviceId, LocalDate date) {
+        return getAvailableSlots(shopId, serviceId, date, null);
+    }
+
+    /**
+     * Free start times for a service on a date.
+     *
+     * <p>Shops without stylists work as before: one calendar for the whole shop. Shops with
+     * stylists keep one calendar per stylist. With {@code staffId} set, only that stylist's
+     * calendar counts; without it ("any stylist"), a time is free when at least one stylist
+     * is free then.
+     */
+    public BookingDTO.SlotsResponse getAvailableSlots(UUID shopId, UUID serviceId, LocalDate date,
+                                                      UUID staffId) {
         Shop shop = shopRepository.findById(shopId)
                 .orElseThrow(() -> new RuntimeException("Shop not found"));
         Service service = serviceRepository.findById(serviceId)
@@ -411,59 +449,127 @@ public class BookingService {
         // last appointment must finish 30 min before closing
         int openMin = window[0] + 30;
         int closeMin = window[1] - 30;
-        int duration = service.getDurationMinutes() != null ? service.getDurationMinutes() : 30;
+        int duration = durationOf(service);
 
-        List<int[]> booked = bookingRepository.findActiveByShopAndDate(shop, date).stream()
-                .map(b -> {
-                    int start = b.getBookingTime().toSecondOfDay() / 60;
-                    int d = b.getService().getDurationMinutes() != null
-                            ? b.getService().getDurationMinutes() : 30;
-                    return new int[]{start, start + d};
-                })
-                .collect(Collectors.toList());
+        List<Booking> sameDay = bookingRepository.findActiveByShopAndDate(shop, date);
+        List<Staff> team = staffRepository.findByShopAndActiveTrueOrderByNameAsc(shop);
+
+        List<List<int[]>> calendars = new ArrayList<>();
+        if (team.isEmpty()) {
+            calendars.add(busyIntervals(sameDay, null));
+        } else if (staffId != null) {
+            boolean worksHere = team.stream().anyMatch(member -> member.getId().equals(staffId));
+            if (!worksHere) {
+                throw new RuntimeException("That stylist is not available at this shop");
+            }
+            calendars.add(busyIntervals(sameDay, staffId));
+        } else {
+            for (Staff member : team) {
+                calendars.add(busyIntervals(sameDay, member.getId()));
+            }
+        }
 
         boolean isToday = date.equals(LocalDate.now());
         int nowMin = LocalTime.now().toSecondOfDay() / 60;
 
         for (int t = openMin; t + duration <= closeMin; t += 30) {
             if (isToday && t <= nowMin) continue;
-            boolean overlaps = false;
-            for (int[] interval : booked) {
-                if (t < interval[1] && interval[0] < t + duration) {
-                    overlaps = true;
-                    break;
-                }
-            }
-            if (!overlaps) {
+            final int start = t;
+            boolean someoneFree = calendars.stream()
+                    .anyMatch(calendar -> isFree(calendar, start, start + duration));
+            if (someoneFree) {
                 response.getSlots().add(String.format("%02d:%02d", t / 60, t % 60));
             }
         }
         return response;
     }
 
-    private void assertSlotAvailable(Shop shop, Service service, LocalDate date,
-                                     LocalTime time, UUID excludeBookingId) {
+    /**
+     * Checks that the time can be booked and returns the stylist who will do it: the one
+     * asked for, or the first free one when none was chosen. Returns null for shops that
+     * have no stylists, where the whole shop has a single calendar.
+     */
+    private Staff resolveStaff(Shop shop, Service service, LocalDate date, LocalTime time,
+                               UUID excludeBookingId, UUID requestedStaffId) {
         int[] window = getOpeningWindow(shop, date);
         if (window == null) {
             throw new RuntimeException("The shop is closed on this day");
         }
-        int duration = service.getDurationMinutes() != null ? service.getDurationMinutes() : 30;
         int start = time.toSecondOfDay() / 60;
-        int end = start + duration;
+        int end = start + durationOf(service);
 
         if (start < window[0] + 30 || end > window[1] - 30) {
             throw new RuntimeException("This time is outside the shop's bookable hours");
         }
 
-        for (Booking b : bookingRepository.findActiveByShopAndDate(shop, date)) {
-            if (excludeBookingId != null && b.getId().equals(excludeBookingId)) continue;
-            int bStart = b.getBookingTime().toSecondOfDay() / 60;
-            int bDuration = b.getService().getDurationMinutes() != null
-                    ? b.getService().getDurationMinutes() : 30;
-            int bEnd = bStart + bDuration;
-            if (start < bEnd && bStart < end) {
+        List<Booking> sameDay = bookingRepository.findActiveByShopAndDate(shop, date).stream()
+                .filter(b -> excludeBookingId == null || !b.getId().equals(excludeBookingId))
+                .collect(Collectors.toList());
+        List<Staff> team = staffRepository.findByShopAndActiveTrueOrderByNameAsc(shop);
+
+        if (team.isEmpty()) {
+            if (!isFree(busyIntervals(sameDay, null), start, end)) {
                 throw new RuntimeException("This time slot is already booked");
             }
+            return null;
+        }
+
+        if (requestedStaffId != null) {
+            Staff chosen = team.stream()
+                    .filter(member -> member.getId().equals(requestedStaffId))
+                    .findFirst()
+                    .orElseThrow(() -> new RuntimeException("That stylist is not available at this shop"));
+            if (!isFree(busyIntervals(sameDay, chosen.getId()), start, end)) {
+                throw new RuntimeException(chosen.getName() + " is already booked at this time");
+            }
+            return chosen;
+        }
+
+        for (Staff member : team) {
+            if (isFree(busyIntervals(sameDay, member.getId()), start, end)) {
+                return member;
+            }
+        }
+        throw new RuntimeException("This time slot is already booked");
+    }
+
+    /**
+     * {start, end} minutes of every booking that keeps a stylist busy. With {@code staffId}
+     * null that is every booking (the whole-shop calendar). Otherwise it is that stylist's
+     * bookings plus any booking with no stylist, which blocks everyone to be safe.
+     */
+    private List<int[]> busyIntervals(List<Booking> bookings, UUID staffId) {
+        List<int[]> busy = new ArrayList<>();
+        for (Booking b : bookings) {
+            if (staffId != null && b.getStaff() != null && !staffId.equals(b.getStaff().getId())) {
+                continue;
+            }
+            int bStart = b.getBookingTime().toSecondOfDay() / 60;
+            busy.add(new int[]{bStart, bStart + durationOf(b.getService())});
+        }
+        return busy;
+    }
+
+    private static boolean isFree(List<int[]> busy, int start, int end) {
+        for (int[] interval : busy) {
+            if (start < interval[1] && interval[0] < end) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static int durationOf(Service service) {
+        return service != null && service.getDurationMinutes() != null
+                ? service.getDurationMinutes() : 30;
+    }
+
+    private static UUID parseUuid(String value) {
+        if (value == null || value.isBlank()) return null;
+        try {
+            return UUID.fromString(value.trim());
+        } catch (IllegalArgumentException ex) {
+            throw new RuntimeException("Invalid stylist");
         }
     }
 

@@ -55,9 +55,14 @@ if (-not $eas.build.preview.PSObject.Properties['env']) {
 $eas.build.preview.env | Add-Member -NotePropertyName EXPO_PUBLIC_API_URL -NotePropertyValue $url -Force
 $eas | ConvertTo-Json -Depth 20 | Set-Content -Encoding ascii $easPath
 
-# 4. Install libraries if needed, sign in to Expo, build
-if (-not (Test-Path (Join-Path $mobile 'node_modules'))) {
-    npm install --legacy-peer-deps
+# 4. Install libraries (also adds any new ones, such as the map, to package-lock.json,
+#    which the cloud build needs), sign in to Expo, build
+Write-Host ''
+Write-Host 'Installing app libraries...'
+npm install --legacy-peer-deps
+if ($LASTEXITCODE -ne 0) {
+    Write-Host 'Installing libraries failed. Check your internet connection and try again.' -ForegroundColor Red
+    Read-Host 'Press Enter to close'; exit 1
 }
 
 npx --yes eas-cli whoami 2>$null | Out-Null

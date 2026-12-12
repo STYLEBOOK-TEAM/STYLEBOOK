@@ -11,6 +11,8 @@ interface User {
   shopId?: string;
   emailVerified: boolean;
   phone?: string;
+  /** App administrator: sees the shop approval screens instead of the customer app. */
+  admin?: boolean;
 }
 
 interface AuthContextType {

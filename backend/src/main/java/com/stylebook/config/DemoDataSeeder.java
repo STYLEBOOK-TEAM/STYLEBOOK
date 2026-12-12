@@ -40,6 +40,16 @@ public class DemoDataSeeder implements CommandLineRunner {
     private final LikeRepository likeRepository;
     private final FavouriteRepository favouriteRepository;
     private final PasswordEncoder passwordEncoder;
+    private final StaffRepository staffRepository;
+
+    /** Extra customers who only appear in shop history and stats (nobody signs in as them). */
+    private final java.util.List<User> regulars = new java.util.ArrayList<>();
+
+    private static final String[] STYLIST_POOL = {
+        "Nana", "Akua", "Kwesi", "Esi", "Yaw", "Abena", "Kojo", "Ama", "Fiifi", "Adwoa",
+        "Kwabena", "Efua", "Selorm", "Dede", "Mawuli", "Afia", "Kofi", "Naa", "Edem", "Araba"
+    };
+    private int stylistIndex = 0;
 
     @Value("${stylebook.app.base-url}")
     private String baseUrl;
@@ -56,7 +66,7 @@ public class DemoDataSeeder implements CommandLineRunner {
     }
 
     /** Bump this whenever demo data changes — old data is wiped and reseeded automatically. */
-    private static final String SEED_VERSION = "0200000005";
+    private static final String SEED_VERSION = "0200000007";
 
     @Override
     public void run(String... args) {
@@ -79,8 +89,16 @@ public class DemoDataSeeder implements CommandLineRunner {
 
         User ama = customer("Ama Mensah", "ama@demoshops.com", "0244000001");
         User kwame = customer("Kwame Boateng", "kwame@demoshops.com", "0244000002");
+        regulars.clear();
+        regulars.add(customer("Yaa Asantewaa", "yaa@demoshops.com", "0244000003"));
+        regulars.add(customer("Kojo Mensah", "kojo.m@demoshops.com", "0244000004"));
+        regulars.add(customer("Efia Owusu", "efia@demoshops.com", "0244000005"));
+        regulars.add(customer("Kwaku Darko", "kwaku@demoshops.com", "0244000006"));
+        regulars.add(customer("Adjoa Sarpong", "adjoa.s@demoshops.com", "0244000007"));
+        regulars.add(ama);
+        regulars.add(kwame);
 
-        seedShop("Kofi", "kofi@demoshops.com", "Kofi's Royal Cuts", Shop.ShopCategory.BARBERSHOP,
+        Shop kofiShop = seedShop("Kofi", "kofi@demoshops.com", "Kofi's Royal Cuts", Shop.ShopCategory.BARBERSHOP,
             "Accra", 5.6037, -0.1870, "Osu, behind the Night Market", HOURS_BARBER,
             new String[][]{{"Low Fade", "40", "30"}, {"Sakora (Clean Shave)", "30", "25"},
                 {"Beard Sculpting", "25", "20"}, {"Hair Dye & Cut", "90", "60"}},
@@ -160,6 +178,21 @@ public class DemoDataSeeder implements CommandLineRunner {
             "n16", "Friday rush? Book your slot ahead and skip the wait 👑",
             ama, kwame, 4, 4, "Tamale's finest, no argument.", "The royal package is worth every cedi.");
 
+        // Loyalty offers: every Nth visit gets a discount.
+        loyalty(kofiShop, 5, 20);
+        loyalty(adjoaShop, 4, 15);
+        loyalty(meridianShop, 6, 25);
+
+        // The app admin (approves new shops) and one shop waiting for approval.
+        userRepository.save(User.builder()
+            .fullName("StyleBook Admin").email("admin@demoshops.com").phone("0244000000")
+            .password(passwordEncoder.encode("demo123"))
+            .role(User.UserRole.CUSTOMER)
+            .emailVerified(true)
+            .admin(true)
+            .build());
+        seedPendingShop();
+
         // Paid plans + promo offers (promos are a Pro/Enterprise feature)
         upgrade(adjoaShop, Shop.SubscriptionPlan.PRO);
         upgrade(meridianShop, Shop.SubscriptionPlan.PRO);
@@ -168,7 +201,7 @@ public class DemoDataSeeder implements CommandLineRunner {
         promo(meridianShop, "n22", "Bring a friend: two Executive Cuts for GHS 100. Weekdays only, book ahead.");
         promo(serenityShop, "n9", "Couples package — book two massages, save GHS 100. Perfect weekend escape.");
 
-        System.out.println("[DemoData] Done — 10 shops, 2 customers, 3 promos seeded. Owner password: demo123");
+        System.out.println("[DemoData] Done — 10 shops with stylists and booking history, 3 promos seeded. Owner password: demo123");
     }
 
     private void wipeDemoData() {
@@ -209,6 +242,8 @@ public class DemoDataSeeder implements CommandLineRunner {
         bookingRepository.deleteAll(bookingRepository.findAll().stream()
             .filter(b -> demoShopIds.contains(b.getShop().getId())
                 || demoUserIds.contains(b.getCustomer().getId())).toList());
+        staffRepository.deleteAll(staffRepository.findAll().stream()
+            .filter(st -> demoShopIds.contains(st.getShop().getId())).toList());
         favouriteRepository.deleteAll(favouriteRepository.findAll().stream()
             .filter(f -> demoShopIds.contains(f.getShop().getId())
                 || demoUserIds.contains(f.getCustomer().getId())).toList());
@@ -257,6 +292,7 @@ public class DemoDataSeeder implements CommandLineRunner {
             .coverImageUrl(img(coverImg))
             .plan(Shop.SubscriptionPlan.FREE)
             .isActive(true).avgRating(0.0).reviewCount(0)
+            .approvalStatus("APPROVED")
             .build();
         shopRepository.save(shop);
 
@@ -279,23 +315,36 @@ public class DemoDataSeeder implements CommandLineRunner {
                 .build());
         }
 
+        // Stylists: the owner plus two from the pool, so "pick your stylist" has choices.
+        java.util.List<Staff> team = new java.util.ArrayList<>();
+        team.add(staffRepository.save(Staff.builder().shop(shop).name(ownerFirst)
+            .specialty("Owner").active(true).build()));
+        for (int i = 0; i < 2; i++) {
+            String name = STYLIST_POOL[stylistIndex++ % STYLIST_POOL.length];
+            team.add(staffRepository.save(Staff.builder().shop(shop).name(name)
+                .specialty(i == 0 ? "Senior stylist" : "Stylist").active(true).build()));
+        }
+
+        seedHistory(shop, services, team);
+
         postRepository.save(Post.builder().shop(shop)
             .imageUrl(img(postImg))
             .caption(postCaption).likeCount(0).build());
 
         Booking b1 = bookingRepository.save(Booking.builder()
-            .customer(cust1).shop(shop).service(firstService)
+            .customer(cust1).shop(shop).service(firstService).staff(team.get(0))
             .bookingDate(LocalDate.now().minusDays(6)).bookingTime(LocalTime.of(10, 0))
             .status(Booking.BookingStatus.COMPLETED).rescheduled(false)
             .build());
         Booking b2 = bookingRepository.save(Booking.builder()
-            .customer(cust2).shop(shop).service(firstService)
+            .customer(cust2).shop(shop).service(firstService).staff(team.get(1))
             .bookingDate(LocalDate.now().minusDays(3)).bookingTime(LocalTime.of(14, 0))
             .status(Booking.BookingStatus.COMPLETED).rescheduled(false)
             .build());
 
         reviewRepository.save(Review.builder()
-            .customer(cust1).shop(shop).booking(b1).rating(rating1).comment(reviewText1).build());
+            .customer(cust1).shop(shop).booking(b1).rating(rating1).comment(reviewText1)
+            .imageUrl(img(galleryImgs[0])).build());
         reviewRepository.save(Review.builder()
             .customer(cust2).shop(shop).booking(b2).rating(rating2).comment(reviewText2).build());
 
@@ -303,6 +352,107 @@ public class DemoDataSeeder implements CommandLineRunner {
         shop.setReviewCount(2);
         shopRepository.save(shop);
         return shop;
+    }
+
+    /**
+     * About a month of past appointments (mostly paid, a few cancelled) and a few upcoming
+     * ones, so the owner's Business Insights charts have something to show. Uses a fixed
+     * random seed per shop, so every restart produces the same history.
+     */
+    private void seedHistory(Shop shop, String[][] services, java.util.List<Staff> team) {
+        java.util.List<com.stylebook.entity.Service> menu = serviceRepository.findAll().stream()
+            .filter(sv -> sv.getShop().getId().equals(shop.getId())).toList();
+        if (menu.isEmpty() || regulars.isEmpty()) return;
+
+        java.util.Random random = new java.util.Random(shop.getName().hashCode());
+        int[] busyHours = {9, 10, 10, 11, 12, 13, 14, 15, 15, 16, 16, 17};
+        Booking.PaymentMethod[] methods = {
+            Booking.PaymentMethod.MOBILE_MONEY, Booking.PaymentMethod.MOBILE_MONEY,
+            Booking.PaymentMethod.CASH, Booking.PaymentMethod.CASH, Booking.PaymentMethod.CARD
+        };
+
+        int count = 18 + random.nextInt(10);
+        for (int i = 0; i < count; i++) {
+            LocalDate day = LocalDate.now().minusDays(1 + random.nextInt(28));
+            // Weekends are busier, as in real salons.
+            if (day.getDayOfWeek().getValue() < 5 && random.nextInt(3) == 0) {
+                day = day.plusDays(5 - day.getDayOfWeek().getValue());
+                if (!day.isBefore(LocalDate.now())) day = day.minusDays(7);
+            }
+            // Favour the first services on the menu, so "top services" has a clear winner.
+            com.stylebook.entity.Service service = menu.get(
+                Math.min(menu.size() - 1, (int) Math.floor(Math.pow(random.nextDouble(), 1.8) * menu.size())));
+            Staff stylist = team.get(random.nextInt(team.size()));
+            User customer = regulars.get(random.nextInt(regulars.size()));
+            LocalTime time = LocalTime.of(busyHours[random.nextInt(busyHours.length)], random.nextBoolean() ? 0 : 30);
+            boolean cancelled = random.nextInt(10) == 0;
+
+            Booking.BookingBuilder booking = Booking.builder()
+                .customer(customer).shop(shop).service(service).staff(stylist)
+                .bookingDate(day).bookingTime(time).rescheduled(false);
+            if (cancelled) {
+                booking.status(Booking.BookingStatus.CANCELLED);
+            } else {
+                booking.status(Booking.BookingStatus.COMPLETED)
+                    .paymentStatus(Booking.PaymentStatus.PAID)
+                    .paymentMethod(methods[random.nextInt(methods.length)])
+                    .amountPaid(service.getPrice())
+                    .paidAt(java.time.LocalDateTime.of(day, time).plusMinutes(durationOf(service)));
+            }
+            bookingRepository.save(booking.build());
+        }
+
+        // A couple of upcoming appointments so the owner's inbox isn't empty.
+        for (int i = 1; i <= 2; i++) {
+            com.stylebook.entity.Service service = menu.get(random.nextInt(menu.size()));
+            bookingRepository.save(Booking.builder()
+                .customer(regulars.get(random.nextInt(Math.max(1, regulars.size() - 2))))
+                .shop(shop).service(service).staff(team.get(i % team.size()))
+                .bookingDate(LocalDate.now().plusDays(i)).bookingTime(LocalTime.of(10 + i * 2, 0))
+                .status(Booking.BookingStatus.CONFIRMED).rescheduled(false)
+                .build());
+        }
+    }
+
+    private static int durationOf(com.stylebook.entity.Service service) {
+        return service.getDurationMinutes() != null ? service.getDurationMinutes() : 30;
+    }
+
+    private void loyalty(Shop shop, int visits, int discountPercent) {
+        shop.setLoyaltyEnabled(true);
+        shop.setLoyaltyVisits(visits);
+        shop.setLoyaltyDiscountPercent(discountPercent);
+        shopRepository.save(shop);
+    }
+
+    /** A newly registered shop that the admin hasn't reviewed yet, for the approval demo. */
+    private void seedPendingShop() {
+        User owner = userRepository.save(User.builder()
+            .fullName("Akosua (New Owner)").email("glowup@demoshops.com").phone("0244000099")
+            .password(passwordEncoder.encode("demo123"))
+            .role(User.UserRole.OWNER)
+            .emailVerified(true)
+            .build());
+        Shop shop = shopRepository.save(Shop.builder()
+            .owner(owner).name("Glow Up Beauty Bar").category(Shop.ShopCategory.NAILS).city("Kumasi")
+            .description("New nail and lash studio in Adum. Gel nails, acrylics and lash extensions.")
+            .latitude(6.6885).longitude(-1.6244)
+            .locationDescription("Adum, opposite the Kejetia market entrance")
+            .openingHours(HOURS_STANDARD)
+            .coverImageUrl(img("n13"))
+            .plan(Shop.SubscriptionPlan.FREE)
+            .isActive(true).avgRating(0.0).reviewCount(0)
+            .approvalStatus("PENDING")
+            .build());
+        String[][] menu = {{"Gel Manicure", "120", "60"}, {"Acrylic Full Set", "200", "90"}, {"Lash Extensions", "180", "90"}};
+        for (String[] sv : menu) {
+            serviceRepository.save(com.stylebook.entity.Service.builder()
+                .shop(shop).name(sv[0]).price(new BigDecimal(sv[1]))
+                .durationMinutes(Integer.parseInt(sv[2])).isActive(true).build());
+        }
+        for (String g : new String[]{"n14", "n15"}) {
+            shopPhotoRepository.save(ShopPhoto.builder().shop(shop).imageUrl(img(g)).build());
+        }
     }
 
     private void upgrade(Shop shop, Shop.SubscriptionPlan plan) {

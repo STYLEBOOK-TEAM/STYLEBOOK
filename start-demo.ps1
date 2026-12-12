@@ -153,7 +153,8 @@ try {
 
 # --- 8. Start the app server ------------------------------------------------------------
 if (-not $BackendOnly) {
-    if (-not (Test-Path (Join-Path $mobile 'node_modules'))) {
+    # Also when a library added later (such as the map) isn't installed yet.
+    if (-not (Test-Path (Join-Path $mobile 'node_modules\react-native-webview'))) {
         Say '  App libraries    : installing (first run only)...'
         Push-Location $mobile
         try { npm install --legacy-peer-deps } finally { Pop-Location }

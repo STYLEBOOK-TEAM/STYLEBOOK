@@ -6,9 +6,11 @@ import {
 import { bookingsAPI } from '../../services/api';
 import { useTheme } from '../../context/ThemeContext';
 import ThemedScreen from '../../components/ThemedScreen';
+import { useLanguage } from '../../context/LanguageContext';
 
 export default function OwnerBookingsScreen() {
   const { theme } = useTheme();
+  const { t } = useLanguage();
   const [bookings, setBookings] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -171,6 +173,14 @@ export default function OwnerBookingsScreen() {
         <Text style={[styles.detailText, { color: theme.textSecondary }]}>📅 {item.bookingDate}</Text>
         <Text style={[styles.detailText, { color: theme.textSecondary }]}>🕐 {item.bookingTime}</Text>
         <Text style={[styles.detailText, { color: theme.textSecondary }]}>💰 GHS {item.servicePrice}</Text>
+        {item.staffName ? (
+          <Text style={[styles.detailText, { color: theme.textSecondary }]}>💈 {item.staffName}</Text>
+        ) : null}
+        {item.loyaltyDiscountPercent ? (
+          <Text style={[styles.detailText, { color: theme.accent, fontWeight: '700' }]}>
+            🎁 {t('loyalty.rewardLine', { percent: item.loyaltyDiscountPercent, price: item.finalPrice })}
+          </Text>
+        ) : null}
         {item.paymentStatus === 'PAID' && (
           <Text style={styles.paidLine}>
             ✅ Paid GHS {item.amountPaid} · {formatMethod(item.paymentMethod)}
@@ -290,7 +300,8 @@ export default function OwnerBookingsScreen() {
         <View style={[styles.sheet, { backgroundColor: theme.surface }]}>
           <Text style={[styles.sheetTitle, { color: theme.text }]}>Record Payment</Text>
           <Text style={[styles.sheetSub, { color: theme.textSecondary }]}>
-            GHS {payingFor?.servicePrice} for {payingFor?.serviceName}
+            GHS {payingFor?.finalPrice ?? payingFor?.servicePrice} for {payingFor?.serviceName}
+            {payingFor?.loyaltyDiscountPercent ? ` (🎁 ${t('loyalty.percentOff', { percent: payingFor.loyaltyDiscountPercent })})` : ''}
           </Text>
           <Text style={[styles.sheetSub, { color: theme.textSecondary, marginBottom: 16 }]}>
             How did {payingFor?.customerName} pay?

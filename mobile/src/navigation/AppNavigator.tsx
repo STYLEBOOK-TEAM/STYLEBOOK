@@ -6,6 +6,7 @@ import { ActivityIndicator, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import { useLanguage } from '../context/LanguageContext';
 // Auth Screens
 import RoleSelectionScreen from '../screens/auth/RoleSelectionScreen';
 import CustomerLoginScreen from '../screens/auth/CustomerLoginScreen';
@@ -24,6 +25,7 @@ import CustomerProfileScreen from '../screens/customer/CustomerProfileScreen';
 import SavedShopsScreen from '../screens/customer/SavedShopsScreen';
 import MyReviewsScreen from '../screens/customer/MyReviewsScreen';
 import SettingsScreen from '../screens/customer/SettingsScreen';
+import ShopMapScreen from '../screens/customer/ShopMapScreen';
 // Owner Screens
 import OwnerDashboardScreen from '../screens/owner/OwnerDashboardScreen';
 import OwnerBookingsScreen from '../screens/owner/OwnerBookingsScreen';
@@ -32,12 +34,18 @@ import CreatePostScreen from '../screens/owner/CreatePostScreen';
 import OwnerReviewsScreen from '../screens/owner/OwnerReviewsScreen';
 import OwnerSettingsScreen from '../screens/owner/OwnerSettingsScreen';
 import OpeningHoursScreen from '../screens/owner/OpeningHoursScreen';
+import OwnerStatsScreen from '../screens/owner/OwnerStatsScreen';
+import StaffScreen from '../screens/owner/StaffScreen';
+import LoyaltyScreen from '../screens/owner/LoyaltyScreen';
+// Admin
+import AdminShopsScreen from '../screens/admin/AdminShopsScreen';
 
 const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
 
 function CustomerTabs() {
   const { theme } = useTheme();
+  const { t } = useLanguage();
   return (
     <Tab.Navigator
       screenOptions={{
@@ -54,7 +62,7 @@ function CustomerTabs() {
         name="Home"
         component={HomeScreen}
         options={{
-          tabBarLabel: 'Discover',
+          tabBarLabel: t('tab.discover'),
           tabBarIcon: ({ color, size }) => <Ionicons name="home-outline" size={size} color={color} />,
         }}
       />
@@ -62,7 +70,7 @@ function CustomerTabs() {
         name="Feed"
         component={FeedScreen}
         options={{
-          tabBarLabel: 'Feed',
+          tabBarLabel: t('tab.feed'),
           tabBarIcon: ({ color, size }) => <Ionicons name="images-outline" size={size} color={color} />,
         }}
       />
@@ -70,7 +78,7 @@ function CustomerTabs() {
         name="Bookings"
         component={BookingsScreen}
         options={{
-          tabBarLabel: 'Bookings',
+          tabBarLabel: t('tab.bookings'),
           tabBarIcon: ({ color, size }) => <Ionicons name="calendar-outline" size={size} color={color} />,
         }}
       />
@@ -78,7 +86,7 @@ function CustomerTabs() {
         name="Profile"
         component={CustomerProfileScreen}
         options={{
-          tabBarLabel: 'Profile',
+          tabBarLabel: t('tab.profile'),
           tabBarIcon: ({ color, size }) => <Ionicons name="person-outline" size={size} color={color} />,
         }}
       />
@@ -88,6 +96,7 @@ function CustomerTabs() {
 
 function OwnerTabs() {
   const { theme } = useTheme();
+  const { t } = useLanguage();
   return (
     <Tab.Navigator
       screenOptions={{
@@ -104,7 +113,7 @@ function OwnerTabs() {
         name="Dashboard"
         component={OwnerDashboardScreen}
         options={{
-          tabBarLabel: 'Dashboard',
+          tabBarLabel: t('tab.dashboard'),
           tabBarIcon: ({ color, size }) => <Ionicons name="home-outline" size={size} color={color} />,
         }}
       />
@@ -112,7 +121,7 @@ function OwnerTabs() {
         name="OwnerBookings"
         component={OwnerBookingsScreen}
         options={{
-          tabBarLabel: 'Bookings',
+          tabBarLabel: t('tab.bookings'),
           tabBarIcon: ({ color, size }) => <Ionicons name="calendar-outline" size={size} color={color} />,
         }}
       />
@@ -120,7 +129,7 @@ function OwnerTabs() {
         name="OwnerProfile"
         component={OwnerProfileScreen}
         options={{
-          tabBarLabel: 'Profile',
+          tabBarLabel: t('tab.profile'),
           tabBarIcon: ({ color, size }) => <Ionicons name="person-outline" size={size} color={color} />,
         }}
       />
@@ -128,7 +137,7 @@ function OwnerTabs() {
         name="OwnerSettings"
         component={OwnerSettingsScreen}
         options={{
-          tabBarLabel: 'Settings',
+          tabBarLabel: t('tab.settings'),
           tabBarIcon: ({ color, size }) => <Ionicons name="settings-outline" size={size} color={color} />,
         }}
       />
@@ -166,6 +175,8 @@ export default function AppNavigator() {
             <Stack.Screen name="OwnerLogin" component={OwnerLoginScreen} />
             <Stack.Screen name="VerifyEmail" component={VerifyEmailScreen} />
           </>
+        ) : user.admin ? (
+          <Stack.Screen name="AdminShops" component={AdminShopsScreen} />
         ) : user.role === 'CUSTOMER' ? (
           <>
             <Stack.Screen name="CustomerTabs" component={CustomerTabs} />
@@ -174,6 +185,7 @@ export default function AppNavigator() {
             <Stack.Screen name="SavedShops" component={SavedShopsScreen} />
             <Stack.Screen name="MyReviews" component={MyReviewsScreen} />
             <Stack.Screen name="Settings" component={SettingsScreen} />
+            <Stack.Screen name="ShopMap" component={ShopMapScreen} />
           </>
         ) : (
           <>
@@ -181,6 +193,9 @@ export default function AppNavigator() {
             <Stack.Screen name="CreatePost" component={CreatePostScreen} />
             <Stack.Screen name="OwnerReviews" component={OwnerReviewsScreen} />
             <Stack.Screen name="OpeningHours" component={OpeningHoursScreen} />
+            <Stack.Screen name="OwnerStats" component={OwnerStatsScreen} />
+            <Stack.Screen name="Staff" component={StaffScreen} />
+            <Stack.Screen name="Loyalty" component={LoyaltyScreen} />
           </>
         )}
       </Stack.Navigator>

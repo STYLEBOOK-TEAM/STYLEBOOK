@@ -4,7 +4,9 @@ import {
   ScrollView, ActivityIndicator, Alert, Linking, Image,
   TextInput, RefreshControl, Modal, Share,
 } from 'react-native';
-import { shopsAPI, reviewsAPI } from '../../services/api';
+import { shopsAPI, reviewsAPI, loyaltyAPI } from '../../services/api';
+import { useLanguage } from '../../context/LanguageContext';
+import ReviewPhotoPicker from '../../components/ReviewPhotoPicker';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import ThemedScreen from '../../components/ThemedScreen';
@@ -23,6 +25,10 @@ export default function ShopProfileScreen({ route, navigation }: any) {
   const [isFavourited, setIsFavourited] = useState(false);
   const [reviewText, setReviewText] = useState('');
   const [reviewRating, setReviewRating] = useState(5);
+  const [reviewPhoto, setReviewPhoto] = useState<string | null>(null);
+  const [fullPhoto, setFullPhoto] = useState<string | null>(null);
+  const [loyalty, setLoyalty] = useState<any>(null);
+  const { t } = useLanguage();
   const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
@@ -44,6 +50,9 @@ export default function ShopProfileScreen({ route, navigation }: any) {
       setIsFavourited(shopRes.data.isFavourited);
       setReviews(reviewsRes.data);
       setBreakdown(breakdownRes.data);
+      loyaltyAPI.getStatus(shopId)
+        .then((res) => setLoyalty(res.data))
+        .catch(() => setLoyalty(null));
     } catch (error) {
       Alert.alert('Error', 'Failed to load shop');
     } finally {
@@ -82,8 +91,9 @@ export default function ShopProfileScreen({ route, navigation }: any) {
       return;
     }
     try {
-      await reviewsAPI.create({ shopId, rating: reviewRating, comment: reviewText });
+      await reviewsAPI.create({ shopId, rating: reviewRating, comment: reviewText, imageUrl: reviewPhoto || undefined });
       setReviewText('');
+      setReviewPhoto(null);
       loadShop();
       Alert.alert('Success', 'Review submitted!');
     } catch (error: any) {
@@ -229,6 +239,40 @@ export default function ShopProfileScreen({ route, navigation }: any) {
 
         </View>
 
+        {/* Loyalty stamp card */}
+        {loyalty?.enabled ? (
+          <View style={[styles.loyaltyCard, { backgroundColor: theme.surface, borderColor: theme.accent }]}>
+            <Text style={[styles.loyaltyTitle, { color: theme.text }]}>
+              🎁 {t('loyalty.offer', { visits: loyalty.visits, percent: loyalty.discountPercent })}
+            </Text>
+            <View style={styles.stampsRow}>
+              {Array.from({ length: loyalty.visits }).map((_, i) => {
+                const isRewardSlot = i === loyalty.visits - 1;
+                const filled = i < loyalty.stamps;
+                return (
+                  <View
+                    key={i}
+                    style={[
+                      styles.stamp,
+                      { borderColor: theme.accent },
+                      filled && { backgroundColor: theme.accent },
+                    ]}
+                  >
+                    <Text style={[styles.stampText, { color: filled ? '#000' : theme.accent }]}>
+                      {isRewardSlot ? '🎁' : filled ? '✓' : ''}
+                    </Text>
+                  </View>
+                );
+              })}
+            </View>
+            <Text style={[styles.loyaltySub, { color: loyalty.nextIsReward ? theme.accent : theme.textSecondary }]}>
+              {loyalty.nextIsReward
+                ? t('loyalty.nextIsReward', { percent: loyalty.discountPercent })
+                : t('loyalty.visitsToGo', { count: Math.max(1, loyalty.visits - 1 - loyalty.stamps) })}
+            </Text>
+          </View>
+        ) : null}
+
         {/* Tabs */}
         <View style={[styles.tabRow, { borderBottomColor: theme.border, backgroundColor: theme.surface }]}>
           {TABS.map((tab) => (
@@ -324,6 +368,9 @@ export default function ShopProfileScreen({ route, navigation }: any) {
                   value={reviewText}
                   onChangeText={setReviewText}
                 />
+                <View style={{ marginTop: 12 }}>
+                  <ReviewPhotoPicker imageUrl={reviewPhoto} onChange={setReviewPhoto} />
+                </View>
                 <TouchableOpacity
                   style={[styles.submitReviewBtn, { backgroundColor: theme.accent }]}
                   onPress={submitReview}
@@ -339,6 +386,11 @@ export default function ShopProfileScreen({ route, navigation }: any) {
                     <Text style={styles.reviewRating}>{'⭐'.repeat(review.rating)}</Text>
                   </View>
                   <Text style={[styles.reviewComment, { color: theme.textSecondary }]}>{review.comment}</Text>
+                  {review.imageUrl ? (
+                    <TouchableOpacity onPress={() => setFullPhoto(review.imageUrl)} activeOpacity={0.85}>
+                      <Image source={{ uri: review.imageUrl }} style={[styles.reviewPhoto, { backgroundColor: theme.surfaceSecondary }]} />
+                    </TouchableOpacity>
+                  ) : null}
                   {review.ownerReply && (
                     <View style={[styles.ownerReply, { backgroundColor: theme.background }]}>
                       <Text style={[styles.ownerReplyLabel, { color: theme.accent }]}>Owner's Reply:</Text>
@@ -370,6 +422,12 @@ export default function ShopProfileScreen({ route, navigation }: any) {
         </View>
       </ScrollView>
 
+      {/* A review photo, full screen */}
+      <Modal visible={!!fullPhoto} transparent animationType="fade" onRequestClose={() => setFullPhoto(null)}>
+        <TouchableOpacity style={styles.fullPhotoOverlay} activeOpacity={1} onPress={() => setFullPhoto(null)}>
+          {fullPhoto ? <Image source={{ uri: fullPhoto }} style={styles.fullPhoto} /> : null}
+        </TouchableOpacity>
+      </Modal>
     </ThemedScreen>
   );
 }
@@ -405,6 +463,15 @@ const styles = StyleSheet.create({
   ratingRow: { flexDirection: 'row', alignItems: 'center', marginTop: 8, gap: 8 },
   ratingText: { fontSize: 16, fontWeight: '700' },
   reviewCount: { fontSize: 14 },
+  loyaltyCard: { marginHorizontal: 16, marginBottom: 12, borderRadius: 14, borderWidth: 1, padding: 14 },
+  loyaltyTitle: { fontSize: 14, fontWeight: '800' },
+  stampsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginVertical: 10 },
+  stamp: { width: 30, height: 30, borderRadius: 15, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  stampText: { fontSize: 13, fontWeight: '800' },
+  loyaltySub: { fontSize: 12, fontWeight: '600' },
+  reviewPhoto: { width: '100%', height: 200, borderRadius: 10, marginTop: 10, resizeMode: 'cover' },
+  fullPhotoOverlay: { flex: 1, backgroundColor: '#000000ee', alignItems: 'center', justifyContent: 'center', padding: 16 },
+  fullPhoto: { width: '100%', height: '80%', resizeMode: 'contain' },
   description: { fontSize: 14, marginTop: 12, lineHeight: 20 },
   actionRow: { flexDirection: 'row', gap: 12, marginTop: 16 },
   directionsBtn: { flex: 1, borderRadius: 12, padding: 14, alignItems: 'center', borderWidth: 1 },

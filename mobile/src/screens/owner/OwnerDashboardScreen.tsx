@@ -6,11 +6,13 @@ import {
 import { shopsAPI, bookingsAPI, postsAPI, reviewsAPI } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
+import { useLanguage } from '../../context/LanguageContext';
 import ThemedScreen from '../../components/ThemedScreen';
 
 export default function OwnerDashboardScreen({ navigation }: any) {
   const { user } = useAuth();
   const { theme } = useTheme();
+  const { t } = useLanguage();
   const [shop, setShop] = useState<any>(null);
   const [bookings, setBookings] = useState<any[]>([]);
   const [posts, setPosts] = useState<any[]>([]);
@@ -104,10 +106,20 @@ export default function OwnerDashboardScreen({ navigation }: any) {
   }
 
   const quickActions = [
-    { emoji: '📅', title: 'View Bookings', sub: bookings.length + ' total · ' + pendingBookings.length + ' pending', screen: 'OwnerBookings' },
-    { emoji: '✏️', title: 'Profile & Services', sub: 'Update shop details and services', screen: 'OwnerProfile' },
-    { emoji: '📸', title: 'Create Post', sub: 'Share your work on the feed', screen: 'CreatePost' },
-    { emoji: '⭐', title: 'Customer Reviews', sub: reviews.length + ' reviews', screen: 'OwnerReviews' },
+    { emoji: '📊', title: t('dash.insights'), sub: t('dash.insightsSub'), screen: 'OwnerStats' },
+    { emoji: '📅', title: t('dash.bookings'), sub: t('dash.bookingsSub', { total: bookings.length, pending: pendingBookings.length }), screen: 'OwnerBookings' },
+    { emoji: '💈', title: t('dash.stylists'), sub: t('dash.stylistsSub'), screen: 'Staff' },
+    {
+      emoji: '🎁',
+      title: t('dash.loyalty'),
+      sub: shop?.loyaltyEnabled
+        ? t('loyalty.offer', { visits: shop.loyaltyVisits, percent: shop.loyaltyDiscountPercent })
+        : t('dash.loyaltySub'),
+      screen: 'Loyalty',
+    },
+    { emoji: '✏️', title: t('dash.profile'), sub: t('dash.profileSub'), screen: 'OwnerProfile' },
+    { emoji: '📸', title: t('dash.post'), sub: t('dash.postSub'), screen: 'CreatePost' },
+    { emoji: '⭐', title: t('dash.reviews'), sub: t('dash.reviewsSub', { count: reviews.length }), screen: 'OwnerReviews' },
   ];
 
   return (
@@ -119,17 +131,27 @@ export default function OwnerDashboardScreen({ navigation }: any) {
       >
         {/* Header */}
         <View style={styles.header}>
-          <Text style={[styles.headerLabel, { color: theme.textSecondary }]}>Business Dashboard</Text>
+          <Text style={[styles.headerLabel, { color: theme.textSecondary }]}>{t('dash.title')}</Text>
           <Text style={[styles.shopTitle, { color: theme.text }]}>{shop?.name}</Text>
         </View>
 
-        {/* Profile active banner */}
-        <View style={styles.activeBanner}>
-          <Text style={styles.activeBannerTitle}>✅ Profile Active</Text>
-          <Text style={styles.activeBannerSub}>
-            {shop?.city} · {shop?.category?.toLowerCase()} · Pull down to refresh
-          </Text>
-        </View>
+        {/* Approval status banner: live, waiting for the admin, or not approved */}
+        {(() => {
+          const status = shop?.approvalStatus || 'APPROVED';
+          const look: Record<string, { bg: string; title: string; sub: string }> = {
+            APPROVED: { bg: '#2E7D32', title: '✅ ' + t('dash.statusLive'), sub: `${shop?.city} · ${shop?.category?.toLowerCase()} · ${t('dash.pullToRefresh')}` },
+            PENDING: { bg: '#E08E0B', title: '⏳ ' + t('dash.statusPending'), sub: t('dash.statusPendingSub') },
+            REJECTED: { bg: '#C62828', title: '✋ ' + t('dash.statusRejected'), sub: shop?.rejectionReason || t('dash.statusRejectedSub') },
+            HIDDEN: { bg: '#555', title: '🙈 ' + t('dash.statusHidden'), sub: shop?.rejectionReason || t('dash.statusHiddenSub') },
+          };
+          const current = look[status] || look.APPROVED;
+          return (
+            <View style={[styles.activeBanner, { backgroundColor: current.bg }]}>
+              <Text style={styles.activeBannerTitle}>{current.title}</Text>
+              <Text style={styles.activeBannerSub}>{current.sub}</Text>
+            </View>
+          );
+        })()}
 
         {/* Pending alert */}
         {pendingBookings.length > 0 && (
@@ -149,7 +171,7 @@ export default function OwnerDashboardScreen({ navigation }: any) {
           onPress={() => navigation.navigate('OwnerBookings')}
         >
           <Text style={[styles.earningsLabel, { color: theme.textSecondary }]}>
-            REVENUE THIS MONTH
+            {t('dash.revenueMonth')}
           </Text>
           <Text style={[styles.earningsValue, { color: theme.accent }]}>
             GHS {revenueThisMonth.toFixed(2)}
@@ -178,7 +200,7 @@ export default function OwnerDashboardScreen({ navigation }: any) {
         </View>
 
         {/* Quick actions */}
-        <Text style={[styles.sectionLabel, { color: theme.textSecondary }]}>QUICK ACTIONS</Text>
+        <Text style={[styles.sectionLabel, { color: theme.textSecondary }]}>{t('dash.quickActions')}</Text>
         {quickActions.map((a) => (
           <TouchableOpacity
             key={a.title}
@@ -293,10 +315,9 @@ const styles = StyleSheet.create({
   shopTitle: { fontSize: 24, fontWeight: '900', marginTop: 2 },
   activeBanner: {
     marginHorizontal: 20, borderRadius: 14, padding: 14,
-    backgroundColor: '#E8F5E9', borderWidth: 1, borderColor: '#C8E6C9',
   },
-  activeBannerTitle: { color: '#1B5E20', fontSize: 15, fontWeight: '700' },
-  activeBannerSub: { color: '#2E7D32', fontSize: 13, marginTop: 2 },
+  activeBannerTitle: { color: '#fff', fontSize: 15, fontWeight: '700' },
+  activeBannerSub: { color: '#ffffffdd', fontSize: 13, marginTop: 2 },
   pendingAlert: { marginHorizontal: 20, marginTop: 12, borderRadius: 12, padding: 14, borderWidth: 1 },
   pendingAlertText: { fontSize: 13, fontWeight: '600' },
   statsGrid: {

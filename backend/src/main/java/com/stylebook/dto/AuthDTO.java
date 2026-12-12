@@ -106,6 +106,7 @@ public class AuthDTO {
         private String userId;
         private String shopId;
         private boolean emailVerified;
+        private boolean admin;
 
         public AuthResponse(String token, User user, String shopId) {
             this.token = token;
@@ -115,6 +116,7 @@ public class AuthDTO {
             this.userId = user.getId().toString();
             this.shopId = shopId;
             this.emailVerified = user.isEmailVerified();
+            this.admin = Boolean.TRUE.equals(user.getAdmin());
         }
     }
 

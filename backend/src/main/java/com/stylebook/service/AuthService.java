@@ -143,6 +143,8 @@ public class AuthService {
                 .isActive(true)
                 .avgRating(0.0)
                 .reviewCount(0)
+                // New shops wait for the app admin to approve them before customers see them.
+                .approvalStatus("PENDING")
                 .build();
 
         shopRepository.save(shop);

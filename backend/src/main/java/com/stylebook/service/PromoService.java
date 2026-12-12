@@ -47,7 +47,7 @@ public class PromoService {
 
     public List<PromoDTO.PromoResponse> getAll() {
         return promoRepository.findAllByOrderByCreatedAtDesc().stream()
-                .filter(p -> p.getShop().isActive())
+                .filter(p -> p.getShop().isPubliclyVisible())
                 .filter(p -> p.getShop().getPlan() != Shop.SubscriptionPlan.FREE)
                 .map(PromoDTO.PromoResponse::from)
                 .collect(Collectors.toList());

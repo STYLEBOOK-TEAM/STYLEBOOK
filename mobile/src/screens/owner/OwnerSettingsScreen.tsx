@@ -6,6 +6,8 @@ import { shopsAPI, notificationsAPI, NotificationPreferences } from '../../servi
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import ThemedScreen from '../../components/ThemedScreen';
+import LanguagePicker from '../../components/LanguagePicker';
+import { useLanguage } from '../../context/LanguageContext';
 import PlanCheckoutModal from '../../components/PlanCheckoutModal';
 
 const APP_VERSION = '1.0.0';
@@ -49,6 +51,7 @@ const PLAN_INFO: any = {
 export default function OwnerSettingsScreen() {
   const { user, logout } = useAuth();
   const { theme, isDark, toggleTheme } = useTheme();
+  const { t } = useLanguage();
   const [shop, setShop] = useState<any>(null);
 
   // The plan being paid for, or null when the checkout sheet is closed.
@@ -151,7 +154,7 @@ export default function OwnerSettingsScreen() {
           </View>
         </View>
 
-        <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>APPEARANCE</Text>
+        <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>{t('settings.appearance')}</Text>
         <View style={[styles.card, { backgroundColor: theme.surface }]}>
           <Row
             theme={theme}
@@ -160,9 +163,10 @@ export default function OwnerSettingsScreen() {
             value={isDark}
             onChange={toggleTheme}
           />
+          <LanguagePicker />
         </View>
 
-        <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>NOTIFICATIONS</Text>
+        <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>{t('settings.notifications')}</Text>
         <View style={[styles.card, { backgroundColor: theme.surface }]}>
           <Row
             theme={theme}

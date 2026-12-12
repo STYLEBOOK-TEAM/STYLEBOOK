@@ -38,6 +38,10 @@ public class Review {
     @Column(length = 1000)
     private String comment;
 
+    // Optional photo of the finished look, uploaded by the customer with the review.
+    @Column(length = 1000)
+    private String imageUrl;
+
     // Owner reply to review
     @Column(length = 1000)
     private String ownerReply;

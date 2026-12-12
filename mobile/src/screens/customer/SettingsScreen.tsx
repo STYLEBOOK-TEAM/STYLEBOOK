@@ -6,6 +6,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import ThemedScreen from '../../components/ThemedScreen';
+import LanguagePicker from '../../components/LanguagePicker';
+import { useLanguage } from '../../context/LanguageContext';
 import { notificationsAPI, NotificationPreferences } from '../../services/api';
 
 const APP_VERSION = '1.0.0';
@@ -47,6 +49,7 @@ const DEFAULT_PREFS: NotificationPreferences = {
 export default function SettingsScreen({ navigation }: any) {
   const { logout } = useAuth();
   const { theme, isDark, toggleTheme } = useTheme();
+  const { t } = useLanguage();
 
   // Device-local settings — these drive behaviour on this phone only.
   const [settings, setSettings] = useState({
@@ -99,7 +102,7 @@ export default function SettingsScreen({ navigation }: any) {
         <Text style={[styles.title, { color: theme.text }]}>Settings</Text>
       </View>
       <ScrollView contentContainerStyle={styles.scroll}>
-        <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>APPEARANCE</Text>
+        <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>{t('settings.appearance')}</Text>
         <View style={[styles.card, { backgroundColor: theme.surface }]}>
           <Row
             theme={theme}
@@ -108,9 +111,10 @@ export default function SettingsScreen({ navigation }: any) {
             value={isDark}
             onChange={toggleTheme}
           />
+          <LanguagePicker />
         </View>
 
-        <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>NOTIFICATIONS</Text>
+        <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>{t('settings.notifications')}</Text>
         <View style={[styles.card, { backgroundColor: theme.surface }]}>
           <Row
             theme={theme}

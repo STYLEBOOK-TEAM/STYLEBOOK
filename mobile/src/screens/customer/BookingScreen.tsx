@@ -1,17 +1,27 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet,
   ScrollView, Alert, ActivityIndicator,
 } from 'react-native';
-import { bookingsAPI } from '../../services/api';
+import { bookingsAPI, staffAPI, loyaltyAPI } from '../../services/api';
 import { useTheme } from '../../context/ThemeContext';
+import { useLanguage } from '../../context/LanguageContext';
 import ThemedScreen from '../../components/ThemedScreen';
 
 export default function BookingScreen({ route, navigation }: any) {
-  const { shop } = route.params;
+  // preselectServiceId / preselectStaffId come from "Book again" on a past booking.
+  const { shop, preselectServiceId, preselectStaffId } = route.params;
   const { theme } = useTheme();
+  const { t, language } = useLanguage();
   const [step, setStep] = useState(1);
-  const [selectedService, setSelectedService] = useState<any>(null);
+  const [selectedService, setSelectedService] = useState<any>(
+    () => shop.services?.find((s: any) => s.id === preselectServiceId) ?? null
+  );
+  const [loyalty, setLoyalty] = useState<any>(null);
+  // Stylists at this shop. Empty for shops that haven't added any, which then book as before.
+  const [team, setTeam] = useState<any[]>([]);
+  // null = "any stylist": the server gives the booking to the first free one.
+  const [selectedStaff, setSelectedStaff] = useState<any>(null);
   const [selectedDate, setSelectedDate] = useState('');
   const [selectedTime, setSelectedTime] = useState('');
   const [slots, setSlots] = useState<string[]>([]);
@@ -20,6 +30,26 @@ export default function BookingScreen({ route, navigation }: any) {
   const [booking, setBooking] = useState<any>(null);
 
   const dayKeys = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+
+  useEffect(() => {
+    staffAPI.getForShop(shop.id)
+      .then((res) => {
+        const members = Array.isArray(res.data) ? res.data : [];
+        setTeam(members);
+        const previous = members.find((m: any) => m.id === preselectStaffId);
+        if (previous) setSelectedStaff(previous);
+      })
+      .catch(() => setTeam([]));
+    loyaltyAPI.getStatus(shop.id)
+      .then((res) => setLoyalty(res.data))
+      .catch(() => setLoyalty(null));
+  }, [shop.id]);
+
+  const rewardPercent: number | null = loyalty?.enabled && loyalty?.nextIsReward ? loyalty.discountPercent : null;
+  const priceAfterReward = (price: any) => {
+    const value = Number(price || 0);
+    return rewardPercent ? (value * (100 - rewardPercent)) / 100 : value;
+  };
 
   const parseHours = () => {
     try {
@@ -39,11 +69,11 @@ export default function BookingScreen({ route, navigation }: any) {
       const value = hours[key];
       const closed = !value || value === 'CLOSED' || !String(value).includes('-');
       days.push({
-        label: i === 0 ? 'Today' : i === 1 ? 'Tomorrow' :
-          date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }),
+        label: i === 0 ? t('booking.today') : i === 1 ? t('booking.tomorrow') :
+          date.toLocaleDateString(language === 'tw' ? 'en-GH' : 'en-US', { weekday: 'short', month: 'short', day: 'numeric' }),
         value: date.toISOString().split('T')[0],
         closed,
-        hours: closed ? 'Closed' : String(value),
+        hours: closed ? t('booking.closedDay') : String(value),
       });
     }
     return days;
@@ -56,7 +86,7 @@ export default function BookingScreen({ route, navigation }: any) {
     setSlots([]);
     setSlotsLoading(true);
     try {
-      const response = await bookingsAPI.getSlots(shop.id, day.value, selectedService.id);
+      const response = await bookingsAPI.getSlots(shop.id, day.value, selectedService.id, selectedStaff?.id);
       setSlots(response.data.open ? (response.data.slots || []) : []);
     } catch (error) {
       setSlots([]);
@@ -72,9 +102,17 @@ export default function BookingScreen({ route, navigation }: any) {
     setSlots([]);
   };
 
+  const selectStaff = (member: any) => {
+    setSelectedStaff(member);
+    // Times depend on who is doing the appointment, so pick the date again.
+    setSelectedDate('');
+    setSelectedTime('');
+    setSlots([]);
+  };
+
   const confirmBooking = async () => {
     if (!selectedService || !selectedDate || !selectedTime) {
-      Alert.alert('Error', 'Please complete all steps');
+      Alert.alert(t('common.error'), t('booking.completeSteps'));
       return;
     }
     setLoading(true);
@@ -82,6 +120,7 @@ export default function BookingScreen({ route, navigation }: any) {
       const response = await bookingsAPI.create({
         shopId: shop.id,
         serviceId: selectedService.id,
+        staffId: selectedStaff?.id,
         bookingDate: selectedDate,
         bookingTime: selectedTime + ':00',
       });
@@ -89,7 +128,7 @@ export default function BookingScreen({ route, navigation }: any) {
       setStep(4);
       setTimeout(() => navigation.goBack(), 2000);
     } catch (error: any) {
-      Alert.alert('Error', error.response?.data?.error || 'Failed to create booking');
+      Alert.alert(t('common.error'), error.response?.data?.error || t('booking.failed'));
     } finally {
       setLoading(false);
     }
@@ -101,7 +140,7 @@ export default function BookingScreen({ route, navigation }: any) {
         <TouchableOpacity onPress={() => step > 1 && step < 4 ? setStep(step - 1) : navigation.goBack()}>
           <Text style={[styles.backText, { color: theme.accent }]}>←</Text>
         </TouchableOpacity>
-        <Text style={[styles.headerTitle, { color: theme.text }]}>Book Appointment</Text>
+        <Text style={[styles.headerTitle, { color: theme.text }]}>{t('booking.title')}</Text>
         <Text style={[styles.shopName, { color: theme.textSecondary }]}>{shop.name}</Text>
       </View>
 
@@ -119,7 +158,7 @@ export default function BookingScreen({ route, navigation }: any) {
       <ScrollView contentContainerStyle={styles.scroll}>
         {step === 1 && (
           <View>
-            <Text style={[styles.stepTitle, { color: theme.text }]}>Choose a Service</Text>
+            <Text style={[styles.stepTitle, { color: theme.text }]}>{t('booking.chooseService')}</Text>
             {shop.services?.map((service: any) => (
               <TouchableOpacity
                 key={service.id}
@@ -132,25 +171,60 @@ export default function BookingScreen({ route, navigation }: any) {
               >
                 <View>
                   <Text style={[styles.serviceName, { color: theme.text }]}>{service.name}</Text>
-                  <Text style={[styles.serviceDuration, { color: theme.textSecondary }]}>⏱ {service.durationMinutes} mins</Text>
+                  <Text style={[styles.serviceDuration, { color: theme.textSecondary }]}>⏱ {t('common.mins', { count: service.durationMinutes })}</Text>
                 </View>
                 <Text style={[styles.servicePrice, { color: theme.accent }]}>GHS {service.price}</Text>
               </TouchableOpacity>
             ))}
+
+            {team.length > 0 && (
+              <>
+                <Text style={[styles.stepTitle, { color: theme.text, marginTop: 20 }]}>{t('booking.chooseStylist')}</Text>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.staffRow}>
+                  {[null, ...team].map((member: any) => {
+                    const chosen = (member?.id ?? null) === (selectedStaff?.id ?? null);
+                    return (
+                      <TouchableOpacity
+                        key={member?.id ?? 'any'}
+                        style={[
+                          styles.staffCard,
+                          { backgroundColor: theme.surface, borderColor: theme.border },
+                          chosen && { borderColor: theme.accent, backgroundColor: theme.accentLight },
+                        ]}
+                        onPress={() => selectStaff(member)}
+                      >
+                        <View style={[styles.staffAvatar, { backgroundColor: chosen ? theme.accent : theme.surfaceSecondary }]}>
+                          <Text style={[styles.staffAvatarText, { color: chosen ? '#000' : theme.text }]}>
+                            {member ? member.name.charAt(0).toUpperCase() : '✨'}
+                          </Text>
+                        </View>
+                        <Text style={[styles.staffName, { color: theme.text }]} numberOfLines={1}>
+                          {member ? member.name : t('booking.anyStylist')}
+                        </Text>
+                        <Text style={[styles.staffSub, { color: theme.textSecondary }]} numberOfLines={1}>
+                          {member ? (member.specialty || ' ') : t('booking.anyStylistSub')}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </ScrollView>
+              </>
+            )}
+
             <TouchableOpacity
               style={[styles.nextBtn, { backgroundColor: selectedService ? theme.accent : theme.surfaceSecondary }]}
               onPress={() => selectedService && setStep(2)}
               disabled={!selectedService}
             >
-              <Text style={[styles.nextBtnText, { color: selectedService ? '#000' : theme.textTertiary }]}>Next →</Text>
+              <Text style={[styles.nextBtnText, { color: selectedService ? '#000' : theme.textTertiary }]}>{t('common.next')}</Text>
             </TouchableOpacity>
           </View>
         )}
 
         {step === 2 && (
           <View>
-            <Text style={[styles.stepTitle, { color: theme.text }]}>Choose Date & Time</Text>
-            <Text style={[styles.sectionLabel, { color: theme.textSecondary }]}>Date</Text>
+            <Text style={[styles.stepTitle, { color: theme.text }]}>{t('booking.chooseDateTime')}</Text>
+            <Text style={[styles.sectionLabel, { color: theme.textSecondary }]}>{t('booking.date')}</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.datesRow}>
               {getNext7Days().map((day) => (
                 <TouchableOpacity
@@ -180,16 +254,16 @@ export default function BookingScreen({ route, navigation }: any) {
               ))}
             </ScrollView>
 
-            <Text style={[styles.sectionLabel, { color: theme.textSecondary }]}>Available Times</Text>
+            <Text style={[styles.sectionLabel, { color: theme.textSecondary }]}>{t('booking.availableTimes')}</Text>
             {!selectedDate ? (
               <Text style={[styles.slotsHint, { color: theme.textTertiary }]}>
-                Pick a date to see available times
+                {t('booking.pickDate')}
               </Text>
             ) : slotsLoading ? (
               <ActivityIndicator color={theme.accent} style={{ marginVertical: 20 }} />
             ) : slots.length === 0 ? (
               <Text style={[styles.slotsHint, { color: theme.textTertiary }]}>
-                No available times left on this day — try another date
+                {t('booking.noTimes')}
               </Text>
             ) : (
               <View style={styles.timesGrid}>
@@ -220,7 +294,7 @@ export default function BookingScreen({ route, navigation }: any) {
               disabled={!selectedDate || !selectedTime}
             >
               <Text style={[styles.nextBtnText, { color: (!selectedDate || !selectedTime) ? theme.textTertiary : '#000' }]}>
-                Next →
+                {t('common.next')}
               </Text>
             </TouchableOpacity>
           </View>
@@ -228,15 +302,23 @@ export default function BookingScreen({ route, navigation }: any) {
 
         {step === 3 && (
           <View>
-            <Text style={[styles.stepTitle, { color: theme.text }]}>Confirm Booking</Text>
+            <Text style={[styles.stepTitle, { color: theme.text }]}>{t('booking.confirmTitle')}</Text>
             <View style={[styles.confirmCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
               <Text style={[styles.confirmShop, { color: theme.accent }]}>{shop.name}</Text>
               {[
-                { label: 'Service', value: selectedService?.name },
-                { label: 'Duration', value: selectedService?.durationMinutes + ' mins' },
-                { label: 'Price', value: 'GHS ' + selectedService?.price },
-                { label: 'Date', value: selectedDate },
-                { label: 'Time', value: selectedTime },
+                { label: t('booking.service'), value: selectedService?.name },
+                ...(team.length > 0
+                  ? [{ label: t('booking.stylist'), value: selectedStaff ? selectedStaff.name : t('booking.anyStylist') }]
+                  : []),
+                { label: t('booking.duration'), value: t('common.mins', { count: selectedService?.durationMinutes }) },
+                {
+                  label: t('booking.price'),
+                  value: rewardPercent
+                    ? `GHS ${priceAfterReward(selectedService?.price).toFixed(2)} (${t('loyalty.percentOff', { percent: rewardPercent })})`
+                    : 'GHS ' + selectedService?.price,
+                },
+                { label: t('booking.date'), value: selectedDate },
+                { label: t('booking.time'), value: selectedTime },
               ].map((row) => (
                 <View key={row.label} style={[styles.confirmRow, { borderBottomColor: theme.border }]}>
                   <Text style={[styles.confirmLabel, { color: theme.textSecondary }]}>{row.label}</Text>
@@ -244,13 +326,18 @@ export default function BookingScreen({ route, navigation }: any) {
                 </View>
               ))}
             </View>
+            {rewardPercent ? (
+              <View style={[styles.pendingNotice, { backgroundColor: theme.accentLight, borderColor: theme.accent }]}>
+                <Text style={[styles.pendingNoticeTitle, { color: theme.accent }]}>🎁 {t('loyalty.rewardTitle')}</Text>
+                <Text style={[styles.pendingNoticeText, { color: theme.textSecondary }]}>
+                  {t('loyalty.rewardText', { percent: rewardPercent })}
+                </Text>
+              </View>
+            ) : null}
             <View style={[styles.pendingNotice, { backgroundColor: theme.accentLight, borderColor: theme.border }]}>
-              <Text style={[styles.pendingNoticeTitle, { color: theme.accent }]}>ℹ️ How booking works</Text>
+              <Text style={[styles.pendingNoticeTitle, { color: theme.accent }]}>{t('booking.howTitle')}</Text>
               <Text style={[styles.pendingNoticeText, { color: theme.textSecondary }]}>
-                1. Your request is sent to the shop{'\n'}
-                2. The shop can confirm it right away{'\n'}
-                3. If they don't respond in 45 seconds, it's confirmed automatically{'\n'}
-                4. Find it under Bookings — you'll get a reminder 10 minutes before
+                {t('booking.howText')}
               </Text>
             </View>
             <TouchableOpacity
@@ -259,7 +346,7 @@ export default function BookingScreen({ route, navigation }: any) {
               disabled={loading}
             >
               {loading ? <ActivityIndicator color="#000" /> :
-                <Text style={styles.confirmBtnText}>Confirm Booking</Text>}
+                <Text style={styles.confirmBtnText}>{t('booking.confirmBtn')}</Text>}
             </TouchableOpacity>
           </View>
         )}
@@ -267,12 +354,13 @@ export default function BookingScreen({ route, navigation }: any) {
         {step === 4 && booking && (
           <View style={styles.successContainer}>
             <Text style={styles.successEmoji}>🎉</Text>
-            <Text style={[styles.successTitle, { color: theme.text }]}>Booking Successful!</Text>
+            <Text style={[styles.successTitle, { color: theme.text }]}>{t('booking.success')}</Text>
             <Text style={[styles.successSubtitle, { color: theme.textSecondary }]}>
               {booking.serviceName} · {booking.bookingDate} · {booking.bookingTime}
+              {booking.staffName ? ' · ' + t('booking.withStylist', { name: booking.staffName }) : ''}
             </Text>
             <Text style={[styles.successNote, { color: theme.textTertiary }]}>
-              Track it anytime in your Bookings tab
+              {t('booking.trackIt')}
             </Text>
           </View>
         )}
@@ -326,4 +414,10 @@ const styles = StyleSheet.create({
   successTitle: { fontSize: 28, fontWeight: '900', marginBottom: 8 },
   successSubtitle: { fontSize: 16, marginBottom: 12, textAlign: 'center' },
   successNote: { fontSize: 13 },
+  staffRow: { gap: 10, paddingBottom: 4 },
+  staffCard: { width: 108, borderRadius: 14, borderWidth: 1, padding: 12, alignItems: 'center' },
+  staffAvatar: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
+  staffAvatarText: { fontSize: 18, fontWeight: '800' },
+  staffName: { fontSize: 13, fontWeight: '700' },
+  staffSub: { fontSize: 11, marginTop: 2 },
 });

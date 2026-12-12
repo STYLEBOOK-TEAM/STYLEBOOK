@@ -1,11 +1,13 @@
 package com.stylebook.controller;
 
 import com.stylebook.dto.ReviewDTO;
+import com.stylebook.service.FileUploadService;
 import com.stylebook.service.ReviewService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.UUID;
@@ -16,6 +18,15 @@ import java.util.UUID;
 public class ReviewController {
 
     private final ReviewService reviewService;
+    private final FileUploadService fileUploadService;
+
+    /** Uploads a photo for a review and returns its URL, to send as imageUrl with the review. */
+    @PostMapping("/upload-image")
+    public ResponseEntity<String> uploadReviewImage(
+            @RequestParam("file") MultipartFile file,
+            Authentication authentication) throws Exception {
+        return ResponseEntity.ok(fileUploadService.uploadFile(file));
+    }
 
     @PostMapping
     public ResponseEntity<ReviewDTO.ReviewResponse> createReview(

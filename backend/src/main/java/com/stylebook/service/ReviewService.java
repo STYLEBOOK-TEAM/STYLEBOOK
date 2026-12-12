@@ -8,6 +8,7 @@ import com.stylebook.entity.User;
 import com.stylebook.event.ReviewCreatedEvent;
 import com.stylebook.repository.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,6 +27,9 @@ public class ReviewService {
     private final ShopRepository shopRepository;
     private final BookingRepository bookingRepository;
     private final ApplicationEventPublisher eventPublisher;
+
+    @Value("${stylebook.app.base-url}")
+    private String baseUrl;
 
     @Transactional
     public ReviewDTO.ReviewResponse createReview(UUID customerId,
@@ -86,6 +90,7 @@ public class ReviewService {
                 .booking(booking)
                 .rating(request.getRating())
                 .comment(request.getComment())
+                .imageUrl(checkedImageUrl(request.getImageUrl()))
                 .build();
 
         reviewRepository.save(review);
@@ -101,6 +106,20 @@ public class ReviewService {
         ));
 
         return ReviewDTO.ReviewResponse.from(review);
+    }
+
+    /**
+     * A review photo must be one this server stored (uploaded through
+     * POST /api/reviews/upload-image), so a review can't point at an image somewhere else.
+     */
+    private String checkedImageUrl(String imageUrl) {
+        if (imageUrl == null || imageUrl.isBlank()) return null;
+        String base = baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
+        String url = imageUrl.trim();
+        if (!url.startsWith(base + "/uploads/") || url.contains("..")) {
+            throw new RuntimeException("Please upload the review photo again");
+        }
+        return url;
     }
 
     @Transactional
