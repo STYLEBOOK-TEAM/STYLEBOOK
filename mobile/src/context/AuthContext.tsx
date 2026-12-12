@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { registerForPush, unregisterForPush } from '../services/push';
+import api from '../services/api';
 
 interface User {
   userId: string;
@@ -22,6 +23,25 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+/**
+ * True when a saved sign-in token is past its expiry (tokens last 24 hours) or can't be
+ * read. An expired token would make every request fail, so the user is asked to sign in
+ * again instead of landing in an app that can't load anything.
+ */
+function isTokenExpired(token: string): boolean {
+  try {
+    const payload = token.split('.')[1];
+    if (!payload || typeof atob !== 'function') return true;
+    const base64 = payload.replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+    const { exp } = JSON.parse(atob(padded));
+    // Treat it as expired a minute early so it can't run out mid-request.
+    return typeof exp !== 'number' || exp * 1000 < Date.now() + 60_000;
+  } catch {
+    return true;
+  }
+}
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
@@ -33,9 +53,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const loadStoredAuth = async () => {
     try {
-      // Set REMEMBER_LOGIN to false to always ask for login on restart
-      // Set to true to stay logged in between restarts
-      const REMEMBER_LOGIN = false;
+      // true: stay signed in between app restarts (until the 24-hour token runs out).
+      // false: always show the sign-in screen when the app opens.
+      const REMEMBER_LOGIN = true;
 
       if (!REMEMBER_LOGIN) {
         await AsyncStorage.removeItem('token');
@@ -46,14 +66,41 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       const storedToken = await AsyncStorage.getItem('token');
       const storedUser = await AsyncStorage.getItem('user');
-      if (storedToken && storedUser) {
+      if (storedToken && isTokenExpired(storedToken)) {
+        await AsyncStorage.removeItem('token');
+        await AsyncStorage.removeItem('user');
+      } else if (storedToken && storedUser) {
+        const restored: User = JSON.parse(storedUser);
         setToken(storedToken);
-        setUser(JSON.parse(storedUser));
+        setUser(restored);
+        checkSessionStillValid(restored);
       }
     } catch (error) {
       console.error('Error loading auth:', error);
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  /**
+   * The demo server starts from fresh demo data each time it wakes up, so an account saved
+   * on the phone may no longer exist there. Asks the server once (with a long timeout, as it
+   * may still be waking) and signs out if it no longer knows this account. A network
+   * problem keeps the session: only a clear "unknown account" answer ends it.
+   */
+  const checkSessionStillValid = async (restored: User) => {
+    try {
+      const path = restored.role === 'OWNER' ? '/shops/my-shop' : '/bookings/upcoming';
+      await api.get(path, { timeout: 120000 });
+    } catch (error: any) {
+      const status = error?.response?.status;
+      const message = String(error?.response?.data?.error ?? '');
+      if (status === 401 || status === 403 || (status === 400 && message.includes('User not found'))) {
+        await AsyncStorage.removeItem('token');
+        await AsyncStorage.removeItem('user');
+        setToken(null);
+        setUser(null);
+      }
     }
   };
 

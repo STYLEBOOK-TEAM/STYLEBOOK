@@ -43,6 +43,7 @@ public class Booking {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
+    @Builder.Default
     private BookingStatus status = BookingStatus.PENDING;
 
     // Auto-confirm after 45 seconds if owner doesn't act

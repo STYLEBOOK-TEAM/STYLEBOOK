@@ -50,15 +50,19 @@ public class Shop {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
+    @Builder.Default
     private SubscriptionPlan plan = SubscriptionPlan.FREE;
 
     @Column(nullable = false)
+    @Builder.Default
     private boolean isActive = true;
 
     @Column(columnDefinition = "TEXT")
     private String openingHours;
 
+    @Builder.Default
     private Double avgRating = 0.0;
+    @Builder.Default
     private Integer reviewCount = 0;
 
     @OneToMany(mappedBy = "shop", cascade = CascadeType.ALL, fetch = FetchType.LAZY)

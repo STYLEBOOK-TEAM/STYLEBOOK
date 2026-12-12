@@ -62,6 +62,14 @@
             <scope>runtime</scope>
         </dependency>
 
+        <!-- H2 embedded database, used only by the "demo" profile (start-demo.bat) so a
+             walkthrough needs no PostgreSQL install. Production still uses PostgreSQL. -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
         <!-- JWT: API surface, implementation, and Jackson JSON binding -->
         <dependency>
             <groupId>io.jsonwebtoken</groupId>

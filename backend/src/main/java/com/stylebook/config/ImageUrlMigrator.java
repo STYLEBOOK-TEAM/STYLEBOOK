@@ -9,20 +9,30 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 /**
- * One-shot self-healing: rewrites any image URL still pointing at an old
- * local address (WiFi IP / localhost) to the current public base URL.
- * Runs before the demo seeder and is idempotent.
+ * Self-healing image links, run at every start before the demo seeder. Idempotent.
+ *
+ * <p>Image URLs are stored as full addresses ("http://192.168.1.20:8080/uploads/n3.jpg").
+ * When the backend runs on a laptop, that address changes with every WiFi network, so a demo
+ * that worked at home shows blank images at the venue. This rewrites any link that points at
+ * a local or private address (localhost, 127.x, 10.x, 172.16-31.x, 192.168.x) to the current
+ * base URL.
+ *
+ * <p>Links on a public host (for example the Railway address) are never touched, so running
+ * the backend locally against a shared database cannot break the deployed app's images.
  */
 @Component
 @Order(1)
 @RequiredArgsConstructor
 public class ImageUrlMigrator implements CommandLineRunner {
 
-    private static final String[] OLD_PREFIXES = {
-        "http://10.192.1.15:8080",
-        "http://localhost:8080",
-    };
+    /** scheme://host[:port] followed by /uploads/..., where host is a local or private address. */
+    private static final Pattern LOCAL_UPLOAD_URL = Pattern.compile(
+        "^https?://(localhost|127\\.\\d+\\.\\d+\\.\\d+|10\\.\\d+\\.\\d+\\.\\d+|192\\.168\\.\\d+\\.\\d+"
+        + "|172\\.(1[6-9]|2\\d|3[01])\\.\\d+\\.\\d+)(:\\d+)?(/uploads/.*)$");
 
     private final ShopRepository shopRepository;
     private final ShopPhotoRepository shopPhotoRepository;
@@ -73,13 +83,16 @@ public class ImageUrlMigrator implements CommandLineRunner {
         }
     }
 
+    /** Returns the rewritten URL, or null when the link is already right or is not local. */
     private String migrate(String url) {
         if (url == null) return null;
-        for (String prefix : OLD_PREFIXES) {
-            if (url.startsWith(prefix)) {
-                return baseUrl + url.substring(prefix.length());
-            }
-        }
-        return null;
+        Matcher m = LOCAL_UPLOAD_URL.matcher(url);
+        if (!m.matches()) return null;
+        String rewritten = trimmedBaseUrl() + m.group(4);
+        return rewritten.equals(url) ? null : rewritten;
+    }
+
+    private String trimmedBaseUrl() {
+        return baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
     }
 }
