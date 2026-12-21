@@ -7,6 +7,7 @@ import { reviewsAPI } from '../../services/api';
 import { useTheme } from '../../context/ThemeContext';
 import ThemedScreen from '../../components/ThemedScreen';
 
+import { FONTS } from '../../theme/fonts';
 export default function MyReviewsScreen({ navigation }: any) {
   const { theme } = useTheme();
   const [reviews, setReviews] = useState([]);
@@ -92,7 +93,7 @@ const styles = StyleSheet.create({
   reviewPhoto: { width: '100%', height: 160, borderRadius: 10, marginTop: 8, resizeMode: 'cover' },
   header: { padding: 20, paddingTop: 16 },
   backText: { fontSize: 16, marginBottom: 12 },
-  title: { fontSize: 28, fontWeight: '900' },
+  title: { fontSize: 28, fontFamily: FONTS.heading },
   list: { padding: 20 },
   reviewCard: {
     borderRadius: 16, padding: 16,

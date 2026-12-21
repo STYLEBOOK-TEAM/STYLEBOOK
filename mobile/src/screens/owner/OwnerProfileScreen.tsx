@@ -9,6 +9,7 @@ import { shopsAPI, promosAPI } from '../../services/api';
 import { useTheme } from '../../context/ThemeContext';
 import ThemedScreen from '../../components/ThemedScreen';
 
+import { FONTS } from '../../theme/fonts';
 const CATEGORIES = [
   { id: 'SALON', label: 'Salon' },
   { id: 'BARBERSHOP', label: 'Barbershop' },
@@ -422,7 +423,7 @@ export default function OwnerProfileScreen({ navigation }: any) {
             >
               <Text style={[
                 styles.chipText,
-                { color: form.category === cat.id ? '#000' : theme.textSecondary },
+                { color: form.category === cat.id ? '#FFFFFF' : theme.textSecondary },
                 form.category === cat.id && { fontWeight: '700' },
               ]}>
                 {cat.label}
@@ -444,7 +445,7 @@ export default function OwnerProfileScreen({ navigation }: any) {
             >
               <Text style={[
                 styles.chipText,
-                { color: form.city === city ? '#000' : theme.textSecondary },
+                { color: form.city === city ? '#FFFFFF' : theme.textSecondary },
                 form.city === city && { fontWeight: '700' },
               ]}>
                 {city}
@@ -486,7 +487,7 @@ export default function OwnerProfileScreen({ navigation }: any) {
             onPress={setShopLocation}
             disabled={settingLocation}
           >
-            {settingLocation ? <ActivityIndicator color="#000" /> :
+            {settingLocation ? <ActivityIndicator color="#FFFFFF" /> :
               <Text style={styles.locationBtnText}>
                 📍 {shop?.latitude ? 'Update' : 'Set'} location (use my current position)
               </Text>}
@@ -501,7 +502,7 @@ export default function OwnerProfileScreen({ navigation }: any) {
           onPress={saveProfile}
           disabled={saving}
         >
-          {saving ? <ActivityIndicator color="#000" /> :
+          {saving ? <ActivityIndicator color="#FFFFFF" /> :
             <Text style={styles.saveBtnText}>Save Changes</Text>}
         </TouchableOpacity>
 
@@ -619,7 +620,7 @@ export default function OwnerProfileScreen({ navigation }: any) {
                 onPress={submitPromo}
                 disabled={promoSaving}
               >
-                {promoSaving ? <ActivityIndicator color="#000" /> :
+                {promoSaving ? <ActivityIndicator color="#FFFFFF" /> :
                   <Text style={styles.modalSaveText}>Post Promo</Text>}
               </TouchableOpacity>
             </View>
@@ -686,7 +687,7 @@ export default function OwnerProfileScreen({ navigation }: any) {
 const styles = StyleSheet.create({
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   header: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 8 },
-  title: { fontSize: 22, fontWeight: '900' },
+  title: { fontSize: 22, fontFamily: FONTS.heading },
   scroll: { padding: 20, paddingTop: 8 },
   h2: { fontSize: 19, fontWeight: '800', marginTop: 24, marginBottom: 12 },
   coverImage: { width: '100%', height: 180, borderRadius: 16 },
@@ -754,9 +755,9 @@ const styles = StyleSheet.create({
   locationCard: { borderRadius: 16, padding: 14 },
   locationStatus: { fontSize: 13, marginBottom: 12 },
   locationBtn: { borderRadius: 10, padding: 14, alignItems: 'center' },
-  locationBtnText: { color: '#000', fontSize: 13, fontWeight: '700' },
+  locationBtnText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
   saveBtn: { borderRadius: 12, padding: 16, alignItems: 'center', marginTop: 20 },
-  saveBtnText: { color: '#000', fontSize: 15, fontWeight: '700' },
+  saveBtnText: { color: '#FFFFFF', fontSize: 15, fontWeight: '700' },
   serviceCard: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
     borderRadius: 16, padding: 14, marginBottom: 10,
@@ -776,10 +777,10 @@ const styles = StyleSheet.create({
   addServiceText: { fontWeight: '700', fontSize: 15 },
   modalOverlay: { flex: 1, backgroundColor: '#000a', justifyContent: 'flex-end' },
   modalContent: { borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 40 },
-  modalTitle: { fontSize: 20, fontWeight: '800', marginBottom: 8 },
+  modalTitle: { fontSize: 20, fontFamily: FONTS.heading, marginBottom: 8 },
   modalActions: { flexDirection: 'row', gap: 12, marginTop: 20 },
   modalCancelBtn: { flex: 1, borderRadius: 12, padding: 16, alignItems: 'center' },
   modalCancelText: { fontWeight: '600' },
   modalSaveBtn: { flex: 1, borderRadius: 12, padding: 16, alignItems: 'center' },
-  modalSaveText: { color: '#000', fontWeight: '700' },
+  modalSaveText: { color: '#FFFFFF', fontWeight: '700' },
 });

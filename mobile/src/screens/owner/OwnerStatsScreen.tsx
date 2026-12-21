@@ -7,6 +7,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import ThemedScreen from '../../components/ThemedScreen';
 
+import { FONTS } from '../../theme/fonts';
 /**
  * Owner: Business Insights.
  *
@@ -180,7 +181,7 @@ export default function OwnerStatsScreen({ navigation }: any) {
               style={[styles.rangeBtn, range === r && { backgroundColor: theme.accent }]}
               onPress={() => setRange(r)}
             >
-              <Text style={[styles.rangeText, { color: range === r ? '#000' : theme.textSecondary }]}>
+              <Text style={[styles.rangeText, { color: range === r ? '#FFFFFF' : theme.textSecondary }]}>
                 {t('stats.lastDays', { count: r })}
               </Text>
             </TouchableOpacity>
@@ -296,7 +297,7 @@ export default function OwnerStatsScreen({ navigation }: any) {
 const styles = StyleSheet.create({
   header: { padding: 20, paddingTop: 16, paddingBottom: 8 },
   backText: { fontSize: 24, marginBottom: 8 },
-  title: { fontSize: 22, fontWeight: '800', marginBottom: 12 },
+  title: { fontSize: 22, fontFamily: FONTS.heading, marginBottom: 12 },
   rangeToggle: { flexDirection: 'row', borderRadius: 10, padding: 3, alignSelf: 'flex-start' },
   rangeBtn: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 8 },
   rangeText: { fontSize: 13, fontWeight: '700' },

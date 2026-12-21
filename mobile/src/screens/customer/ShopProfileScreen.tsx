@@ -11,6 +11,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import ThemedScreen from '../../components/ThemedScreen';
 
+import { FONTS } from '../../theme/fonts';
 const TABS = ['Services', 'Photos', 'Reviews', 'Hours'];
 
 export default function ShopProfileScreen({ route, navigation }: any) {
@@ -258,7 +259,7 @@ export default function ShopProfileScreen({ route, navigation }: any) {
                       filled && { backgroundColor: theme.accent },
                     ]}
                   >
-                    <Text style={[styles.stampText, { color: filled ? '#000' : theme.accent }]}>
+                    <Text style={[styles.stampText, { color: filled ? '#FFFFFF' : theme.accent }]}>
                       {isRewardSlot ? '🎁' : filled ? '✓' : ''}
                     </Text>
                   </View>
@@ -447,7 +448,7 @@ const styles = StyleSheet.create({
   heartBtnText: { fontSize: 20 },
   shopInfo: { padding: 20 },
   shopTitleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  shopName: { fontSize: 24, fontWeight: '800', flex: 1 },
+  shopName: { fontSize: 24, fontFamily: FONTS.heading, flex: 1 },
   badge: { borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3 },
   badgeText: { fontSize: 11, fontWeight: '700' },
   shopCategory: { fontSize: 14, marginTop: 4 },
@@ -478,7 +479,7 @@ const styles = StyleSheet.create({
   directionsBtnText: { fontWeight: '600' },
   bookBtn: { flex: 1, backgroundColor: '#C9A84C', borderRadius: 12, padding: 14, alignItems: 'center' },
   bookBtnDisabled: { backgroundColor: '#888' },
-  bookBtnText: { color: '#000', fontWeight: '700', fontSize: 15 },
+  bookBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 15 },
   tabRow: { flexDirection: 'row', borderBottomWidth: 1 },
   tab: { flex: 1, padding: 14, alignItems: 'center' },
   tabText: { fontSize: 13, fontWeight: '600' },
@@ -508,7 +509,7 @@ const styles = StyleSheet.create({
     borderWidth: 1, minHeight: 80, textAlignVertical: 'top',
   },
   submitReviewBtn: { borderRadius: 8, padding: 12, alignItems: 'center', marginTop: 12 },
-  submitReviewBtnText: { color: '#000', fontWeight: '700' },
+  submitReviewBtnText: { color: '#FFFFFF', fontWeight: '700' },
   reviewCard: { borderRadius: 12, padding: 16, marginBottom: 8 },
   reviewHeader: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 },
   reviewerName: { fontWeight: '700' },
@@ -527,7 +528,7 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 24, borderTopRightRadius: 24,
     padding: 24, paddingBottom: 40,
   },
-  modalTitle: { fontSize: 20, fontWeight: '800', marginBottom: 4 },
+  modalTitle: { fontSize: 20, fontFamily: FONTS.heading, marginBottom: 4 },
   modalSubtitle: { fontSize: 13, marginBottom: 16 },
   modalServiceItem: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',

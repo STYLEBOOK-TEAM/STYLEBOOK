@@ -7,6 +7,7 @@ import { shopsAPI } from '../../services/api';
 import { useTheme } from '../../context/ThemeContext';
 import ThemedScreen from '../../components/ThemedScreen';
 
+import { FONTS } from '../../theme/fonts';
 export default function SavedShopsScreen({ navigation }: any) {
   const { theme } = useTheme();
   const [shops, setShops] = useState([]);
@@ -116,7 +117,7 @@ export default function SavedShopsScreen({ navigation }: any) {
 const styles = StyleSheet.create({
   header: { padding: 20, paddingTop: 16 },
   backText: { fontSize: 16, marginBottom: 12 },
-  title: { fontSize: 28, fontWeight: '900' },
+  title: { fontSize: 28, fontFamily: FONTS.heading },
   list: { padding: 20 },
   shopCard: {
     flexDirection: 'row', alignItems: 'center',

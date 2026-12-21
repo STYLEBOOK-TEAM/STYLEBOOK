@@ -9,6 +9,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import ThemedScreen from '../../components/ThemedScreen';
 
+import { FONTS } from '../../theme/fonts';
 export default function OwnerReviewsScreen({ navigation }: any) {
   const { user } = useAuth();
   const { theme } = useTheme();
@@ -226,7 +227,7 @@ export default function OwnerReviewsScreen({ navigation }: any) {
 const styles = StyleSheet.create({
   reviewPhoto: { width: '100%', height: 180, borderRadius: 10, marginBottom: 10, resizeMode: 'cover' },
   header: { padding: 20, paddingTop: 16 },
-  title: { fontSize: 24, fontWeight: '900' },
+  title: { fontSize: 24, fontFamily: FONTS.heading },
   breakdownCard: { borderRadius: 16, padding: 16, marginHorizontal: 20, marginBottom: 16 },
   avgRating: { fontSize: 48, fontWeight: '900', textAlign: 'center' },
   totalReviews: { textAlign: 'center', marginBottom: 12 },
@@ -256,7 +257,7 @@ const styles = StyleSheet.create({
   emptySubtext: { fontSize: 14, marginTop: 8 },
   modalOverlay: { flex: 1, backgroundColor: '#000a', justifyContent: 'flex-end' },
   modalContent: { borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24 },
-  modalTitle: { fontSize: 20, fontWeight: '700', marginBottom: 16 },
+  modalTitle: { fontSize: 20, fontFamily: FONTS.heading, marginBottom: 16 },
   selectedReview: { borderRadius: 8, padding: 12, marginBottom: 16 },
   selectedReviewUser: { fontWeight: '700', marginBottom: 4 },
   selectedReviewText: { fontSize: 13 },
@@ -268,5 +269,5 @@ const styles = StyleSheet.create({
   modalCancelBtn: { flex: 1, borderRadius: 12, padding: 16, alignItems: 'center', borderWidth: 1 },
   modalCancelBtnText: { fontWeight: '600' },
   modalConfirmBtn: { flex: 1, borderRadius: 12, padding: 16, alignItems: 'center' },
-  modalConfirmBtnText: { color: '#000', fontWeight: '700' },
+  modalConfirmBtnText: { color: '#FFFFFF', fontWeight: '700' },
 });

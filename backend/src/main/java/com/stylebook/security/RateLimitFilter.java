@@ -29,7 +29,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * this filter is the second layer that slows a single source down.
  *
  * <p>Counters live in memory: they reset when the app restarts and are not shared between
- * several copies of the app. That is fine for one Railway container.
+ * several copies of the app. That is fine for one Render container.
  */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE + 10)
@@ -137,7 +137,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
     }
 
     /**
-     * Behind Railway (or any reverse proxy) the real client address arrives in X-Forwarded-For.
+     * Behind Render (or any reverse proxy) the real client address arrives in X-Forwarded-For.
      * The proxy appends the address it saw to the END of that header, while anything the caller
      * put there comes earlier, so the last entry is the one that can be trusted. Without a
      * proxy (running locally) the header is absent and the socket address is used.

@@ -3,173 +3,126 @@
 </p>
 
 <h1 align="center">StyleBook</h1>
-<p align="center"><b>Beauty & barber booking platform for Ghana</b><br/>
-Find a shop near you and book an exact time slot — while owners run their whole business from one dashboard.</p>
-
-<p align="center"><b>🚀 Status:</b> backend built for Railway (deployment currently paused) · Android APK built with EAS · mobile app also runs via Expo Go</p>
+<p align="center"><b>Booking app for barbershops, salons, nail bars and spas in Ghana</b><br/>
+Customers find a shop and book an exact time. Owners run their bookings, team and payments from one dashboard.</p>
 
 ---
 
 ## Why StyleBook
 
-Booking a haircut in Ghana is informal: walk in, sit, wait. Customers lose time; shop owners can't plan their day. StyleBook digitizes the whole booking flow for customers and shop owners alike.
+Getting a haircut or your hair done in Ghana usually means walking in and waiting. Customers lose
+time, and shop owners can't plan their day. StyleBook lets customers book a real, free time slot,
+and gives owners one place to manage bookings, stylists, payments and their shop page.
 
-## Features
+## What it does
 
-**Customer side**
-- Discover shops by name, category (Salon / Barbershop / Spa / Nails) and city
-- 🧭 **Near me** — GPS search sorted by real distance (Haversine)
-- Shop profiles: live open/closed status, services & prices, photo gallery, verified reviews with owner replies, share to WhatsApp
-- **Smart booking** — 3-step flow with time slots generated from each day's real opening hours, service-duration blocking, no double bookings, past times hidden, 30-min buffers at open/close
-- 45-second auto-confirm if the shop doesn't respond
-- Bookings hub: upcoming / rescheduled / completed / cancelled, reschedule with live availability, 10-minute appointment reminders
-- 🔔 **Notification centre** — in-app bell plus real push notifications, with per-category preferences that follow the account across devices
-- Payment confirmations with an emailed receipt when a shop records your payment
-- Instagram-style feed of shop posts (like, comment, book from a post)
-- Favourites, review history, dark/light theme (light default)
-- Sign-up sends a verification code but doesn't gate access, so new customers and owners land straight in the app
+**Customers**
+- Find shops by name, category (salon, barbershop, nails, spa) and city, or sort by distance with **Near me**.
+- See shops on a **map**.
+- Shop pages with opening hours, services and prices, photos, reviews with owner replies, and sharing to WhatsApp.
+- **Book in three steps**, with an optional choice of **stylist**. Times come from the shop's real opening hours, and a time that is already taken is never offered.
+- Manage bookings: upcoming, past, cancel, reschedule, reminders.
+- **Loyalty stamps**: every Nth visit at a shop is discounted, and past bookings can be repeated with one tap.
+- Reviews with a photo, a feed of shop posts, favourites, notifications, light and dark mode, and **English or Twi**.
 
-**Owner side**
-- Business dashboard: stats, pending-booking alerts, **earnings this month** from recorded payments, quick actions
-- Bookings inbox with confirm / cancel / **mark paid**
-- 💵 **Payment recording** — cash, mobile money or card taken at the shop, logged against the booking; the customer gets a push notification and an emailed receipt
-- Shop profile editor: cover photo, gallery (plan-limited), services with edit/delete, per-day opening hours, GPS location pin, location description
-- Posts with captions, review replies (edit/delete)
-- Subscription plans: Free / Pro (GHS 120/mo) / Enterprise (GHS 300/mo), with a simulated mobile-money or card checkout (demo mode only), reflected live across the app the moment you upgrade
-- Demo data (with `DEMO_MODE=true`) seeded automatically on first boot — 10 shops across 6 Ghanaian cities, ready for a walkthrough with zero setup
+**Shop owners**
+- Dashboard with this month's revenue, pending bookings and recent reviews.
+- Bookings inbox: confirm, cancel, mark as paid (cash, mobile money or card).
+- **Business insights**: revenue, busiest days and times, top services and stylists.
+- **Team**: add stylists, so customers can choose who serves them.
+- Shop page editor: cover photo, gallery, services, opening hours, map location.
+- Posts, review replies, promotions and a loyalty offer.
+- Plans: Free, Pro and Enterprise (the payment step is simulated in demo mode).
+
+**Admin**
+- New shops wait for approval before customers can see them. The admin approves, rejects or hides shops.
+
+## Try it
+
+The demo server is at `https://stylebook-demo.onrender.com`. The Android app (APK) talks to it.
+The free server sleeps when nobody uses it, so the first request after a break takes up to a
+minute; the app shows a waiting message while it wakes up.
+
+All demo accounts use the password **`demo123`**:
+
+| Account | Who |
+|---|---|
+| `ama@demoshops.com` | Customer |
+| `kofi@demoshops.com` | Owner, Kofi's Barbering Salon (Free plan, loyalty offer) |
+| `adjoa@demoshops.com` | Owner, Adjoa's Braids & Natural Hair (Pro plan) |
+| `dede@demoshops.com` | Owner, Glow by Dede Makeup Studio (Enterprise plan) |
+| `admin@demoshops.com` | App admin (approves new shops) |
+| `amina@demoshops.com` | Owner whose new shop is waiting for approval |
+
+**Demo shops:** Kofi's Barbering Salon (Madina, Accra), Fresh Lines Barber Studio (Ayeduase,
+Kumasi), Volta Cutz (Ho), Northern Kings Barbershop (Tamale), Auntie Akos Hair & Beauty (Adum,
+Kumasi), Adjoa's Braids & Natural Hair (Dansoman, Accra), Maame Esi Hair Corner (Cape Coast),
+Glow by Dede Makeup Studio (Spintex, Accra), Harbour City Nails (Tema), Shea Glow Spa
+(Takoradi), and Savelugu Nail & Foot Care (Tamale), which is waiting for approval.
+
+The shop photos are real photos from Wikimedia Commons, used under their Creative Commons
+licences. Credits are in [`docs/PHOTO-CREDITS.md`](docs/PHOTO-CREDITS.md).
+
+Accounts you create yourself are kept when the server restarts, as long as the server has its
+permanent database set up (see [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)). The demo shops
+refresh themselves every two weeks so their booking history stays recent.
 
 ## Tech stack
 
-| Layer | Technology |
+| Part | Technology |
 |---|---|
-| Mobile app | React Native (Expo SDK 54) · TypeScript · React Navigation · Axios |
-| Backend | Spring Boot 3.2 · Java 17 · Spring Security (JWT) · Spring Data JPA |
-| Database | PostgreSQL — 17 tables, UUID keys, FK-enforced relationships |
-| Auth | Stateless JWT · BCrypt password hashing · role + ownership checks |
-| Realtime | STOMP over WebSocket (SockJS), JWT-authenticated and limited to your own notification topic |
-| Push | Expo Push API — no Firebase credentials needed on the server |
-| Email | Switchable provider over HTTP APIs: console (testing), Brevo or SendGrid |
-| Hosting | Railway — Docker deploy, managed Postgres |
-| Distribution | EAS Build — installable Android APK |
+| Mobile app | React Native (Expo SDK 54), TypeScript, React Navigation, Axios |
+| Backend | Spring Boot 3.2, Java 17, Spring Security (JWT), Spring Data JPA |
+| Database | PostgreSQL (Neon, free plan) in the cloud; built-in H2 for the local demo |
+| Hosting | Render (free plan, Docker) |
+| Email | Brevo (sign-up codes, password resets, receipts) |
+| Push | Expo Push API |
+| App build | EAS Build, installable Android APK |
 
-## Architecture
+How the parts fit together is explained in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
-Client–server. The mobile app owns presentation; **all business rules live on the server** (availability, conflicts, review eligibility, plan limits, chat membership — nothing is trusted from the client). The backend is a modular monolith — Auth / Shop / Booking / Review / Post / Promo / Notification services with clean boundaries, deliberately structured so any domain can be extracted to a microservice when scale demands it.
-
-Highlights:
-- **Slot engine** — per-day opening windows + 30-min buffers → 30-min interval candidates → duration-overlap rejection against existing bookings → today's past times removed
-- **Auto-confirm scheduler** — `@Scheduled` jobs promote pending bookings after 45s and complete finished ones (unlocking reviews)
-- **Event-driven notifications** — bookings, reviews, post interactions and payments publish domain events; listeners turn them into notifications, so no feature needs to know the notification system exists
-- **One delivery pipeline** — every notification is filtered through the user's preferences, stored, broadcast over WebSocket to any open app, and pushed via Expo to every registered device
-
-A full walkthrough of the layers, data model and request flows lives in [`ARCHITECTURE.md`](ARCHITECTURE.md).
-
-## Deployment
-
-The backend runs as a Docker container on **Railway**, connected to a managed **PostgreSQL** instance. Demo shop images ship inside the Docker image itself (committed under `backend/uploads/`, copied in at build time) and are served from a static `/uploads` route.
-
-> **Note on uploads:** files written at runtime live on the container filesystem, which Railway replaces on every deploy. For persistent user uploads, attach a Railway **Volume** and point `stylebook.upload.dir` at its mount path — `WebConfig` checks the volume first and falls back to the baked-in demo images.
-
-Transactional email (verification codes, password resets, booking confirmations, payment receipts) goes through one `EmailService.send` method. `EMAIL_PROVIDER` picks the provider: `console` (default, sends nothing and prints codes in the terminal in demo mode), `brevo` or `sendgrid`. All providers use HTTPS APIs rather than SMTP, because outbound SMTP ports are commonly blocked on hosting platforms. See [`EMAIL_SETUP.md`](EMAIL_SETUP.md). Account email verification is sent but not enforced at login, for a smoother onboarding/demo experience; the enforcement path remains in place and can be enabled per environment.
-
-Push notifications go through the **Expo Push API**, which fans out to FCM and APNs. This keeps Firebase credentials off the server entirely — the backend stores an Expo push token per signed-in device and POSTs to `exp.host`.
-
-## Running locally
-
-### Quick demo (recommended for walkthroughs)
-
-**Needs:** JDK 17 · Maven · Node.js · the Expo Go app on your phone. No database to install.
-
-1. Double-click **`start-demo.bat`** in the project folder.
-2. Wait until it says **READY** (the first run downloads libraries and takes a few minutes).
-3. With your phone on the same WiFi, open Expo Go and scan the QR code in the *StyleBook app* window.
-4. Sign in with a demo account — password `demo123` for all:
-   customer `ama@demoshops.com` · owners `kofi@demoshops.com` (Free plan), `adjoa@demoshops.com` (Pro plan).
-
-The demo uses a built-in database stored in `backend/data/`, finds your computer's WiFi address
-by itself and points the app at it. Options: `start-demo.bat -Reset` (fresh demo data),
-`start-demo.bat -Hotspot` (phone connected to this laptop's Windows Mobile Hotspot — use this when
-the venue WiFi stops devices from seeing each other), `start-demo.bat -Ip 192.168.1.20`.
-To stop, close the two StyleBook windows.
-
-### Full setup with PostgreSQL
-
-```bash
-# 1. Database (one time)
-psql -U postgres
-CREATE DATABASE stylebook_db;
-CREATE USER stylebook_user WITH PASSWORD 'stylebook_password';
-GRANT ALL PRIVILEGES ON DATABASE stylebook_db TO stylebook_user;
-\c stylebook_db
-GRANT ALL ON SCHEMA public TO stylebook_user;
-
-# 2. Backend  (http://localhost:8080 — tables auto-create)
-#    Set JWT_SECRET and SPRING_DATASOURCE_* first (see the table below), then:
-cd backend
-run-backend.bat
-
-# 3. Mobile app
-cd mobile
-npm install --legacy-peer-deps
-# put EXPO_PUBLIC_API_URL=http://<your computer's IP>:8080/api in mobile/.env.local
-npx expo start --clear
-# scan the QR with Expo Go — phone and computer on the same WiFi
-```
-
-### Configuration (environment variables)
-
-| Variable | Needed | Meaning |
-|---|---|---|
-| `JWT_SECRET` | **Always** | Long random secret for signing tokens. There is no default: the app will not start without it. Use a different value locally and in production, and never commit it. |
-| `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` | Always | Database connection, e.g. `jdbc:postgresql://localhost:5432/stylebook_db` locally. |
-| `DEMO_MODE` | Local demos only | `true` seeds the demo shops and accounts (password `demo123`), lets new owners pick any plan and makes the simulated plan checkout work. **Never set on a public deployment.** |
-| `APP_BASE_URL` | Production | Public URL of the backend, used in image links. Defaults to `http://localhost:8080`; `start-demo.bat` sets it to your WiFi address. |
-| `EMAIL_PROVIDER` | Optional | `console` (default), `brevo` or `sendgrid`. |
-| `EMAIL_FROM_ADDRESS` | With a real provider | A sender address verified with your provider. |
-| `BREVO_API_KEY` / `SENDGRID_API_KEY` | With that provider | Provider API key. Keep it in the host's variables, never in a file. |
-| `RATE_LIMIT_ENABLED` | Optional | Defaults to `true`. |
-| `WS_REQUIRE_AUTH` | Optional | Defaults to `true`. |
-
-On Windows, `setx NAME "value"` saves a variable for new windows (restart VS Code afterwards so it sees it). A `backend/Dockerfile` is included for container-based deploys.
-
-> Push notifications cannot be delivered to Expo Go on SDK 54. Use the APK build below to test them.
-
-## Building the Android app
-
-```bash
-cd mobile
-npx eas-cli login
-npx eas-cli build -p android --profile preview
-```
-
-The `preview` profile produces an installable **APK** (rather than a Play Store App Bundle). EAS builds in the cloud and returns a download link and QR code — no Android Studio required. The APK talks to the deployed Railway backend, so it runs anywhere on mobile data with no laptop involved.
-
-## Project structure
+## Project folder
 
 ```
 stylebook/
-├── backend/          Spring Boot API — controllers / services / repositories / entities / DTOs
-├── mobile/           Expo app — screens (auth, customer, owner) / navigation / contexts / api client
-├── docs/             Defense presentation and Q&A
-├── tools/            One-time repository clean-up script
-├── start-demo.bat    One-click local demo (no database needed)
-└── ARCHITECTURE.md   How the system fits together, end to end
+├── backend/          Spring Boot API (controllers, services, repositories, entities)
+│   └── uploads/      Demo shop photos, built into the server image
+├── mobile/           Expo app (screens, navigation, contexts, API client)
+├── docs/             Architecture, deployment, security, photo credits, defense slides and Q&A
+├── tools/            update-and-build.bat (save to GitHub + new APK), build-apk.bat
+├── render.yaml       Render setup for the demo server
+├── start-demo.bat    One-click local demo on a laptop (no database needed)
+└── README.md
 ```
+
+## Updating the app
+
+After changes, double-click **`tools\update-and-build.bat`**. It saves everything to GitHub
+(Render then redeploys the server by itself) and builds a new APK, then prints the download
+link. Details and the one-time database setup are in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
+
+## Running it on a laptop
+
+**Needs:** JDK 17, Maven, Node.js, and the Expo Go app on your phone. No database to install.
+
+1. Double-click **`start-demo.bat`**.
+2. Wait until it says **READY** (the first run downloads libraries and takes a few minutes).
+3. With your phone on the same WiFi, open Expo Go and scan the QR code in the *StyleBook app* window.
+4. Sign in with a demo account from the table above.
+
+Options: `start-demo.bat -Reset` (fresh local data), `start-demo.bat -Hotspot` (phone on the
+laptop's hotspot), `start-demo.bat -Ip 192.168.1.20`. To stop, close the two StyleBook windows.
+
+To run the backend against your own PostgreSQL instead, set `JWT_SECRET` and the
+`SPRING_DATASOURCE_*` variables and run `backend\run-backend.bat`.
 
 ## Security
 
-- Passwords hashed with BCrypt; stateless JWT with a secret that must be supplied (no default in code).
-- Verification and password-reset codes: 6 digits, expire after 10 minutes, cancelled after 5 wrong attempts; requesting a new code has a 30-second cooldown.
-- Per-IP rate limiting on the API, with tight limits on login, sign-up and code endpoints (answers `429`).
-- Only reading is public under `/api/shops` and `/api/posts`; everything that changes data needs a token. Ownership is checked on the server, and the acting user always comes from the token, never from the request.
-- WebSocket connections need a valid JWT and can only subscribe to their own notification topic.
-- Uploads accept only real JPEG, PNG, GIF or WebP images (checked by content, not by file name).
-- Demo accounts and free plan upgrades exist only in demo mode.
+Passwords are hashed with BCrypt, sign-in uses signed tokens that last 30 days, codes expire and
+lock after 5 wrong tries, the API is rate-limited, uploads must be real images, and every change
+is checked against the signed-in user on the server. Details: [`docs/SECURITY.md`](docs/SECURITY.md).
 
-Full list of fixes: [`SECURITY_FIXES.md`](SECURITY_FIXES.md).
+## Next steps
 
-## Roadmap
-
-Real mobile money integration (Paystack / Hubtel) to replace the simulated upgrade checkout · object storage or a mounted volume for user uploads · staff-level booking calendars · SMS verification (Hubtel / mNotify / Arkesel) · verified sending domain for production-grade email · per-account login lockout · map view · more automated tests
-
----
+Real mobile money payments (Paystack or Hubtel) instead of the simulated checkout, SMS codes
+(Hubtel, mNotify or Arkesel), a verified email domain, and more automated tests.

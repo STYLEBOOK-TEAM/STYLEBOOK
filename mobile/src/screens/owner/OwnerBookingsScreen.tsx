@@ -8,6 +8,7 @@ import { useTheme } from '../../context/ThemeContext';
 import ThemedScreen from '../../components/ThemedScreen';
 import { useLanguage } from '../../context/LanguageContext';
 
+import { FONTS } from '../../theme/fonts';
 export default function OwnerBookingsScreen() {
   const { theme } = useTheme();
   const { t } = useLanguage();
@@ -338,7 +339,7 @@ export default function OwnerBookingsScreen() {
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 20, paddingTop: 16 },
-  title: { fontSize: 24, fontWeight: '900' },
+  title: { fontSize: 24, fontFamily: FONTS.heading },
   deleteAllBtn: { color: '#f44336', fontSize: 13, fontWeight: '600' },
   tabRow: { flexDirection: 'row', borderBottomWidth: 1 },
   tab: { flex: 1, padding: 12, alignItems: 'center' },
@@ -367,7 +368,7 @@ const styles = StyleSheet.create({
     position: 'absolute', left: 20, right: 20, top: '28%',
     borderRadius: 20, padding: 24,
   },
-  sheetTitle: { fontSize: 19, fontWeight: '800', marginBottom: 10 },
+  sheetTitle: { fontSize: 19, fontFamily: FONTS.heading, marginBottom: 10 },
   sheetSub: { fontSize: 14, lineHeight: 20 },
   methodBtn: {
     borderRadius: 12, borderWidth: 1, paddingVertical: 15,

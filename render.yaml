@@ -1,10 +1,11 @@
-# Render Blueprint: a free, always-available DEMO copy of the StyleBook backend.
+# Render Blueprint: the free online DEMO copy of the StyleBook backend.
 # In Render: New > Blueprint > pick this repository. Render reads this file and builds
-# backend/Dockerfile.
+# backend/Dockerfile from the demo-release branch.
 #
-# It runs the "demo" profile: built-in database, the 10 demo shops and demo accounts
-# (password demo123). Data resets whenever the free instance restarts or sleeps, which
-# brings the demo back to a clean state. Not for real customers.
+# It runs the "demo" profile: the demo shops and demo accounts (password demo123).
+# Add DATABASE_URL (a free Neon PostgreSQL connection string) in the service's Environment
+# settings so accounts and uploaded photos are kept when the free server restarts.
+# Without it the data lives in a file that is lost on every restart. See docs/DEPLOYMENT.md.
 services:
   - type: web
     name: stylebook-demo

@@ -9,6 +9,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import ThemedScreen from '../../components/ThemedScreen';
 
+import { FONTS } from '../../theme/fonts';
 type Status = 'PENDING' | 'APPROVED' | 'REJECTED' | 'HIDDEN';
 const TABS: Status[] = ['PENDING', 'APPROVED', 'REJECTED', 'HIDDEN'];
 
@@ -161,7 +162,7 @@ export default function AdminShopsScreen() {
             style={[styles.tab, { backgroundColor: theme.surfaceSecondary }, tab === status && { backgroundColor: theme.accent }]}
             onPress={() => setTab(status)}
           >
-            <Text style={[styles.tabText, { color: tab === status ? '#000' : theme.textSecondary }]}>
+            <Text style={[styles.tabText, { color: tab === status ? '#FFFFFF' : theme.textSecondary }]}>
               {t(`admin.tab.${countKey[status]}` as any)} {counts[countKey[status]] != null ? `(${counts[countKey[status]]})` : ''}
             </Text>
           </TouchableOpacity>
@@ -228,7 +229,7 @@ export default function AdminShopsScreen() {
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', padding: 20, paddingTop: 16, gap: 12 },
-  title: { fontSize: 22, fontWeight: '800' },
+  title: { fontSize: 22, fontFamily: FONTS.heading },
   subtitle: { fontSize: 12, marginTop: 2 },
   logoutBtn: { borderWidth: 1, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8 },
   logoutText: { fontSize: 13, fontWeight: '700' },
@@ -251,7 +252,7 @@ const styles = StyleSheet.create({
   empty: { textAlign: 'center', marginTop: 40, fontSize: 14 },
   overlay: { flex: 1, backgroundColor: '#000000aa', justifyContent: 'flex-end' },
   sheet: { borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 20, paddingBottom: 36 },
-  sheetTitle: { fontSize: 18, fontWeight: '800' },
+  sheetTitle: { fontSize: 18, fontFamily: FONTS.heading },
   sheetSub: { fontSize: 13, marginTop: 4, marginBottom: 12 },
   input: { borderRadius: 10, padding: 12, minHeight: 80, textAlignVertical: 'top', fontSize: 14 },
 });

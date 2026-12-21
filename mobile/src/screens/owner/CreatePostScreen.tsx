@@ -9,6 +9,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import ThemedScreen from '../../components/ThemedScreen';
 
+import { FONTS } from '../../theme/fonts';
 export default function CreatePostScreen({ navigation }: any) {
   const { user } = useAuth();
   const { theme } = useTheme();
@@ -165,10 +166,10 @@ export default function CreatePostScreen({ navigation }: any) {
           disabled={!imageUrl || posting}
         >
           {posting ? (
-            <ActivityIndicator color="#000" />
+            <ActivityIndicator color="#FFFFFF" />
           ) : (
             <Text style={[styles.postBtnText, {
-              color: (!imageUrl || posting) ? theme.textTertiary : '#000',
+              color: (!imageUrl || posting) ? theme.textTertiary : '#FFFFFF',
             }]}>
               Share Post
             </Text>
@@ -181,7 +182,7 @@ export default function CreatePostScreen({ navigation }: any) {
 
 const styles = StyleSheet.create({
   scroll: { padding: 20 },
-  title: { fontSize: 28, fontWeight: '900', marginBottom: 4 },
+  title: { fontSize: 28, fontFamily: FONTS.heading, marginBottom: 4 },
   subtitle: { fontSize: 14, marginBottom: 24 },
   imagePicker: {
     width: '100%', aspectRatio: 1, borderRadius: 16,

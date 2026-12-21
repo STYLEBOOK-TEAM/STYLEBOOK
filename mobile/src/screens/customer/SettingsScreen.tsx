@@ -10,6 +10,7 @@ import LanguagePicker from '../../components/LanguagePicker';
 import { useLanguage } from '../../context/LanguageContext';
 import { notificationsAPI, NotificationPreferences } from '../../services/api';
 
+import { FONTS } from '../../theme/fonts';
 const APP_VERSION = '1.0.0';
 const SETTINGS_KEY = 'stylebook_customer_settings';
 
@@ -102,7 +103,7 @@ export default function SettingsScreen({ navigation }: any) {
         <Text style={[styles.title, { color: theme.text }]}>Settings</Text>
       </View>
       <ScrollView contentContainerStyle={styles.scroll}>
-        <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>{t('settings.appearance')}</Text>
+        <Text style={[styles.sectionTitle, { color: theme.text }]}>{t('settings.appearance')}</Text>
         <View style={[styles.card, { backgroundColor: theme.surface }]}>
           <Row
             theme={theme}
@@ -114,7 +115,7 @@ export default function SettingsScreen({ navigation }: any) {
           <LanguagePicker />
         </View>
 
-        <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>{t('settings.notifications')}</Text>
+        <Text style={[styles.sectionTitle, { color: theme.text }]}>{t('settings.notifications')}</Text>
         <View style={[styles.card, { backgroundColor: theme.surface }]}>
           <Row
             theme={theme}
@@ -146,7 +147,7 @@ export default function SettingsScreen({ navigation }: any) {
           />
         </View>
 
-        <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>EMAIL</Text>
+        <Text style={[styles.sectionTitle, { color: theme.text }]}>Email</Text>
         <View style={[styles.card, { backgroundColor: theme.surface }]}>
           <Row
             theme={theme}
@@ -157,7 +158,7 @@ export default function SettingsScreen({ navigation }: any) {
           />
         </View>
 
-        <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>ABOUT</Text>
+        <Text style={[styles.sectionTitle, { color: theme.text }]}>About</Text>
         <View style={[styles.card, { backgroundColor: theme.surface }]}>
           <View style={[styles.row, { borderBottomColor: theme.border }]}>
             <Text style={[styles.rowLabel, { color: theme.text }]}>App Version</Text>
@@ -176,9 +177,9 @@ export default function SettingsScreen({ navigation }: any) {
 const styles = StyleSheet.create({
   header: { padding: 20, paddingTop: 16 },
   backText: { fontSize: 16, marginBottom: 12 },
-  title: { fontSize: 28, fontWeight: '900' },
+  title: { fontSize: 28, fontFamily: FONTS.heading },
   scroll: { padding: 20, paddingTop: 0 },
-  sectionTitle: { fontSize: 12, fontWeight: '700', marginTop: 20, marginBottom: 8, letterSpacing: 1 },
+  sectionTitle: { fontSize: 15, fontWeight: '700', marginTop: 20, marginBottom: 8 },
   card: { borderRadius: 16, paddingHorizontal: 16 },
   row: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',

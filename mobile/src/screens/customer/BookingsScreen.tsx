@@ -11,6 +11,7 @@ import ThemedScreen from '../../components/ThemedScreen';
 import ReviewPhotoPicker from '../../components/ReviewPhotoPicker';
 import { useLanguage } from '../../context/LanguageContext';
 
+import { FONTS } from '../../theme/fonts';
 const SECTIONS = [
   { id: 'upcoming', label: 'Upcoming' },
   { id: 'rescheduled', label: 'Rescheduled' },
@@ -390,7 +391,7 @@ export default function BookingsScreen({ navigation }: any) {
                       loadRescheduleSlots(selectedBooking, day.value);
                     }}
                   >
-                    <Text style={[styles.dateChipText, { color: selectedDate === day.value ? '#000' : theme.textSecondary }]}>
+                    <Text style={[styles.dateChipText, { color: selectedDate === day.value ? '#FFFFFF' : theme.textSecondary }]}>
                       {day.label}
                     </Text>
                   </TouchableOpacity>
@@ -417,7 +418,7 @@ export default function BookingsScreen({ navigation }: any) {
                       ]}
                       onPress={() => setSelectedTime(time)}
                     >
-                      <Text style={[styles.timeChipText, { color: selectedTime === time ? '#000' : theme.textSecondary }]}>
+                      <Text style={[styles.timeChipText, { color: selectedTime === time ? '#FFFFFF' : theme.textSecondary }]}>
                         {time}
                       </Text>
                     </TouchableOpacity>
@@ -489,7 +490,7 @@ export default function BookingsScreen({ navigation }: any) {
 
 const styles = StyleSheet.create({
   header: { padding: 20, paddingTop: 16 },
-  title: { fontSize: 28, fontWeight: '900' },
+  title: { fontSize: 28, fontFamily: FONTS.heading },
   tabRow: { flexDirection: 'row', borderBottomWidth: 1 },
   tab: { flex: 1, paddingVertical: 14, paddingHorizontal: 4, alignItems: 'center' },
   tabText: { fontSize: 12, fontWeight: '600' },
@@ -516,12 +517,12 @@ const styles = StyleSheet.create({
   },
   cancelBtnText: { color: '#f44336', fontWeight: '600', fontSize: 13 },
   reviewBtn: { borderRadius: 8, padding: 10, alignItems: 'center' },
-  reviewBtnText: { color: '#000', fontWeight: '700', fontSize: 13 },
+  reviewBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 13 },
   empty: { alignItems: 'center', paddingTop: 60 },
   emptyText: { fontSize: 16 },
   modalOverlay: { flex: 1, backgroundColor: '#000a', justifyContent: 'flex-end' },
   modalContent: { borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, maxHeight: '80%' },
-  modalTitle: { fontSize: 20, fontWeight: '700', marginBottom: 20 },
+  modalTitle: { fontSize: 20, fontFamily: FONTS.heading, marginBottom: 20 },
   modalLabel: { fontSize: 13, marginBottom: 12, marginTop: 8 },
   dateChip: {
     paddingHorizontal: 16, paddingVertical: 10, borderRadius: 12,
@@ -542,5 +543,5 @@ const styles = StyleSheet.create({
   modalCancelBtn: { flex: 1, borderRadius: 12, padding: 16, alignItems: 'center', borderWidth: 1 },
   modalCancelBtnText: { fontWeight: '600' },
   modalConfirmBtn: { flex: 1, borderRadius: 12, padding: 16, alignItems: 'center' },
-  modalConfirmBtnText: { color: '#000', fontWeight: '700' },
+  modalConfirmBtnText: { color: '#FFFFFF', fontWeight: '700' },
 });

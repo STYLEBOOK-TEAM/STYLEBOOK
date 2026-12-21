@@ -16,10 +16,15 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 
 /**
- * Seeds realistic demo shops across Ghanaian cities the first time the app starts.
- * Runs only once — skipped when the marker account already exists.
- * All demo owners log in with password: demo123
- * Images are hand-picked files served from the backend's own /uploads folder.
+ * Seeds the demo shops: ten Ghanaian barbershops, salons, a nail bar and a spa, plus one new
+ * shop waiting for admin approval. All demo accounts end in @demoshops.com and use the
+ * password demo123. Photos are real photos from Wikimedia Commons (see docs/PHOTO-CREDITS.md),
+ * served from the backend's own /uploads folder.
+ *
+ * <p>Runs at startup in demo mode. It reseeds when SEED_VERSION changes, and refreshes the demo
+ * data every REFRESH_DAYS days so booking history and stats always cover the last month.
+ * Only @demoshops.com accounts and their shops are ever removed; accounts people sign up
+ * with are never touched.
  */
 @Component
 @ConditionalOnProperty(name = "stylebook.demo-mode", havingValue = "true")
@@ -65,23 +70,43 @@ public class DemoDataSeeder implements CommandLineRunner {
         return baseUrl + "/uploads/" + name + ".jpg";
     }
 
-    /** Bump this whenever demo data changes — old data is wiped and reseeded automatically. */
-    private static final String SEED_VERSION = "0200000007";
+    /** Bump this whenever demo data changes: old demo data is wiped and reseeded automatically. */
+    private static final String SEED_VERSION = "0300000001";
+
+    /** Demo data older than this is rebuilt at the next start, so dates stay recent. */
+    private static final int REFRESH_DAYS = 14;
+
+    /** The marker account; its unused verification-token field records the seed version and date. */
+    private static final String MARKER_EMAIL = "kofi@demoshops.com";
+    private static final String MARKER_PREFIX = "demo-seed:";
 
     @Override
     public void run(String... args) {
-        User marker = userRepository.findByEmail("kofi@demoshops.com").orElse(null);
-        if (marker != null && SEED_VERSION.equals(marker.getPhone())) {
-            System.out.println("[DemoData] Demo shops up to date (version " + SEED_VERSION + ") — skipping.");
+        User marker = userRepository.findByEmail(MARKER_EMAIL).orElse(null);
+        if (marker != null && isCurrent(marker.getEmailVerificationToken())) {
+            System.out.println("[DemoData] Demo shops up to date (version " + SEED_VERSION + ") - skipping.");
             return;
         }
         org.springframework.transaction.support.TransactionTemplate tx =
                 new org.springframework.transaction.support.TransactionTemplate(txManager);
-        if (marker != null) {
-            System.out.println("[DemoData] Outdated demo data found — wiping and reseeding...");
+        if (marker != null || userRepository.findByEmail("ama@demoshops.com").isPresent()) {
+            System.out.println("[DemoData] Old or outdated demo data found - wiping and reseeding...");
             tx.execute(status -> { wipeDemoData(); return null; });
         }
         tx.execute(status -> { seedAll(); return null; });
+    }
+
+    /** True when the marker says this seed version was created less than REFRESH_DAYS ago. */
+    private static boolean isCurrent(String token) {
+        if (token == null || !token.startsWith(MARKER_PREFIX)) return false;
+        String[] parts = token.substring(MARKER_PREFIX.length()).split(":");
+        if (parts.length != 2 || !SEED_VERSION.equals(parts[0])) return false;
+        try {
+            LocalDate seeded = LocalDate.parse(parts[1]);
+            return !seeded.plusDays(REFRESH_DAYS).isBefore(LocalDate.now());
+        } catch (java.time.format.DateTimeParseException e) {
+            return false;
+        }
     }
 
     private void seedAll() {
@@ -98,90 +123,113 @@ public class DemoDataSeeder implements CommandLineRunner {
         regulars.add(ama);
         regulars.add(kwame);
 
-        Shop kofiShop = seedShop("Kofi", "kofi@demoshops.com", "Kofi's Royal Cuts", Shop.ShopCategory.BARBERSHOP,
-            "Accra", 5.6037, -0.1870, "Osu, behind the Night Market", HOURS_BARBER,
-            new String[][]{{"Low Fade", "40", "30"}, {"Sakora (Clean Shave)", "30", "25"},
-                {"Beard Sculpting", "25", "20"}, {"Hair Dye & Cut", "90", "60"}},
-            "n6", new String[]{"n4", "n22", "n16"},
-            "n17", "Fresh fades all week 💈 Walk in or book your slot",
-            ama, kwame, 5, 4, "Best fade in Osu, hands down.", "Clean shop, booking was smooth and fast.");
+        Shop kofiShop = seedShop("Kofi", "kofi@demoshops.com", "0244100001",
+            "Kofi's Barbering Salon", Shop.ShopCategory.BARBERSHOP,
+            "Accra", 5.6837, -0.1660, "Madina, near Zongo Junction", HOURS_BARBER,
+            "Neighbourhood barbering salon in Madina. Clean fades, sharp line-ups and beard work, "
+                + "with the football on the TV. Walk-ins welcome, but booking skips the queue.",
+            new String[][]{{"Low cut", "30", "30"}, {"Skin fade", "50", "40"},
+                {"Beard shape-up", "25", "20"}, {"Hair dye (black)", "60", "45"}, {"Kids' cut", "20", "20"}},
+            "kofi-1", new String[]{"kofi-2", "kofi-3", "kofi-4"},
+            "kofi-5", "Saturday is our busiest day. Book your slot from Friday so you don't wait.",
+            ama, kwame, 5, 4, "Best fade in Madina. In and out in 40 minutes.",
+            "Clean shop and the booking time was respected.");
 
-        Shop adjoaShop = seedShop("Adjoa", "adjoa@demoshops.com", "Adjoa Glam Studio", Shop.ShopCategory.SALON,
-            "Accra", 5.6150, -0.1740, "East Legon, American House junction", HOURS_STANDARD,
-            new String[][]{{"Knotless Braids", "350", "180"}, {"Silk Press", "150", "90"},
-                {"Wig Installation", "200", "120"}, {"Wash & Treatment", "80", "45"}},
-            "n11", new String[]{"n19", "n24", "n7"},
-            "n24", "Preview your next color before you commit ✨",
-            ama, kwame, 5, 5, "My braids lasted 6 weeks. Perfection.", "Adjoa treats your hair like her own.");
+        Shop yawShop = seedShop("Yaw", "yaw@demoshops.com", "0244100002",
+            "Fresh Lines Barber Studio", Shop.ShopCategory.BARBERSHOP,
+            "Kumasi", 6.6750, -1.5640, "Ayeduase, near KNUST main gate", HOURS_BARBER,
+            "Student-friendly barber studio a short walk from KNUST. Fades, tapers and waves, "
+                + "and late opening on Fridays.",
+            new String[][]{{"Taper fade", "35", "30"}, {"Waves cut and brush", "45", "40"},
+                {"Line-up only", "15", "15"}, {"Full grooming", "80", "60"}},
+            "yaw-1", new String[]{"yaw-2", "yaw-3"},
+            "yaw-2", "Exams this week? Come fresh. Morning slots are free on most days.",
+            kwame, ama, 5, 5, "Always on time, even during exams.", "My go-to before every presentation.");
 
-        Shop serenityShop = seedShop("Efua", "efua@demoshops.com", "Serenity Spa & Wellness", Shop.ShopCategory.SPA,
-            "Accra", 5.5913, -0.2087, "Airport Residential, near Marina Mall", HOURS_SPA,
-            new String[][]{{"Full Body Massage", "250", "90"}, {"Facial Treatment", "180", "60"},
-                {"Hot Stone Therapy", "300", "120"}, {"Foot Reflexology", "120", "45"}},
-            "n9", new String[]{"n8", "n2", "n12"},
-            "n12", "Our wellness shelf just restocked 🌿 Come unwind this weekend",
-            ama, kwame, 5, 4, "Left feeling like a new person.", "Very calm atmosphere, professional staff.");
+        seedShop("Selorm", "selorm@demoshops.com", "0244100003",
+            "Volta Cutz", Shop.ShopCategory.BARBERSHOP,
+            "Ho", 6.6008, 0.4713, "Ho Bankoe, opposite the lorry station", HOURS_BARBER,
+            "Barbering in the heart of Ho. Quick cuts for work and school, plus kids' cuts on Saturday mornings.",
+            new String[][]{{"Low cut", "25", "25"}, {"Fade", "40", "35"},
+                {"Kids' cut", "15", "20"}, {"Beard trim", "15", "15"}},
+            "selorm-1", new String[]{"selorm-2"},
+            "selorm-2", "Our clippers are serviced every week. Sharp blades, clean cuts.",
+            ama, kwame, 4, 5, "Good cut at a fair price.", "Selorm takes his time with the line-up.");
 
-        seedShop("Yaw", "yaw@demoshops.com", "Ash-Town Fades", Shop.ShopCategory.BARBERSHOP,
-            "Kumasi", 6.6884, -1.6244, "Ashanti New Town, main road", HOURS_BARBER,
-            new String[][]{{"Taper Fade", "35", "30"}, {"Kids' Cut", "20", "20"},
-                {"Waves Treatment", "50", "40"}, {"Full Grooming Package", "100", "75"}},
-            "n13", new String[]{"n23", "n3", "n17"},
-            "n20", "Kumasi's sharpest lines 💯 New Ash-Town designs coming soon",
-            ama, kwame, 4, 5, "Sharpest lineup in Kumasi.", "My go-to shop every two weeks.");
+        seedShop("Fuseini", "fuseini@demoshops.com", "0244100004",
+            "Northern Kings Barbershop", Shop.ShopCategory.BARBERSHOP,
+            "Tamale", 9.4008, -0.8393, "Aboabo, Market road", HOURS_BARBER,
+            "Family barbershop in Aboabo. Men's cuts, clean shaves and children's cuts.",
+            new String[][]{{"King's cut", "30", "30"}, {"Clean shave", "20", "20"},
+                {"Children's cut", "15", "20"}, {"Cut and shave", "45", "45"}},
+            "fuseini-1", new String[]{"fuseini-2"},
+            "fuseini-1", "Friday rush? Book ahead and skip the wait.",
+            kwame, ama, 4, 4, "Tamale's finest, no argument.", "Patient with my little boy.");
 
-        seedShop("Akosua", "akosua@demoshops.com", "Golden Touch Beauty", Shop.ShopCategory.SALON,
-            "Kumasi", 6.7000, -1.6163, "Adum, opposite Prempeh Assembly Hall", HOURS_STANDARD,
-            new String[][]{{"Ghana Weaving", "120", "120"}, {"Crochet Braids", "180", "150"},
-                {"Relaxer & Style", "100", "90"}, {"Bridal Styling", "500", "240"}},
-            "n18", new String[]{"n12", "n2", "n11"},
-            "n7", "We are OPEN — bridal bookings for December now ❤️",
-            ama, kwame, 5, 4, "Did my wedding hair — flawless.", "Fair prices and beautiful work.");
+        seedShop("Akosua", "akosua@demoshops.com", "0244100005",
+            "Auntie Akos Hair & Beauty", Shop.ShopCategory.SALON,
+            "Kumasi", 6.6950, -1.6200, "Adum, behind Kejetia market", HOURS_STANDARD,
+            "Busy ladies' salon in Adum. Weaving, relaxer, wash and set under the hood dryers, and wig fitting.",
+            new String[][]{{"Ghana weaving", "120", "120"}, {"Relaxer and style", "100", "90"},
+                {"Wash and set", "60", "60"}, {"Wig fitting", "80", "45"}},
+            "akosua-1", new String[]{"akosua-2", "akosua-3"},
+            "akosua-2", "December bookings are open. Come early, we close the door at 7.",
+            ama, kwame, 5, 4, "My weaving lasted the whole month.", "Busy but well organised.");
 
-        seedShop("Esi", "esi@demoshops.com", "Harbour City Nails", Shop.ShopCategory.NAILS,
+        Shop adjoaShop = seedShop("Adjoa", "adjoa@demoshops.com", "0244100006",
+            "Adjoa's Braids & Natural Hair", Shop.ShopCategory.SALON,
+            "Accra", 5.5470, -0.2640, "Dansoman, Last Stop", HOURS_STANDARD,
+            "Braids, cornrows and twists for natural hair. Bring your own extensions or buy them here.",
+            new String[][]{{"Knotless braids", "350", "240"}, {"Cornrows", "80", "60"},
+                {"Twists", "200", "180"}, {"Natural hair treatment", "90", "60"}},
+            "adjoa-1", new String[]{"adjoa-2", "adjoa-3", "adjoa-4"},
+            "adjoa-2", "Twists for the holidays. Long styles take time, so book the morning slot.",
+            ama, kwame, 5, 5, "My braids lasted six weeks.", "Neat parts and no pulling.");
+
+        seedShop("Esi", "esi@demoshops.com", "0244100007",
+            "Maame Esi Hair Corner", Shop.ShopCategory.SALON,
+            "Cape Coast", 5.1150, -1.2700, "Abura, near the junction", HOURS_STANDARD,
+            "Small roadside salon for everyday styles: cornrows, threading and wash and blow-dry.",
+            new String[][]{{"Cornrows", "50", "60"}, {"African threading", "30", "45"},
+                {"Wash and blow-dry", "40", "40"}, {"Kids' braids", "40", "60"}},
+            "esi-1", new String[]{"esi-2"},
+            "esi-2", "Open from 9. Kids' braids on Saturday mornings.",
+            kwame, ama, 4, 4, "Quick and cheap, and Esi is very friendly.", "Did my daughter's hair for school.");
+
+        Shop dedeShop = seedShop("Dede", "dede@demoshops.com", "0244100008",
+            "Glow by Dede Makeup Studio", Shop.ShopCategory.SALON,
+            "Accra", 5.6350, -0.1250, "Spintex Road, near the Coca-Cola roundabout", HOURS_STANDARD,
+            "Makeup for weddings, engagements, photoshoots and nights out. Studio or home service.",
+            new String[][]{{"Bridal makeup", "600", "120"}, {"Party glam", "250", "60"},
+                {"Soft glam", "180", "45"}, {"Gele tying", "80", "20"}},
+            "dede-1", new String[]{"dede-2", "dede-3", "dede-4"},
+            "dede-4", "Wedding season is here. Bridal trials on weekday mornings.",
+            ama, kwame, 5, 5, "My makeup lasted from church to the reception.", "Dede listens to what you want.");
+
+        seedShop("Efua", "efua@demoshops.com", "0244100009",
+            "Harbour City Nails", Shop.ShopCategory.NAILS,
             "Tema", 5.6698, -0.0166, "Community 1, near the roundabout", HOURS_STANDARD,
-            new String[][]{{"Gel Manicure", "80", "45"}, {"Acrylic Full Set", "150", "90"},
-                {"Pedicure Deluxe", "100", "60"}, {"Nail Art (per design)", "30", "30"}},
-            "n1", new String[]{"n24", "n9", "n2"},
-            "n10", "Find us at Community 1 💅 Pedicure Tuesdays — 20% off",
-            ama, kwame, 4, 4, "My acrylics always last a month.", "Cute designs, gentle hands.");
+            "Gel, acrylics and pedicures in Tema. Over a hundred colours to choose from.",
+            new String[][]{{"Gel manicure", "120", "60"}, {"Acrylic full set", "200", "90"},
+                {"Pedicure", "100", "60"}, {"Nail art (per set)", "40", "30"}},
+            "efua-1", new String[]{"efua-2", "efua-3"},
+            "efua-2", "New colours just in. Pedicure Tuesdays are 20% off.",
+            kwame, ama, 4, 5, "My acrylics always last a month.", "Gentle hands and lots of colours.");
 
-        Shop meridianShop = seedShop("Kojo", "kojo@demoshops.com", "Meridian Barbers", Shop.ShopCategory.BARBERSHOP,
-            "Tema", 5.6790, -0.0080, "Community 25, Meridian Mall area", HOURS_BARBER,
-            new String[][]{{"Executive Cut", "60", "40"}, {"Buzz Cut", "25", "15"},
-                {"Beard Trim & Line", "30", "20"}, {"Hot Towel Shave", "45", "30"}},
-            "n3", new String[]{"n15", "n6", "n22"},
-            "n23", "The executive treatment 🤵 Hot towel shaves are back",
-            ama, kwame, 5, 4, "Feels like a VIP lounge.", "Quick, clean, professional.");
-
-        seedShop("Abena", "abena@demoshops.com", "Coastal Beauty Lounge", Shop.ShopCategory.SALON,
-            "Takoradi", 4.9016, -1.7831, "Market Circle, second floor", HOURS_STANDARD,
-            new String[][]{{"Box Braids", "250", "180"}, {"Cornrows", "80", "60"},
-                {"Hair Coloring", "200", "120"}, {"Deep Conditioning", "60", "40"}},
-            "n5", new String[]{"n10", "n7", "n19"},
-            "n15", "Smooth checkout, smoother hair 🌊 See you at Market Circle",
-            ama, kwame, 4, 5, "Finally a proper salon in Tadi.", "The color came out exactly as the photo.");
-
-        seedShop("Kwabena", "kwabena@demoshops.com", "Castle View Spa", Shop.ShopCategory.SPA,
-            "Cape Coast", 5.1053, -1.2466, "Victoria Road, near the castle", HOURS_SPA,
-            new String[][]{{"Swedish Massage", "220", "90"}, {"Aromatherapy Session", "180", "60"},
-                {"Body Scrub & Glow", "150", "75"}, {"Head & Shoulder Massage", "90", "30"}},
-            "n8", new String[]{"n9", "n18", "n10"},
-            "n19", "Front desk ready for your weekend escape 🌅 Student discounts with ID",
-            ama, kwame, 5, 5, "Massage with a sea breeze — unreal.", "Worth the trip from Accra.");
-
-        seedShop("Fuseini", "fuseini@demoshops.com", "Northern Kings Barbershop", Shop.ShopCategory.BARBERSHOP,
-            "Tamale", 9.4008, -0.8393, "Aboabo Market road", HOURS_BARBER,
-            new String[][]{{"King's Fade", "30", "30"}, {"Afro Shape-Up", "25", "25"},
-                {"Beard Grooming", "20", "20"}, {"Royal Package", "80", "60"}},
-            "n14", new String[]{"n13", "n17", "n4"},
-            "n16", "Friday rush? Book your slot ahead and skip the wait 👑",
-            ama, kwame, 4, 4, "Tamale's finest, no argument.", "The royal package is worth every cedi.");
+        Shop abenaShop = seedShop("Abena", "abena@demoshops.com", "0244100010",
+            "Shea Glow Spa", Shop.ShopCategory.SPA,
+            "Takoradi", 4.8990, -1.7600, "Beach Road, near Market Circle", HOURS_SPA,
+            "Quiet spa using shea butter and black soap. Massages, facials and foot care.",
+            new String[][]{{"Shea butter massage", "250", "90"}, {"Black soap facial", "150", "60"},
+                {"Foot massage", "100", "45"}, {"Couples massage", "450", "90"}},
+            "abena-1", new String[]{"abena-2", "abena-3", "abena-4", "abena-5"},
+            "abena-5", "Our shea butter comes from Tamale. Ask about it at your next massage.",
+            ama, kwame, 5, 4, "Left feeling like a new person.", "Very calm, and the room was spotless.");
 
         // Loyalty offers: every Nth visit gets a discount.
         loyalty(kofiShop, 5, 20);
         loyalty(adjoaShop, 4, 15);
-        loyalty(meridianShop, 6, 25);
+        loyalty(yawShop, 6, 25);
 
         // The app admin (approves new shops) and one shop waiting for approval.
         userRepository.save(User.builder()
@@ -195,13 +243,20 @@ public class DemoDataSeeder implements CommandLineRunner {
 
         // Paid plans + promo offers (promos are a Pro/Enterprise feature)
         upgrade(adjoaShop, Shop.SubscriptionPlan.PRO);
-        upgrade(meridianShop, Shop.SubscriptionPlan.PRO);
-        upgrade(serenityShop, Shop.SubscriptionPlan.ENTERPRISE);
-        promo(adjoaShop, "n7", "Grand month special — 20% off all braids! Book any braiding service this month and pay 20% less.");
-        promo(meridianShop, "n22", "Bring a friend: two Executive Cuts for GHS 100. Weekdays only, book ahead.");
-        promo(serenityShop, "n9", "Couples package — book two massages, save GHS 100. Perfect weekend escape.");
+        upgrade(yawShop, Shop.SubscriptionPlan.PRO);
+        upgrade(dedeShop, Shop.SubscriptionPlan.ENTERPRISE);
+        upgrade(abenaShop, Shop.SubscriptionPlan.PRO);
+        promo(adjoaShop, "adjoa-5", "Holiday braids: 20% off knotless braids and twists this month.");
+        promo(yawShop, "yaw-3", "Student Wednesdays: show your student ID and pay 25% less for any cut.");
+        promo(dedeShop, "dede-3", "Bridal package: trial plus wedding-day makeup for GHS 750 instead of 900.");
 
-        System.out.println("[DemoData] Done — 10 shops with stylists and booking history, 3 promos seeded. Owner password: demo123");
+        // Record the version and date on the marker, so the next start knows the data is current.
+        userRepository.findByEmail(MARKER_EMAIL).ifPresent(m -> {
+            m.setEmailVerificationToken(MARKER_PREFIX + SEED_VERSION + ":" + LocalDate.now());
+            userRepository.save(m);
+        });
+
+        System.out.println("[DemoData] Done - 10 shops with stylists and booking history, 3 promos seeded. Password: demo123");
     }
 
     private void wipeDemoData() {
@@ -268,14 +323,15 @@ public class DemoDataSeeder implements CommandLineRunner {
         return userRepository.save(u);
     }
 
-    private Shop seedShop(String ownerFirst, String email, String shopName, Shop.ShopCategory category,
-                          String city, double lat, double lng, String locationDesc, String hours,
+    private Shop seedShop(String ownerFirst, String email, String phone, String shopName,
+                          Shop.ShopCategory category, String city, double lat, double lng,
+                          String locationDesc, String hours, String description,
                           String[][] services, String coverImg, String[] galleryImgs,
                           String postImg, String postCaption,
                           User cust1, User cust2, int rating1, int rating2,
                           String reviewText1, String reviewText2) {
         User owner = User.builder()
-            .fullName(ownerFirst + " (Demo Owner)").email(email).phone(SEED_VERSION)
+            .fullName(ownerFirst + " (Demo Owner)").email(email).phone(phone)
             .password(passwordEncoder.encode("demo123"))
             .role(User.UserRole.OWNER)
             .emailVerified(true)
@@ -284,8 +340,7 @@ public class DemoDataSeeder implements CommandLineRunner {
 
         Shop shop = Shop.builder()
             .owner(owner).name(shopName).category(category).city(city)
-            .description("One of " + city + "'s favourite spots for " + category.name().toLowerCase()
-                + " services. Friendly staff, fair prices, walk-ins welcome.")
+            .description(description)
             .latitude(lat).longitude(lng)
             .locationDescription(locationDesc)
             .openingHours(hours)
@@ -428,29 +483,29 @@ public class DemoDataSeeder implements CommandLineRunner {
     /** A newly registered shop that the admin hasn't reviewed yet, for the approval demo. */
     private void seedPendingShop() {
         User owner = userRepository.save(User.builder()
-            .fullName("Akosua (New Owner)").email("glowup@demoshops.com").phone("0244000099")
+            .fullName("Amina (New Owner)").email("amina@demoshops.com").phone("0244000099")
             .password(passwordEncoder.encode("demo123"))
             .role(User.UserRole.OWNER)
             .emailVerified(true)
             .build());
         Shop shop = shopRepository.save(Shop.builder()
-            .owner(owner).name("Glow Up Beauty Bar").category(Shop.ShopCategory.NAILS).city("Kumasi")
-            .description("New nail and lash studio in Adum. Gel nails, acrylics and lash extensions.")
-            .latitude(6.6885).longitude(-1.6244)
-            .locationDescription("Adum, opposite the Kejetia market entrance")
+            .owner(owner).name("Savelugu Nail & Foot Care").category(Shop.ShopCategory.NAILS).city("Tamale")
+            .description("Nail cutting, filing and foot care in Savelugu market. We also come to your shop or home.")
+            .latitude(9.6240).longitude(-0.8250)
+            .locationDescription("Savelugu, near the market")
             .openingHours(HOURS_STANDARD)
-            .coverImageUrl(img("n13"))
+            .coverImageUrl(img("amina-1"))
             .plan(Shop.SubscriptionPlan.FREE)
             .isActive(true).avgRating(0.0).reviewCount(0)
             .approvalStatus("PENDING")
             .build());
-        String[][] menu = {{"Gel Manicure", "120", "60"}, {"Acrylic Full Set", "200", "90"}, {"Lash Extensions", "180", "90"}};
+        String[][] menu = {{"Nail cutting and filing", "10", "15"}, {"Foot care", "20", "30"}, {"Home visit", "30", "30"}};
         for (String[] sv : menu) {
             serviceRepository.save(com.stylebook.entity.Service.builder()
                 .shop(shop).name(sv[0]).price(new BigDecimal(sv[1]))
                 .durationMinutes(Integer.parseInt(sv[2])).isActive(true).build());
         }
-        for (String g : new String[]{"n14", "n15"}) {
+        for (String g : new String[]{"amina-2", "amina-3"}) {
             shopPhotoRepository.save(ShopPhoto.builder().shop(shop).imageUrl(img(g)).build());
         }
     }

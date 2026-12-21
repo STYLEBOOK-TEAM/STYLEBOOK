@@ -1,5 +1,8 @@
 package com.stylebook.service;
 
+import com.stylebook.entity.StoredFile;
+import com.stylebook.repository.StoredFileRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -12,7 +15,10 @@ import java.nio.file.Paths;
 import java.util.UUID;
 
 @Service
+@RequiredArgsConstructor
 public class FileUploadService {
+
+    private final StoredFileRepository storedFileRepository;
 
     @Value("${stylebook.upload.dir}")
     private String uploadDir;
@@ -48,9 +54,16 @@ public class FileUploadService {
         Files.createDirectories(uploadPath);
 
         String filename = UUID.randomUUID() + extension;
-        try (InputStream in = file.getInputStream()) {
-            Files.copy(in, uploadPath.resolve(filename));
-        }
+        byte[] bytes = file.getBytes();
+        Files.write(uploadPath.resolve(filename), bytes);
+
+        // Keep a copy in the database too, so the image survives a server restart that wipes
+        // the uploads folder (UploadRestorer writes it back at startup).
+        storedFileRepository.save(StoredFile.builder()
+                .name(filename)
+                .contentType(contentTypeFor(extension))
+                .data(bytes)
+                .build());
 
         return baseUrl + "/uploads/" + filename;
     }
@@ -60,9 +73,21 @@ public class FileUploadService {
             String filename = fileUrl.substring(fileUrl.lastIndexOf("/") + 1);
             Path filePath = Paths.get(uploadDir).resolve(filename);
             Files.deleteIfExists(filePath);
+            if (storedFileRepository.existsById(filename)) {
+                storedFileRepository.deleteById(filename);
+            }
         } catch (IOException e) {
             // Log but don't fail
         }
+    }
+
+    private static String contentTypeFor(String extension) {
+        return switch (extension) {
+            case ".png" -> "image/png";
+            case ".gif" -> "image/gif";
+            case ".webp" -> "image/webp";
+            default -> "image/jpeg";
+        };
     }
 
     private String detectImageExtension(byte[] b, int len) {

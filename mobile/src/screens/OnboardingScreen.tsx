@@ -6,45 +6,42 @@ import {
   StyleSheet,
   Animated,
   Easing,
+  ImageBackground,
   useWindowDimensions,
-  Image,
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme } from '../context/ThemeContext';
 import ThemedScreen from '../components/ThemedScreen';
+import { FONTS } from '../theme/fonts';
 
-const logo = require('../../icon.png');
-
+// What StyleBook actually does, in plain words. Built around a real photo rather than
+// icons in circles.
 const slides = [
   {
     key: 'discover',
-    icon: 'search' as const,
-    title: 'Find Expert Stylists',
-    subtitle: 'Discover the best barbers, salons, and beauty professionals directly in your neighborhood.',
+    title: 'Barbers, salons and spas near you',
+    subtitle: 'See prices, photos, reviews and opening hours before you go.',
   },
   {
     key: 'booking',
-    icon: 'calendar-outline' as const,
-    title: 'Book in Seconds',
-    subtitle: 'Select services, pick your preferred professional, and reserve your slot instantly.',
+    title: 'Pick a time that is really free',
+    subtitle: 'Choose the service and the stylist. Only times the shop can take are shown.',
   },
   {
-    key: 'confidence',
-    icon: 'sparkles' as const,
-    title: 'Elevate Your Look',
-    subtitle: 'Read verified reviews, view portfolios, and step out feeling confident and styled.',
+    key: 'payment',
+    title: 'Pay at the shop, your way',
+    subtitle: 'Cash or mobile money. Afterwards, leave a review with a photo of your new look.',
   },
 ];
 
-const AUTO_ADVANCE_INTERVAL = 3000;
+const AUTO_ADVANCE_INTERVAL = 4000;
 
 export default function OnboardingScreen({ navigation }: any) {
   const { theme, isDark, toggleTheme } = useTheme();
   const { width: screenWidth } = useWindowDimensions();
   const [page, setPage] = useState(0);
   const [ready, setReady] = useState(false);
-
   const transition = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
@@ -65,7 +62,6 @@ export default function OnboardingScreen({ navigation }: any) {
     const timer = setInterval(() => {
       setPage((current) => (current + 1) % slides.length);
     }, AUTO_ADVANCE_INTERVAL);
-
     return () => clearInterval(timer);
   }, []);
 
@@ -73,153 +69,93 @@ export default function OnboardingScreen({ navigation }: any) {
     navigation.navigate('RoleSelection');
   };
 
-  const slideOpacity = transition;
-  const slideTranslate = transition.interpolate({ inputRange: [0, 1], outputRange: [16, 0] });
+  const slideTranslate = transition.interpolate({ inputRange: [0, 1], outputRange: [12, 0] });
 
   return (
     <ThemedScreen style={styles.screen}>
-      <LinearGradient
-        colors={
-          isDark
-            ? ['#0F0B06', '#2E2013', '#1a1410']
-            : ['#F3DBAE', '#E0A94F', '#F0C983']
-        }
-        locations={[0, 0.5, 1]}
-        style={StyleSheet.absoluteFillObject}
-      />
-
-      <View style={StyleSheet.absoluteFillObject} pointerEvents="none">
-        <View
-          style={[
-            styles.blob,
-            { top: -70, right: -70, backgroundColor: '#B87F14', opacity: isDark ? 0.25 : 0.4 },
-          ]}
-        />
-        <View
-          style={[
-            styles.blob,
-            styles.blobLarge,
-            { bottom: -120, left: -90, backgroundColor: '#B87F14', opacity: isDark ? 0.18 : 0.3 },
-          ]}
-        />
-      </View>
-
-      <TouchableOpacity
-        activeOpacity={0.7}
-        onPress={toggleTheme}
-        style={[styles.themeToggle, { backgroundColor: theme.surface }]}
+      <ImageBackground
+        source={require('../../assets/onboarding.jpg')}
+        resizeMode="cover"
+        style={styles.background}
       >
-        <Ionicons name={isDark ? 'sunny' : 'moon'} size={18} color={theme.accent} />
-      </TouchableOpacity>
+        {/* Darkens the bottom of the photo so the white text stays readable. */}
+        <LinearGradient
+          colors={['rgba(0,0,0,0.05)', 'rgba(0,0,0,0.35)', 'rgba(0,0,0,0.85)']}
+          locations={[0, 0.45, 1]}
+          style={StyleSheet.absoluteFillObject}
+        />
 
-      <View style={styles.header}>
-        <Image source={logo} style={styles.logoCircle} resizeMode="cover" />
-        <Text style={[styles.brand, { color: theme.text }]}>
-          Style<Text style={{ color: theme.accent }}>Book</Text>
-        </Text>
-        <Text style={[styles.tagline, { color: theme.textSecondary }]}>
-          Book your next look in seconds
-        </Text>
-      </View>
-
-      <Animated.View style={[styles.content, { opacity: slideOpacity, transform: [{ translateY: slideTranslate }] }]}>
-        <View style={[styles.iconCircle, { backgroundColor: theme.accentLight }]}>
-          <Ionicons name={slides[page].icon} size={30} color={theme.accent} />
-        </View>
-        <Text style={[styles.title, { color: theme.text }]}>{slides[page].title}</Text>
-        <Text style={[styles.subtitle, { color: theme.textSecondary }]}>{slides[page].subtitle}</Text>
-      </Animated.View>
-
-      <View style={styles.footerBlock}>
-        <View style={styles.indicatorRow}>
-          {slides.map((item, index) => (
-            <View
-              key={item.key}
-              style={[
-                styles.indicator,
-                {
-                  backgroundColor: index === page ? theme.accent : theme.border,
-                  width: index === page ? 28 : 8,
-                },
-              ]}
-            />
-          ))}
+        <View style={styles.topBar}>
+          <Text style={styles.wordmark}>StyleBook</Text>
+          <TouchableOpacity activeOpacity={0.7} onPress={toggleTheme} style={styles.themeToggle}>
+            <Ionicons name={isDark ? 'sunny' : 'moon'} size={18} color="#FFFFFF" />
+          </TouchableOpacity>
         </View>
 
-        <TouchableOpacity
-          activeOpacity={0.85}
-          onPress={handleGetStarted}
-          style={[styles.actionButton, { backgroundColor: theme.accent, width: screenWidth - 48 }]}
-        >
-          <Text style={styles.actionText}>Get Started</Text>
-        </TouchableOpacity>
-        <Text style={[styles.terms, { color: theme.textTertiary }]}>
-          By continuing, you agree to our Terms and Conditions
-        </Text>
-      </View>
+        <View style={styles.bottom}>
+          <Animated.View style={{ opacity: transition, transform: [{ translateY: slideTranslate }] }}>
+            <Text style={styles.title}>{slides[page].title}</Text>
+            <Text style={styles.subtitle}>{slides[page].subtitle}</Text>
+          </Animated.View>
+
+          <View style={styles.indicatorRow}>
+            {slides.map((item, index) => (
+              <TouchableOpacity key={item.key} onPress={() => setPage(index)} hitSlop={8}>
+                <View
+                  style={[
+                    styles.indicator,
+                    {
+                      backgroundColor: index === page ? theme.accent : 'rgba(255,255,255,0.45)',
+                      width: index === page ? 24 : 8,
+                    },
+                  ]}
+                />
+              </TouchableOpacity>
+            ))}
+          </View>
+
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={handleGetStarted}
+            style={[styles.actionButton, { backgroundColor: theme.accent, width: screenWidth - 48 }]}
+          >
+            <Text style={styles.actionText}>Get started</Text>
+          </TouchableOpacity>
+          <Text style={styles.terms}>By continuing, you agree to our terms and conditions</Text>
+        </View>
+      </ImageBackground>
     </ThemedScreen>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  blob: {
-    position: 'absolute',
-    width: 220,
-    height: 220,
-    borderRadius: 110,
+  background: { flex: 1, justifyContent: 'space-between' },
+  topBar: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    paddingHorizontal: 24, paddingTop: 18,
   },
-  blobLarge: {
-    width: 320,
-    height: 320,
-    borderRadius: 160,
-  },
+  wordmark: { fontSize: 24, fontFamily: FONTS.heading, color: '#FFFFFF' },
   themeToggle: {
-    position: 'absolute',
-    top: 16,
-    right: 20,
     width: 40,
     height: 40,
     borderRadius: 20,
+    backgroundColor: 'rgba(0,0,0,0.3)',
     alignItems: 'center',
     justifyContent: 'center',
-    zIndex: 10,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 6,
-    elevation: 3,
   },
-  header: { alignItems: 'center', paddingTop: 70 },
-  logoCircle: {
-    width: 88,
-    height: 88,
-    borderRadius: 44,
-    overflow: 'hidden',
-    marginBottom: 16,
-  },
-  brand: { fontSize: 30, fontWeight: '800' },
-  tagline: { fontSize: 14, marginTop: 6 },
-  content: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32 },
-  iconCircle: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 20,
-  },
-  title: { fontSize: 22, fontWeight: '700', textAlign: 'center', marginBottom: 10 },
-  subtitle: { fontSize: 14, lineHeight: 21, textAlign: 'center' },
-  footerBlock: { paddingBottom: 24, paddingHorizontal: 24, alignItems: 'center' },
-  indicatorRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginBottom: 20, gap: 6 },
+  bottom: { paddingHorizontal: 24, paddingBottom: 28 },
+  title: { fontSize: 32, lineHeight: 38, fontFamily: FONTS.heading, color: '#FFFFFF' },
+  subtitle: { fontSize: 15, lineHeight: 22, color: 'rgba(255,255,255,0.88)', marginTop: 10, minHeight: 44 },
+  indicatorRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 22, marginBottom: 22 },
   indicator: { height: 6, borderRadius: 3 },
   actionButton: {
+    alignSelf: 'center',
     height: 56,
-    borderRadius: 28,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  actionText: { fontSize: 16, fontWeight: '700', color: '#2C1F0F', letterSpacing: 0.3 },
-  terms: { fontSize: 11, textAlign: 'center', marginTop: 12 },
+  actionText: { fontSize: 16, fontWeight: '700', color: '#FFFFFF' },
+  terms: { fontSize: 11, textAlign: 'center', marginTop: 12, color: 'rgba(255,255,255,0.7)' },
 });

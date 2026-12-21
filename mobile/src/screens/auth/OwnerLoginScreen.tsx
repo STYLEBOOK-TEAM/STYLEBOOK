@@ -11,8 +11,8 @@ import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import ThemedScreen from '../../components/ThemedScreen';
 import { BRAND } from '../../theme/brand';
-import StripeBar from '../../components/StripeBar'; 
 
+import { FONTS } from '../../theme/fonts';
 type Mode = 'choice' | 'login' | 'signup';
 
 const PLANS = [
@@ -132,25 +132,6 @@ export default function OwnerLoginScreen({ navigation }: any) {
 
   return (
     <ThemedScreen>
-      <LinearGradient
-        colors={
-          isDark
-            ? ['#0F0906', '#241512', '#1a1210']
-            : ['#F5DED3', '#E8B49B', '#F5E2D3']
-        }
-        locations={[0, 0.5, 1]}
-        style={StyleSheet.absoluteFillObject}
-      />
-      <View pointerEvents="none" style={StyleSheet.absoluteFillObject}>
-        <View style={[styles.bgDiagonalBar, { backgroundColor: c.button, opacity: 0.08 }]} />
-        <View style={[styles.bgDiamond, { backgroundColor: c.button, opacity: 0.16 }]} />
-        <View style={styles.bgChartCluster}>
-          <View style={[styles.bgChartBar, { height: 30, backgroundColor: c.button, opacity: 0.1 }]} />
-          <View style={[styles.bgChartBar, { height: 50, backgroundColor: c.button, opacity: 0.14 }]} />
-          <View style={[styles.bgChartBar, { height: 74, backgroundColor: c.button, opacity: 0.18 }]} />
-        </View>
-      </View>
-      <StripeBar />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           <TouchableOpacity onPress={handleBack} style={styles.back}>
@@ -161,13 +142,6 @@ export default function OwnerLoginScreen({ navigation }: any) {
             <Animated.View style={{ opacity: contentFade, transform: [{ translateY: contentSlide }] }}>
               {mode === 'choice' ? (
                 <>
-                  <View style={styles.decorWrap}>
-                    <View style={[styles.decorCircleBack, { backgroundColor: c.button, opacity: 0.12 }]} />
-                    <View style={[styles.decorCircleAccent, { backgroundColor: c.button, opacity: 0.22 }]} />
-                    <View style={[styles.decorBadge, { borderColor: c.button, backgroundColor: theme.surface }]}>
-                      <Ionicons name="trending-up" size={32} color={c.button} />
-                    </View>
-                  </View>
 
                   <Text style={[styles.title, { color: theme.text, textAlign: 'center' }]}>Grow your business</Text>
                   <Text style={[styles.subtitle, { color: theme.textSecondary, textAlign: 'center' }]}>
@@ -360,7 +334,7 @@ const styles = StyleSheet.create({
   scroll: { padding: 24, paddingTop: 24, paddingBottom: 40 },
   back: { marginBottom: 12 },
   backText: { fontSize: 16, fontWeight: '600' },
-  title: { fontSize: 28, fontWeight: '700', marginBottom: 4 },
+  title: { fontSize: 28, fontFamily: FONTS.heading, marginBottom: 4 },
   subtitle: { fontSize: 15, marginBottom: 28 },
   label: { fontSize: 13, marginBottom: 8, marginTop: 16 },
   input: { borderRadius: 10, padding: 16, fontSize: 16, borderWidth: 1 },

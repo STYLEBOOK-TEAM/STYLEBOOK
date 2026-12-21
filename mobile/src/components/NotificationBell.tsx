@@ -196,7 +196,7 @@ const styles = StyleSheet.create({
   markAll: { color: '#2563eb', fontWeight: '600' },
   emptyState: { paddingVertical: 24, alignItems: 'center' },
   emptyText: { color: '#6b7280' },
-  sectionTitle: { fontSize: 12, fontWeight: '700', color: '#6b7280', marginTop: 8, marginBottom: 4, textTransform: 'uppercase' },
+  sectionTitle: { fontSize: 12, fontWeight: '700', color: '#6b7280', marginTop: 8, marginBottom: 4 },
   item: { flexDirection: 'row', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#f3f4f6' },
   unreadItem: { backgroundColor: '#f8fafc' },
   iconWrap: { width: 32, height: 32, borderRadius: 16, backgroundColor: '#eff6ff', justifyContent: 'center', alignItems: 'center', marginRight: 8 },

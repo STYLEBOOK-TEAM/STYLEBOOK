@@ -26,7 +26,7 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 /**
- * True when a saved sign-in token is past its expiry (tokens last 24 hours) or can't be
+ * True when a saved sign-in token is past its expiry (tokens last 30 days) or can't be
  * read. An expired token would make every request fail, so the user is asked to sign in
  * again instead of landing in an app that can't load anything.
  */
@@ -55,7 +55,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const loadStoredAuth = async () => {
     try {
-      // true: stay signed in between app restarts (until the 24-hour token runs out).
+      // true: stay signed in between app restarts (until the 30-day token runs out).
       // false: always show the sign-in screen when the app opens.
       const REMEMBER_LOGIN = true;
 
@@ -85,8 +85,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   /**
-   * The demo server starts from fresh demo data each time it wakes up, so an account saved
-   * on the phone may no longer exist there. Asks the server once (with a long timeout, as it
+   * If the server has no permanent database, it starts from fresh demo data when it restarts,
+   * so an account saved on the phone may no longer exist there. Asks the server once (with a long timeout, as it
    * may still be waking) and signs out if it no longer knows this account. A network
    * problem keeps the session: only a clear "unknown account" answer ends it.
    */

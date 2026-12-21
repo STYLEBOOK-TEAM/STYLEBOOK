@@ -7,6 +7,7 @@ import { shopsAPI } from '../../services/api';
 import { useTheme } from '../../context/ThemeContext';
 import ThemedScreen from '../../components/ThemedScreen';
 
+import { FONTS } from '../../theme/fonts';
 const DAYS = [
   { id: 'MON', label: 'Monday' },
   { id: 'TUE', label: 'Tuesday' },
@@ -172,7 +173,7 @@ export default function OpeningHoursScreen({ navigation }: any) {
           onPress={save}
           disabled={saving}
         >
-          {saving ? <ActivityIndicator color="#000" /> :
+          {saving ? <ActivityIndicator color="#FFFFFF" /> :
             <Text style={styles.saveBtnText}>Save Hours</Text>}
         </TouchableOpacity>
         <View style={{ height: 32 }} />
@@ -185,7 +186,7 @@ const styles = StyleSheet.create({
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   header: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 8 },
   backText: { fontSize: 16, marginBottom: 10 },
-  title: { fontSize: 22, fontWeight: '900' },
+  title: { fontSize: 22, fontFamily: FONTS.heading },
   subtitle: { fontSize: 13, marginTop: 6, lineHeight: 18 },
   scroll: { padding: 20, paddingTop: 12 },
   dayCard: { borderRadius: 16, padding: 14, marginBottom: 10 },
@@ -200,5 +201,5 @@ const styles = StyleSheet.create({
   timeInputInvalid: { borderWidth: 1.5, borderColor: '#f44336' },
   timeDash: { fontSize: 16, paddingBottom: 14 },
   saveBtn: { borderRadius: 12, padding: 16, alignItems: 'center', marginTop: 12 },
-  saveBtnText: { color: '#000', fontSize: 15, fontWeight: '700' },
+  saveBtnText: { color: '#FFFFFF', fontSize: 15, fontWeight: '700' },
 });

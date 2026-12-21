@@ -4,63 +4,45 @@ import {
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme } from '../../context/ThemeContext';
 import ThemedScreen from '../../components/ThemedScreen';
-import { BRAND } from '../../theme/brand';
-import StripeBar from '../../components/StripeBar';
 
+import { FONTS } from '../../theme/fonts';
 const { width } = Dimensions.get('window');
 
 interface RoleCardProps {
   icon: keyof typeof Ionicons.glyphMap;
   title: string;
   desc: string;
-  tag: string;
-  tagColor: string;
-  surfaceColor: string;
   translateX: Animated.Value;
   scale: Animated.Value;
   onPress: () => void;
 }
 
-function RoleCard({ icon, title, desc, tag, tagColor, surfaceColor, translateX, scale, onPress }: RoleCardProps) {
+function RoleCard({ icon, title, desc, translateX, scale, onPress }: RoleCardProps) {
+  const { theme } = useTheme();
   return (
     <Animated.View style={{ transform: [{ translateX }, { scale }] }}>
       <TouchableOpacity
-        activeOpacity={0.9}
+        activeOpacity={0.85}
         onPress={onPress}
-        style={[styles.card, { borderTopColor: tagColor, backgroundColor: surfaceColor }]}
+        style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}
       >
-        <View style={[styles.patternCircleLarge, { backgroundColor: tagColor, opacity: 0.14 }]} />
-        <View style={[styles.patternCircleSmall, { backgroundColor: tagColor, opacity: 0.10 }]} />
-
-        <View style={[styles.tagChip, { backgroundColor: tagColor }]}>
-          <Text style={styles.tagText}>{tag}</Text>
+        <View style={[styles.cardIcon, { backgroundColor: theme.accentLight }]}>
+          <Ionicons name={icon} size={26} color={theme.accent} />
         </View>
-
-        <View style={styles.iconBadge}>
-          <View style={[styles.iconBadgeCircle, { borderColor: tagColor }]}>
-            <Ionicons name={icon} size={30} color={tagColor} />
-          </View>
+        <View style={styles.cardText}>
+          <Text style={[styles.cardTitle, { color: theme.text }]}>{title}</Text>
+          <Text style={[styles.cardDesc, { color: theme.textSecondary }]}>{desc}</Text>
         </View>
-
-        <View style={[styles.cardTextWrap, { backgroundColor: tagColor }]}>
-          <Text style={styles.cardTitle}>{title}</Text>
-          <Text style={styles.cardDesc}>{desc}</Text>
-        </View>
-
-        <View style={styles.arrowCircle}>
-          <Ionicons name="chevron-forward" size={18} color="#2C1F0F" />
-        </View>
+        <Ionicons name="chevron-forward" size={20} color={theme.textTertiary} />
       </TouchableOpacity>
     </Animated.View>
   );
 }
 
 export default function RoleSelectionScreen({ navigation }: any) {
-  const { theme, isDark } = useTheme();
-  const c = isDark ? BRAND.dark : BRAND.light;
+  const { theme } = useTheme();
 
   const titleFade = useRef(new Animated.Value(0)).current;
   const titleSlide = useRef(new Animated.Value(24)).current;
@@ -123,73 +105,33 @@ export default function RoleSelectionScreen({ navigation }: any) {
 
   return (
     <ThemedScreen style={styles.screen}>
-      <LinearGradient
-        colors={
-          isDark
-            ? ['#0F0B06', '#2E2013', '#1a1410']
-            : ['#F3DBAE', '#E0A94F', '#F0C983']
-        }
-        locations={[0, 0.5, 1]}
-        style={StyleSheet.absoluteFillObject}
-      />
-
-      <View style={StyleSheet.absoluteFillObject} pointerEvents="none">
-        <View
-          style={[
-            styles.blob,
-            { top: -70, right: -70, backgroundColor: '#B87F14', opacity: isDark ? 0.25 : 0.4 },
-          ]}
-        />
-        <View
-          style={[
-            styles.blob,
-            styles.blobLarge,
-            { bottom: -120, left: -90, backgroundColor: '#B87F14', opacity: isDark ? 0.18 : 0.3 },
-          ]}
-        />
-      </View>
-
-      <StripeBar />
       <Animated.View style={[styles.container, { opacity: screenFade }]}>
-        <Animated.View style={{ opacity: titleFade, transform: [{ translateY: titleSlide }], alignItems: 'center' }}>
-          <Text style={[styles.title, { color: theme.text }]}>Who are you?</Text>
+        <Animated.View style={{ opacity: titleFade, transform: [{ translateY: titleSlide }] }}>
+          <Text style={[styles.title, { color: theme.text }]}>How will you use StyleBook?</Text>
           <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
-            We'll personalize your experience to match your needs.
+            Customers book appointments. Shop owners take them.
           </Text>
         </Animated.View>
 
         <View style={styles.cards}>
           <RoleCard
             icon="people"
-            title="I'm a Customer"
-            desc="Discover, book, and review services"
-            tag="CUSTOMER"
-            tagColor="#C89B3C"
-            surfaceColor={theme.surface}
+            title="I want to book"
+            desc="Find a barber, salon, spa or nail tech near you and pick a time."
             translateX={customerX}
             scale={customerScale}
             onPress={() => choose('customer')}
           />
           <RoleCard
             icon="storefront"
-            title="I'm a Business Owner"
-            desc="Manage bookings, grow your business"
-            tag="OWNER"
-            tagColor="#A8492E"
-            surfaceColor={theme.surface}
+            title="I run a shop"
+            desc="List your services and prices, take bookings and record payments."
             translateX={ownerX}
             scale={ownerScale}
             onPress={() => choose('owner')}
           />
         </View>
 
-        <View style={styles.trustRow}>
-          <Text style={[styles.trustText, { color: theme.textSecondary }]}>Secure</Text>
-          <View style={styles.trustDot} />
-          <Text style={[styles.trustText, { color: theme.textSecondary }]}>Reliable</Text>
-          <View style={styles.trustDot} />
-          <Text style={[styles.trustText, { color: theme.textSecondary }]}>Trusted</Text>
-        </View>
       </Animated.View>
     </ThemedScreen>
   );
@@ -197,95 +139,16 @@ export default function RoleSelectionScreen({ navigation }: any) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  blob: {
-    position: 'absolute',
-    width: 220,
-    height: 220,
-    borderRadius: 110,
-  },
-  blobLarge: {
-    width: 320,
-    height: 320,
-    borderRadius: 160,
-  },
-  container: { flex: 1, paddingHorizontal: 20, paddingTop: 32, paddingBottom: 24 },
-  title: { fontSize: 26, fontWeight: '700', letterSpacing: 0.2 },
-  subtitle: { fontSize: 14, marginTop: 8, textAlign: 'center', paddingHorizontal: 20, lineHeight: 20 },
-  cards: { flex: 1, gap: 16, justifyContent: 'center', marginTop: 24 },
+  container: { flex: 1, paddingHorizontal: 20, paddingTop: 48, paddingBottom: 24 },
+  title: { fontSize: 28, fontFamily: FONTS.heading, alignSelf: 'flex-start' },
+  subtitle: { fontSize: 15, marginTop: 8, lineHeight: 21, alignSelf: 'flex-start' },
+  cards: { gap: 12, marginTop: 32 },
   card: {
-    borderRadius: 14,
-    borderTopWidth: 4,
-    height: 200,
-    overflow: 'hidden',
-    justifyContent: 'flex-end',
+    flexDirection: 'row', alignItems: 'center', gap: 14,
+    borderRadius: 16, borderWidth: 1, padding: 18,
   },
-  patternCircleLarge: {
-    position: 'absolute',
-    top: -50,
-    right: -40,
-    width: 170,
-    height: 170,
-    borderRadius: 85,
-  },
-  patternCircleSmall: {
-    position: 'absolute',
-    bottom: 70,
-    left: -30,
-    width: 100,
-    height: 100,
-    borderRadius: 50,
-  },
-  tagChip: {
-    position: 'absolute',
-    top: 14,
-    left: 14,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 6,
-  },
-  tagText: { fontSize: 11, fontWeight: '700', color: '#2C1F0F', letterSpacing: 0.5 },
-  iconBadge: {
-    position: 'absolute',
-    top: 44,
-    left: 0,
-    right: 0,
-    alignItems: 'center',
-  },
-  iconBadgeCircle: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    borderWidth: 2,
-    backgroundColor: '#FFFFFF',
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.1,
-    shadowRadius: 6,
-    elevation: 3,
-  },
-  cardTextWrap: { padding: 18, paddingRight: 70 },
-  cardTitle: { fontSize: 19, fontWeight: '700', color: '#FFFFFF' },
-  cardDesc: { fontSize: 13, color: '#F0EDE7', marginTop: 4, lineHeight: 18 },
-  arrowCircle: {
-    position: 'absolute',
-    bottom: 16,
-    right: 16,
-    width: 36,
-    height: 36,
-    borderRadius: 8,
-    backgroundColor: '#EDE6D6',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  trustRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
-    marginTop: 16,
-  },
-  trustText: { fontSize: 12, letterSpacing: 0.3 },
-  trustDot: { width: 3, height: 3, borderRadius: 1.5, backgroundColor: '#8A7F6C' },
+  cardIcon: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
+  cardText: { flex: 1 },
+  cardTitle: { fontSize: 18, fontWeight: '700' },
+  cardDesc: { fontSize: 14, marginTop: 4, lineHeight: 19 },
 });

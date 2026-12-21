@@ -6,6 +6,7 @@ import {
 } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 
+import { FONTS } from '../theme/fonts';
 /**
  * Simulated checkout for shop subscription upgrades.
  *
@@ -322,7 +323,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12, marginBottom: 18, alignItems: 'center',
   },
   demoText: { fontSize: 12, fontWeight: '700' },
-  title: { fontSize: 21, fontWeight: '800' },
+  title: { fontSize: 21, fontFamily: FONTS.heading },
   price: { fontSize: 17, fontWeight: '700', marginTop: 4, marginBottom: 20 },
   methodRow: { flexDirection: 'row', gap: 10, marginBottom: 20 },
   methodChip: {
@@ -343,13 +344,13 @@ const styles = StyleSheet.create({
   splitItem: { flex: 1 },
   error: { color: '#f44336', fontSize: 13, marginBottom: 12, fontWeight: '600' },
   payBtn: { borderRadius: 12, padding: 16, alignItems: 'center', marginTop: 8 },
-  payBtnText: { color: '#000', fontSize: 16, fontWeight: '800' },
+  payBtnText: { color: '#FFFFFF', fontSize: 16, fontWeight: '800' },
   cancelBtn: { padding: 14, alignItems: 'center', marginBottom: 8 },
   cancelText: { fontSize: 15, fontWeight: '600' },
   centered: { alignItems: 'center', paddingVertical: 48 },
   statusText: { fontSize: 16, fontWeight: '600', marginTop: 20, textAlign: 'center' },
   statusHint: { fontSize: 13, marginTop: 8 },
   tick: { fontSize: 52 },
-  doneTitle: { fontSize: 20, fontWeight: '800', marginTop: 12 },
+  doneTitle: { fontSize: 20, fontFamily: FONTS.heading, marginTop: 12 },
   doneSub: { fontSize: 14, marginTop: 6, textAlign: 'center' },
 });

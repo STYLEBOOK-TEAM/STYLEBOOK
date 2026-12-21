@@ -13,6 +13,7 @@ import { shopsAPI, promosAPI } from '../../services/api';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import NotificationBell from '../../components/NotificationBell';
+import { FONTS } from '../../theme/fonts';
 const CATEGORIES = [
   { id: 'ALL', labelKey: 'home.catAll', icon: '✨' },
   { id: 'SALON', labelKey: 'home.catSalons', icon: '💇' },
@@ -172,7 +173,7 @@ export default function HomeScreen({ navigation }: any) {
             <Text style={[
               styles.nearMeText,
               { color: theme.textSecondary },
-              nearMe && { color: '#000', fontWeight: '700' },
+              nearMe && { color: '#FFFFFF', fontWeight: '700' },
             ]}>
               🧭 {t('home.nearMe')}
             </Text>
@@ -362,12 +363,12 @@ export default function HomeScreen({ navigation }: any) {
                       )}
                       {shop.isSeed && (
                         <View style={[styles.promoBadge, { backgroundColor: '#888' }]}>
-                          <Text style={styles.promoBadgeText}>SAMPLE</Text>
+                          <Text style={styles.promoBadgeText}>Sample</Text>
                         </View>
                       )}
                       {shop.plan === 'PRO' && (
                         <View style={styles.promoBadge}>
-                          <Text style={styles.promoBadgeText}>PROMO</Text>
+                          <Text style={styles.promoBadgeText}>Promo</Text>
                         </View>
                       )}
                       <View style={styles.discoverDistanceBadge}>
@@ -472,7 +473,7 @@ const styles = StyleSheet.create({
   },
   notificationIcon: { fontSize: 16 },
   titleSection: { paddingHorizontal: 20, paddingBottom: 16 },
-  appTitle: { fontSize: 28, fontWeight: '900' },
+  appTitle: { fontSize: 28, fontFamily: FONTS.heading },
   appSubtitle: { fontSize: 14, marginTop: 2 },
   searchRow: { paddingHorizontal: 20, marginBottom: 16 },
   searchContainer: {
@@ -511,13 +512,13 @@ const styles = StyleSheet.create({
   featuredEmoji: { fontSize: 48 },
   featuredBadgeRow: { position: 'absolute', top: 8, left: 8, gap: 4 },
   trendingBadge: {
-    backgroundColor: '#C9884C', borderRadius: 6, paddingHorizontal: 6, paddingVertical: 3,
+    backgroundColor: '#1E5B47', borderRadius: 6, paddingHorizontal: 6, paddingVertical: 3,
   },
-  trendingBadgeText: { color: '#fff', fontSize: 9, fontWeight: '700' },
+  trendingBadgeText: { color: '#fff', fontSize: 11, fontWeight: '700' },
   topRatedBadge: {
     backgroundColor: '#2E7D32', borderRadius: 6, paddingHorizontal: 6, paddingVertical: 3,
   },
-  topRatedBadgeText: { color: '#fff', fontSize: 9, fontWeight: '700' },
+  topRatedBadgeText: { color: '#fff', fontSize: 11, fontWeight: '700' },
   featuredInfo: { padding: 10 },
   featuredName: { fontSize: 14, fontWeight: '700', marginBottom: 4 },
   featuredCategoryBadge: {
@@ -546,9 +547,9 @@ const styles = StyleSheet.create({
   discoverEmoji: { fontSize: 64 },
   promoBadge: {
     position: 'absolute', top: 10, left: 10,
-    backgroundColor: '#C9884C', borderRadius: 6, paddingHorizontal: 8, paddingVertical: 4,
+    backgroundColor: '#1E5B47', borderRadius: 6, paddingHorizontal: 8, paddingVertical: 4,
   },
-  promoBadgeText: { color: '#fff', fontSize: 10, fontWeight: '700' },
+  promoBadgeText: { color: '#fff', fontSize: 11, fontWeight: '700' },
   discoverDistanceBadge: {
     position: 'absolute', bottom: 10, right: 10,
     backgroundColor: '#000000aa', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4,
@@ -572,7 +573,7 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 24, borderTopRightRadius: 24,
     padding: 24, paddingBottom: 40, maxHeight: '80%',
   },
-  modalTitle: { fontSize: 20, fontWeight: '800', marginBottom: 4 },
+  modalTitle: { fontSize: 20, fontFamily: FONTS.heading, marginBottom: 4 },
   modalSubtitle: { fontSize: 13, marginBottom: 20 },
   cityItem: {
     flexDirection: 'row', alignItems: 'center', paddingVertical: 14,

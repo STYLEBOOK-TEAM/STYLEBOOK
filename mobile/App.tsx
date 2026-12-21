@@ -1,5 +1,5 @@
 import 'react-native-gesture-handler';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { LogBox } from 'react-native';
 
 // Hide dev-only warnings (Expo Go limitations; not present in real builds)
@@ -15,6 +15,7 @@ import { ThemeProvider, useTheme } from './src/context/ThemeContext';
 import { LanguageProvider } from './src/context/LanguageContext';
 import AppNavigator from './src/navigation/AppNavigator';
 import { wakeServer } from './src/services/api';
+import { useFonts, YoungSerif_400Regular } from '@expo-google-fonts/young-serif';
 
 function AppContent() {
   const { isDark } = useTheme();
@@ -31,6 +32,18 @@ export default function App() {
   useEffect(() => {
     wakeServer();
   }, []);
+
+  // Heading font. Wait briefly for it so headings don't jump from one font to another,
+  // but never block the app: if it fails or is slow, carry on with the phone's font.
+  const [fontsLoaded, fontError] = useFonts({ YoungSerif_400Regular });
+  const [fontWaitOver, setFontWaitOver] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setFontWaitOver(true), 1500);
+    return () => clearTimeout(timer);
+  }, []);
+  if (!fontsLoaded && !fontError && !fontWaitOver) {
+    return null;
+  }
 
   // SafeAreaProvider must wrap everything: it measures the device's real insets —
   // Android's status bar, the iPhone notch and home indicator — and feeds them to

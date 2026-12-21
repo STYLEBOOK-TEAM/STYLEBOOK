@@ -27,7 +27,7 @@ export default function LanguagePicker() {
             style={[styles.option, language === option.id && { backgroundColor: theme.accent }]}
             onPress={() => setLanguage(option.id)}
           >
-            <Text style={[styles.optionText, { color: language === option.id ? '#000' : theme.textSecondary }]}>
+            <Text style={[styles.optionText, { color: language === option.id ? '#FFFFFF' : theme.textSecondary }]}>
               {option.label}
             </Text>
           </TouchableOpacity>

@@ -9,6 +9,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import ThemedScreen from '../../components/ThemedScreen';
 
+import { FONTS } from '../../theme/fonts';
 /**
  * Owner: the shop's stylists. Customers choose one of these when booking, and each has
  * their own calendar, so the shop can take as many bookings at once as it has stylists.
@@ -133,14 +134,14 @@ export default function StaffScreen({ navigation }: any) {
               </TouchableOpacity>
             )}
             <TouchableOpacity style={[styles.primaryBtn, { backgroundColor: theme.accent }]} onPress={save} disabled={saving}>
-              {saving ? <ActivityIndicator color="#000" /> : (
+              {saving ? <ActivityIndicator color="#FFFFFF" /> : (
                 <Text style={styles.primaryBtnText}>{editing ? t('common.save') : t('staff.add')}</Text>
               )}
             </TouchableOpacity>
           </View>
         </View>
 
-        <Text style={[styles.sectionLabel, { color: theme.textSecondary }]}>
+        <Text style={[styles.sectionLabel, { color: theme.text }]}>
           {t('staff.count', { count: team.length })}
         </Text>
 
@@ -182,7 +183,7 @@ export default function StaffScreen({ navigation }: any) {
 const styles = StyleSheet.create({
   header: { padding: 20, paddingTop: 16 },
   backText: { fontSize: 24, marginBottom: 8 },
-  title: { fontSize: 22, fontWeight: '800' },
+  title: { fontSize: 22, fontFamily: FONTS.heading },
   subtitle: { fontSize: 13, marginTop: 4 },
   scroll: { padding: 20, paddingTop: 0, paddingBottom: 40 },
   formCard: { borderRadius: 16, padding: 16, marginBottom: 20, gap: 10 },
@@ -190,13 +191,13 @@ const styles = StyleSheet.create({
   input: { borderRadius: 10, paddingHorizontal: 14, paddingVertical: 12, fontSize: 14 },
   formButtons: { flexDirection: 'row', gap: 10, marginTop: 4 },
   primaryBtn: { flex: 1, borderRadius: 10, padding: 14, alignItems: 'center' },
-  primaryBtnText: { color: '#000', fontWeight: '700', fontSize: 15 },
+  primaryBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 15 },
   secondaryBtn: { flex: 1, borderRadius: 10, padding: 14, alignItems: 'center' },
   secondaryBtnText: { fontWeight: '700', fontSize: 15 },
-  sectionLabel: { fontSize: 12, fontWeight: '700', letterSpacing: 0.5, marginBottom: 10 },
+  sectionLabel: { fontSize: 17, fontFamily: FONTS.heading, marginBottom: 10 },
   memberCard: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 14, padding: 14, marginBottom: 8 },
   avatar: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { color: '#000', fontWeight: '800', fontSize: 17 },
+  avatarText: { color: '#FFFFFF', fontWeight: '800', fontSize: 17 },
   memberName: { fontSize: 15, fontWeight: '700' },
   memberSub: { fontSize: 12, marginTop: 2 },
   iconBtn: { padding: 4 },

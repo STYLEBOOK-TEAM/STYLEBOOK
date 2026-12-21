@@ -11,6 +11,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import ThemedScreen from '../../components/ThemedScreen';
 
+import { FONTS } from '../../theme/fonts';
 type Mode = 'choice' | 'login' | 'signup';
 
 export default function CustomerLoginScreen({ navigation }: any) {
@@ -120,23 +121,6 @@ export default function CustomerLoginScreen({ navigation }: any) {
 
   return (
     <ThemedScreen>
-      <LinearGradient
-        colors={
-          isDark
-            ? ['#0F0B06', '#241a10', '#1a1410']
-            : ['#F8EBD2', '#F0D6A0', '#F8ECD5']
-        }
-        locations={[0, 0.5, 1]}
-        style={StyleSheet.absoluteFillObject}
-      />
-      <View pointerEvents="none" style={StyleSheet.absoluteFillObject}>
-        <View style={[styles.bgCircleTopLeft, { backgroundColor: theme.accent, opacity: 0.07 }]} />
-        <View style={[styles.bgCircleTopRight, { backgroundColor: theme.accent, opacity: 0.09 }]} />
-        <View style={[styles.bgCircleBottom, { backgroundColor: theme.accent, opacity: 0.06 }]} />
-        <View style={[styles.bgDotSmall1, { backgroundColor: theme.accent, opacity: 0.28 }]} />
-        <View style={[styles.bgDotSmall2, { backgroundColor: theme.accent, opacity: 0.22 }]} />
-        <View style={[styles.bgDotSmall3, { backgroundColor: theme.accent, opacity: 0.3 }]} />
-      </View>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           <TouchableOpacity onPress={handleBack} style={styles.back}>
@@ -147,13 +131,6 @@ export default function CustomerLoginScreen({ navigation }: any) {
             <Animated.View style={{ opacity: contentFade, transform: [{ translateY: contentSlide }] }}>
               {mode === 'choice' ? (
                 <>
-                  <View style={styles.decorWrap}>
-                    <View style={[styles.decorCircleBack, { backgroundColor: theme.accent, opacity: 0.12 }]} />
-                    <View style={[styles.decorCircleAccent, { backgroundColor: theme.accent, opacity: 0.22 }]} />
-                    <View style={[styles.decorBadge, { borderColor: theme.accent, backgroundColor: theme.surface }]}>
-                      <Ionicons name="person" size={32} color={theme.accent} />
-                    </View>
-                  </View>
 
                   <Text style={[styles.title, { color: theme.text, textAlign: 'center' }]}>Hello there 👋</Text>
                   <Text style={[styles.subtitle, { color: theme.textSecondary, textAlign: 'center' }]}>
@@ -250,7 +227,7 @@ export default function CustomerLoginScreen({ navigation }: any) {
                     disabled={loading}
                   >
                     {loading ? (
-                      <ActivityIndicator color="#000" />
+                      <ActivityIndicator color="#FFFFFF" />
                     ) : (
                       <Text style={styles.buttonText}>
                         {mode === 'login' ? 'Sign In' : 'Create Account'}
@@ -283,7 +260,7 @@ const styles = StyleSheet.create({
   scroll: { padding: 24, paddingTop: 60, paddingBottom: 40 },
   back: { marginBottom: 12 },
   backText: { fontSize: 16 },
-  title: { fontSize: 30, fontWeight: '800', marginBottom: 4 },
+  title: { fontSize: 30, fontFamily: FONTS.heading, marginBottom: 4 },
   subtitle: { fontSize: 15, marginBottom: 28 },
   label: { fontSize: 13, marginBottom: 8, marginTop: 16 },
   input: { borderRadius: 12, padding: 16, fontSize: 16, borderWidth: 1 },
@@ -307,13 +284,13 @@ const styles = StyleSheet.create({
     marginLeft: 12,
   },
   button: { borderRadius: 12, padding: 18, alignItems: 'center', marginTop: 32 },
-  buttonText: { color: '#000', fontSize: 16, fontWeight: '700' },
+  buttonText: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
   toggle: { alignItems: 'center', marginTop: 24 },
   toggleText: { fontSize: 14 },
   toggleLink: { fontWeight: '700' },
   choiceBtn: { borderRadius: 16, padding: 20, alignItems: 'center', marginTop: 14 },
   choiceBtnOutline: { borderRadius: 16, padding: 20, alignItems: 'center', marginTop: 14, borderWidth: 1.5 },
-  choiceBtnText: { color: '#000', fontSize: 18, fontWeight: '800' },
+  choiceBtnText: { color: '#FFFFFF', fontSize: 18, fontWeight: '800' },
   choiceBtnSub: { color: 'rgba(0,0,0,0.55)', fontSize: 13, marginTop: 4 },
   forgotText: { fontSize: 13, fontWeight: '600' },
   decorWrap: {

@@ -10,6 +10,7 @@ import LanguagePicker from '../../components/LanguagePicker';
 import { useLanguage } from '../../context/LanguageContext';
 import PlanCheckoutModal from '../../components/PlanCheckoutModal';
 
+import { FONTS } from '../../theme/fonts';
 const APP_VERSION = '1.0.0';
 
 /**
@@ -154,7 +155,7 @@ export default function OwnerSettingsScreen() {
           </View>
         </View>
 
-        <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>{t('settings.appearance')}</Text>
+        <Text style={[styles.sectionTitle, { color: theme.text }]}>{t('settings.appearance')}</Text>
         <View style={[styles.card, { backgroundColor: theme.surface }]}>
           <Row
             theme={theme}
@@ -166,7 +167,7 @@ export default function OwnerSettingsScreen() {
           <LanguagePicker />
         </View>
 
-        <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>{t('settings.notifications')}</Text>
+        <Text style={[styles.sectionTitle, { color: theme.text }]}>{t('settings.notifications')}</Text>
         <View style={[styles.card, { backgroundColor: theme.surface }]}>
           <Row
             theme={theme}
@@ -198,7 +199,7 @@ export default function OwnerSettingsScreen() {
           />
         </View>
 
-        <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>YOUR PLAN</Text>
+        <Text style={[styles.sectionTitle, { color: theme.text }]}>Your plan</Text>
         {['FREE', 'PRO', 'ENTERPRISE'].map((pl) => (
           <View
             key={pl}
@@ -236,7 +237,7 @@ export default function OwnerSettingsScreen() {
           </View>
         ))}
 
-        <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>ABOUT</Text>
+        <Text style={[styles.sectionTitle, { color: theme.text }]}>About</Text>
         <View style={[styles.card, { backgroundColor: theme.surface }]}>
           <View style={styles.row}>
             <Text style={[styles.rowLabel, { color: theme.text }]}>App Version</Text>
@@ -267,7 +268,7 @@ export default function OwnerSettingsScreen() {
 
 const styles = StyleSheet.create({
   header: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 4 },
-  title: { fontSize: 22, fontWeight: '900' },
+  title: { fontSize: 22, fontFamily: FONTS.heading },
   scroll: { padding: 20, paddingTop: 8 },
   profileCard: {
     alignItems: 'center', borderRadius: 20, padding: 24,
@@ -276,14 +277,14 @@ const styles = StyleSheet.create({
     width: 72, height: 72, borderRadius: 36,
     justifyContent: 'center', alignItems: 'center', marginBottom: 12,
   },
-  avatarText: { color: '#000', fontSize: 30, fontWeight: '900' },
+  avatarText: { color: '#FFFFFF', fontSize: 30, fontWeight: '900' },
   profileName: { fontSize: 18, fontWeight: '800', textAlign: 'center' },
   profileEmail: { fontSize: 13, marginTop: 4 },
   planPill: {
     borderRadius: 16, borderWidth: 1, paddingHorizontal: 14, paddingVertical: 6, marginTop: 12,
   },
   planPillText: { fontSize: 12, fontWeight: '700', letterSpacing: 0.5 },
-  sectionTitle: { fontSize: 12, fontWeight: '700', marginTop: 24, marginBottom: 8, letterSpacing: 1 },
+  sectionTitle: { fontSize: 15, fontWeight: '700', marginTop: 24, marginBottom: 8 },
   card: { borderRadius: 16, paddingHorizontal: 16 },
   row: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
@@ -300,7 +301,7 @@ const styles = StyleSheet.create({
   planDesc: { fontSize: 13 },
   currentPlanTag: { color: '#2E7D32', fontWeight: '700', fontSize: 12, marginTop: 10 },
   upgradeBtn: { borderRadius: 10, padding: 12, alignItems: 'center', marginTop: 12 },
-  upgradeBtnText: { color: '#000', fontWeight: '700', fontSize: 13 },
+  upgradeBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 13 },
   signOutBtn: {
     borderRadius: 12, padding: 16, alignItems: 'center',
     borderWidth: 1, borderColor: '#f44336', marginTop: 32,

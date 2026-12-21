@@ -1,25 +1,27 @@
 export const BRAND = {
-  // Core palette. StripeBar reads these directly; the theme objects below build on them.
-  gold: '#C9A227',
-  brown: '#6B4226',
-  cream: '#F5EDE0',
+  // StyleBook's core colours: deep green (from the app icon) for actions, near-black green
+  // for text. Text on a green button is white.
+  green: '#1E5B47',
+  greenBright: '#2E8A66',
+  ink: '#14211B',
 
+  // Used by the owner login screen.
   dark: {
-    bg: '#2A1D12',
-    card: '#3A2A1A',
-    text: '#F5E6D3',
-    textSecondary: '#D9C4A3',
-    textMuted: '#A98F6B',
-    button: '#D4A017',
-    buttonText: '#1F1508',
+    bg: '#0F1412',
+    card: '#18201C',
+    text: '#EEF3F0',
+    textSecondary: '#9DAAA3',
+    textMuted: '#69766F',
+    button: '#2E8A66',
+    buttonText: '#FFFFFF',
   },
   light: {
-    bg: '#F3E3CC',
-    card: '#EAD3AE',
-    text: '#3A2413',
-    textSecondary: '#7A5B3A',
-    textMuted: '#9C815F',
-    button: '#D4A017',
-    buttonText: '#1F1508',
+    bg: '#F5F6F4',
+    card: '#FFFFFF',
+    text: '#14211B',
+    textSecondary: '#55615B',
+    textMuted: '#8C958F',
+    button: '#1E5B47',
+    buttonText: '#FFFFFF',
   },
 };

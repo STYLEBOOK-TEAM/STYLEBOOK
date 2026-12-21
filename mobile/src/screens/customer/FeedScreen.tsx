@@ -8,6 +8,7 @@ import { postsAPI } from '../../services/api';
 import { useTheme } from '../../context/ThemeContext';
 import ThemedScreen from '../../components/ThemedScreen';
 
+import { FONTS } from '../../theme/fonts';
 export default function FeedScreen({ navigation }: any) {
   const { theme } = useTheme();
   const [posts, setPosts] = useState([]);
@@ -142,7 +143,7 @@ export default function FeedScreen({ navigation }: any) {
     <ThemedScreen>
       <View style={[styles.header, { borderBottomColor: theme.border }]}>
         <Text style={[styles.title, { color: theme.text }]}>
-          STYLE<Text style={{ color: theme.accent }}>FEED</Text>
+          Feed
         </Text>
       </View>
 
@@ -229,7 +230,7 @@ export default function FeedScreen({ navigation }: any) {
 
 const styles = StyleSheet.create({
   header: { padding: 20, paddingTop: 16, paddingBottom: 8, borderBottomWidth: 1 },
-  title: { fontSize: 24, fontWeight: '900', letterSpacing: 2 },
+  title: { fontSize: 28, fontFamily: FONTS.heading },
   postCard: { borderBottomWidth: 1, marginBottom: 4 },
   postHeader: { flexDirection: 'row', alignItems: 'center', padding: 16, gap: 12 },
   avatar: { width: 40, height: 40, borderRadius: 20, justifyContent: 'center', alignItems: 'center' },
@@ -247,7 +248,7 @@ const styles = StyleSheet.create({
   actionBtn: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   actionBtnText: { fontSize: 15 },
   bookBtn: { marginLeft: 'auto', borderRadius: 8, paddingHorizontal: 14, paddingVertical: 6 },
-  bookBtnText: { color: '#000', fontWeight: '700', fontSize: 13 },
+  bookBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 13 },
   captionRow: { flexDirection: 'row', paddingHorizontal: 16, paddingBottom: 8, flexWrap: 'wrap' },
   captionShop: { fontWeight: '700', fontSize: 13 },
   caption: { fontSize: 13 },
@@ -260,7 +261,7 @@ const styles = StyleSheet.create({
   modalOverlay: { flex: 1, justifyContent: 'flex-end' },
   modalContent: { borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '80%' },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 20 },
-  modalTitle: { fontSize: 18, fontWeight: '700' },
+  modalTitle: { fontSize: 18, fontFamily: FONTS.heading },
   modalClose: { fontSize: 18 },
   commentsList: { maxHeight: 400, paddingHorizontal: 20 },
   commentItem: { paddingVertical: 12, borderBottomWidth: 1 },
@@ -271,5 +272,5 @@ const styles = StyleSheet.create({
   commentInputRow: { flexDirection: 'row', padding: 16, gap: 8, borderTopWidth: 1 },
   commentInput: { flex: 1, borderRadius: 20, paddingHorizontal: 16, paddingVertical: 10, fontSize: 14 },
   sendBtn: { borderRadius: 20, paddingHorizontal: 16, justifyContent: 'center' },
-  sendBtnText: { color: '#000', fontWeight: '700' },
+  sendBtnText: { color: '#FFFFFF', fontWeight: '700' },
 });

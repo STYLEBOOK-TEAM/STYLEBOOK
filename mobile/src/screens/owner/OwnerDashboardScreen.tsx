@@ -9,6 +9,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import ThemedScreen from '../../components/ThemedScreen';
 
+import { FONTS } from '../../theme/fonts';
 export default function OwnerDashboardScreen({ navigation }: any) {
   const { user } = useAuth();
   const { theme } = useTheme();
@@ -192,7 +193,6 @@ export default function OwnerDashboardScreen({ navigation }: any) {
             { emoji: '⭐', num: reviews.length, label: 'Reviews' },
           ].map((s) => (
             <View key={s.label} style={[styles.statCard, { backgroundColor: theme.surface }]}>
-              <Text style={styles.statEmoji}>{s.emoji}</Text>
               <Text style={[styles.statNumber, { color: theme.accent }]}>{s.num}</Text>
               <Text style={[styles.statLabel, { color: theme.textSecondary }]}>{s.label}</Text>
             </View>
@@ -200,7 +200,7 @@ export default function OwnerDashboardScreen({ navigation }: any) {
         </View>
 
         {/* Quick actions */}
-        <Text style={[styles.sectionLabel, { color: theme.textSecondary }]}>{t('dash.quickActions')}</Text>
+        <Text style={[styles.sectionLabel, { color: theme.text }]}>{t('dash.quickActions')}</Text>
         {quickActions.map((a) => (
           <TouchableOpacity
             key={a.title}
@@ -221,7 +221,7 @@ export default function OwnerDashboardScreen({ navigation }: any) {
         {/* My posts */}
         {posts.length > 0 && (
           <>
-            <Text style={[styles.sectionLabel, { color: theme.textSecondary }]}>MY POSTS</Text>
+            <Text style={[styles.sectionLabel, { color: theme.text }]}>My posts</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.postsRow}>
               {posts.slice(0, 6).map((post: any) => (
                 <View key={post.id} style={styles.postCard}>
@@ -251,8 +251,8 @@ export default function OwnerDashboardScreen({ navigation }: any) {
         {reviews.length > 0 && (
           <>
             <View style={styles.sectionHeader}>
-              <Text style={[styles.sectionLabel, { color: theme.textSecondary, marginTop: 0, marginBottom: 0 }]}>
-                CUSTOMER REVIEWS ({reviews.length})
+              <Text style={[styles.sectionLabel, { color: theme.text, marginTop: 0, marginBottom: 0 }]}>
+                Customer reviews ({reviews.length})
               </Text>
               <TouchableOpacity
                 style={[styles.seeAllBtn, { backgroundColor: theme.surfaceSecondary }]}
@@ -283,7 +283,7 @@ export default function OwnerDashboardScreen({ navigation }: any) {
         {/* Recent bookings */}
         {recentBookings.length > 0 && (
           <>
-            <Text style={[styles.sectionLabel, { color: theme.textSecondary }]}>RECENT BOOKINGS</Text>
+            <Text style={[styles.sectionLabel, { color: theme.text }]}>Recent bookings</Text>
             {recentBookings.map((b: any) => (
               <View key={b.id} style={[styles.bookingCard, { backgroundColor: theme.surface }]}>
                 <View style={styles.bookingRow}>
@@ -312,7 +312,7 @@ const styles = StyleSheet.create({
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   header: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 12 },
   headerLabel: { fontSize: 13 },
-  shopTitle: { fontSize: 24, fontWeight: '900', marginTop: 2 },
+  shopTitle: { fontSize: 24, fontFamily: FONTS.heading, marginTop: 2 },
   activeBanner: {
     marginHorizontal: 20, borderRadius: 14, padding: 14,
   },
@@ -327,7 +327,7 @@ const styles = StyleSheet.create({
   earningsCard: {
     marginHorizontal: 20, marginTop: 16, borderRadius: 16, padding: 18,
   },
-  earningsLabel: { fontSize: 11, fontWeight: '700', letterSpacing: 1 },
+  earningsLabel: { fontSize: 14, fontWeight: '600' },
   earningsValue: { fontSize: 32, fontWeight: '900', marginTop: 6 },
   earningsSub: { fontSize: 12, marginTop: 4 },
   statCard: {
@@ -337,8 +337,8 @@ const styles = StyleSheet.create({
   statNumber: { fontSize: 26, fontWeight: '900' },
   statLabel: { fontSize: 13, marginTop: 2 },
   sectionLabel: {
-    fontSize: 12, fontWeight: '700', letterSpacing: 1,
-    paddingHorizontal: 20, marginTop: 24, marginBottom: 10,
+    fontSize: 19, fontFamily: FONTS.heading,
+    paddingHorizontal: 20, marginTop: 26, marginBottom: 10,
   },
   actionCard: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
@@ -378,7 +378,7 @@ const styles = StyleSheet.create({
     width: 34, height: 34, borderRadius: 17,
     justifyContent: 'center', alignItems: 'center',
   },
-  reviewAvatarText: { color: '#000', fontWeight: '800', fontSize: 15 },
+  reviewAvatarText: { color: '#FFFFFF', fontWeight: '800', fontSize: 15 },
   reviewerName: { fontSize: 15, fontWeight: '700' },
   reviewStars: { fontSize: 14 },
   reviewComment: { fontSize: 14, lineHeight: 20 },

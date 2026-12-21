@@ -8,6 +8,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import ThemedScreen from '../../components/ThemedScreen';
 
+import { FONTS } from '../../theme/fonts';
 export default function VerifyEmailScreen({ route, navigation }: any) {
   const { email } = route.params;
   const { login } = useAuth();
@@ -99,8 +100,8 @@ export default function VerifyEmailScreen({ route, navigation }: any) {
               onPress={verify}
               disabled={loading || code.length !== 6}
             >
-              {loading ? <ActivityIndicator color="#000" /> :
-                <Text style={[styles.verifyBtnText, { color: code.length === 6 ? '#000' : theme.textTertiary }]}>
+              {loading ? <ActivityIndicator color="#FFFFFF" /> :
+                <Text style={[styles.verifyBtnText, { color: code.length === 6 ? '#FFFFFF' : theme.textTertiary }]}>
                   Verify & Continue
                 </Text>}
             </TouchableOpacity>
@@ -130,7 +131,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center', alignItems: 'center', marginBottom: 24,
   },
   iconEmoji: { fontSize: 36 },
-  title: { fontSize: 28, fontWeight: '900', marginBottom: 10 },
+  title: { fontSize: 28, fontFamily: FONTS.heading, marginBottom: 10 },
   subtitle: { fontSize: 14 },
   email: { fontSize: 15, fontWeight: '700', marginTop: 4, marginBottom: 32 },
   codeInput: {

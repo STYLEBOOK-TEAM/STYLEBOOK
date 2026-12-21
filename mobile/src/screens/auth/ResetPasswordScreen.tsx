@@ -5,6 +5,7 @@ import { useTheme } from '../../context/ThemeContext';
 import ThemedScreen from '../../components/ThemedScreen';
 import { authAPI } from '../../services/api';
 
+import { FONTS } from '../../theme/fonts';
 export default function ResetPasswordScreen({ navigation, route }: any) {
   const { theme } = useTheme();
   const email = route?.params?.email ?? '';
@@ -89,7 +90,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, padding: 24, paddingTop: 60 },
   back: { marginBottom: 24 },
   backText: { fontSize: 16 },
-  title: { fontSize: 26, fontWeight: '800', marginBottom: 8 },
+  title: { fontSize: 26, fontFamily: FONTS.heading, marginBottom: 8 },
   subtitle: { fontSize: 14, marginBottom: 24 },
   label: { fontSize: 13, marginBottom: 8 },
   input: { borderRadius: 12, padding: 16, fontSize: 16, borderWidth: 1, marginBottom: 20 },
@@ -104,5 +105,5 @@ const styles = StyleSheet.create({
   passwordInput: { flex: 1, borderWidth: 0, marginBottom: 0, paddingHorizontal: 2 },
   passwordIcon: { marginLeft: 8 },
   button: { borderRadius: 12, padding: 16, alignItems: 'center' },
-  buttonText: { color: '#000', fontSize: 16, fontWeight: '700' },
+  buttonText: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
 });
