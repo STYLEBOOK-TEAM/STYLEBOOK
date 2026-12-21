@@ -6,6 +6,7 @@ import {
 import { authAPI } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import ThemedScreen from '../../components/ThemedScreen';
 
 import { FONTS } from '../../theme/fonts';
@@ -74,7 +75,7 @@ export default function VerifyEmailScreen({ route, navigation }: any) {
 
           <Animated.View style={{ opacity: fade, transform: [{ translateY: slide }], alignItems: 'center' }}>
             <View style={[styles.iconCircle, { backgroundColor: theme.accentLight, borderColor: theme.accent }]}>
-              <Text style={styles.iconEmoji}>📧</Text>
+              <Ionicons name="mail-outline" size={36} color={theme.accent} />
             </View>
             <Text style={[styles.title, { color: theme.text }]}>Check your email</Text>
             <Text style={[styles.subtitle, { color: theme.textSecondary }]}>

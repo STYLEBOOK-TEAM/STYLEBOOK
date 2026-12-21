@@ -48,6 +48,9 @@ public class Shop {
 
     private String coverImageUrl;
 
+    // Small square picture shown in round avatars (feed, lists, map). Separate from the cover photo.
+    private String logoUrl;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     @Builder.Default

@@ -5,6 +5,7 @@ import {
 } from 'react-native';
 import { bookingsAPI, staffAPI, loyaltyAPI } from '../../services/api';
 import { useTheme } from '../../context/ThemeContext';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useLanguage } from '../../context/LanguageContext';
 import ThemedScreen from '../../components/ThemedScreen';
 
@@ -195,9 +196,13 @@ export default function BookingScreen({ route, navigation }: any) {
                         onPress={() => selectStaff(member)}
                       >
                         <View style={[styles.staffAvatar, { backgroundColor: chosen ? theme.accent : theme.surfaceSecondary }]}>
-                          <Text style={[styles.staffAvatarText, { color: chosen ? '#FFFFFF' : theme.text }]}>
-                            {member ? member.name.charAt(0).toUpperCase() : '✨'}
-                          </Text>
+                          {member ? (
+                            <Text style={[styles.staffAvatarText, { color: chosen ? '#FFFFFF' : theme.text }]}>
+                              {member.name.charAt(0).toUpperCase()}
+                            </Text>
+                          ) : (
+                            <Ionicons name="people-outline" size={20} color={chosen ? '#FFFFFF' : theme.text} />
+                          )}
                         </View>
                         <Text style={[styles.staffName, { color: theme.text }]} numberOfLines={1}>
                           {member ? member.name : t('booking.anyStylist')}
@@ -329,7 +334,7 @@ export default function BookingScreen({ route, navigation }: any) {
             </View>
             {rewardPercent ? (
               <View style={[styles.pendingNotice, { backgroundColor: theme.accentLight, borderColor: theme.accent }]}>
-                <Text style={[styles.pendingNoticeTitle, { color: theme.accent }]}>🎁 {t('loyalty.rewardTitle')}</Text>
+                <Text style={[styles.pendingNoticeTitle, { color: theme.accent }]}>{t('loyalty.rewardTitle')}</Text>
                 <Text style={[styles.pendingNoticeText, { color: theme.textSecondary }]}>
                   {t('loyalty.rewardText', { percent: rewardPercent })}
                 </Text>
@@ -354,7 +359,7 @@ export default function BookingScreen({ route, navigation }: any) {
 
         {step === 4 && booking && (
           <View style={styles.successContainer}>
-            <Text style={styles.successEmoji}>🎉</Text>
+            <Ionicons name="checkmark-circle" size={72} color={theme.accent} style={{ marginBottom: 16 }} />
             <Text style={[styles.successTitle, { color: theme.text }]}>{t('booking.success')}</Text>
             <Text style={[styles.successSubtitle, { color: theme.textSecondary }]}>
               {booking.serviceName} · {booking.bookingDate} · {booking.bookingTime}

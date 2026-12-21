@@ -6,6 +6,8 @@ import {
 import { shopsAPI } from '../../services/api';
 import { useTheme } from '../../context/ThemeContext';
 import ThemedScreen from '../../components/ThemedScreen';
+import ShopAvatar from '../../components/ShopAvatar';
+import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { FONTS } from '../../theme/fonts';
 export default function SavedShopsScreen({ navigation }: any) {
@@ -43,34 +45,22 @@ export default function SavedShopsScreen({ navigation }: any) {
         style={styles.shopInfo}
         onPress={() => navigation.navigate('ShopProfile', { shopId: item.id })}
       >
-        {/* The shop's own photo when it has one; the category emoji is the fallback for
-            shops that haven't uploaded a cover yet. */}
-        {item.coverImageUrl ? (
-          <Image
-            source={{ uri: item.coverImageUrl }}
-            style={[styles.shopIcon, { backgroundColor: theme.surfaceSecondary }]}
-          />
-        ) : (
-          <View style={[styles.shopIcon, { backgroundColor: theme.surfaceSecondary }]}>
-            <Text style={styles.shopIconText}>
-              {item.category === 'BARBERSHOP' ? '✂️' :
-               item.category === 'SALON' ? '💇' :
-               item.category === 'SPA' ? '🧖' : '💅'}
-            </Text>
-          </View>
-        )}
+        <ShopAvatar name={item.name} logoUrl={item.logoUrl} coverUrl={item.coverImageUrl} size={56} />
         <View style={styles.shopDetails}>
           <Text style={[styles.shopName, { color: theme.text }]}>{item.name}</Text>
           <Text style={[styles.shopCategory, { color: theme.textSecondary }]}>
             {item.category} • {item.city}
           </Text>
-          <Text style={[styles.shopRating, { color: theme.accent }]}>
-            ⭐ {item.avgRating?.toFixed(1) || '0.0'}
-          </Text>
+          <View style={styles.ratingRow}>
+            <Ionicons name="star" size={12} color="#E0A100" />
+            <Text style={[styles.shopRating, { color: theme.text }]}>
+              {item.avgRating?.toFixed(1) || '0.0'}
+            </Text>
+          </View>
         </View>
       </TouchableOpacity>
       <TouchableOpacity onPress={() => removeFavourite(item.id)}>
-        <Text style={styles.removeBtn}>❤️</Text>
+        <Ionicons name="heart" size={24} color="#D93B4A" style={styles.removeBtn} />
       </TouchableOpacity>
     </View>
   );
@@ -101,7 +91,7 @@ export default function SavedShopsScreen({ navigation }: any) {
           }
           ListEmptyComponent={
             <View style={styles.empty}>
-              <Text style={styles.emptyEmoji}>🤍</Text>
+              <Ionicons name="heart-outline" size={56} color={theme.textTertiary} style={styles.emptyIcon} />
               <Text style={[styles.emptyText, { color: theme.text }]}>No saved shops yet</Text>
               <Text style={[styles.emptySubtext, { color: theme.textSecondary }]}>
                 Tap the heart on any shop to save it here
@@ -128,14 +118,14 @@ const styles = StyleSheet.create({
     width: 56, height: 56, borderRadius: 12,
     justifyContent: 'center', alignItems: 'center',
   },
-  shopIconText: { fontSize: 28 },
+  ratingRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },
   shopDetails: { flex: 1 },
   shopName: { fontSize: 16, fontWeight: '700' },
   shopCategory: { fontSize: 13, marginTop: 2 },
-  shopRating: { fontSize: 13, marginTop: 4 },
-  removeBtn: { fontSize: 24, padding: 4 },
+  shopRating: { fontSize: 13 },
+  removeBtn: { padding: 4 },
   empty: { alignItems: 'center', paddingTop: 80 },
-  emptyEmoji: { fontSize: 64, marginBottom: 16 },
+  emptyIcon: { marginBottom: 16 },
   emptyText: { fontSize: 18, fontWeight: '700' },
   emptySubtext: { fontSize: 14, marginTop: 8, textAlign: 'center' },
 });

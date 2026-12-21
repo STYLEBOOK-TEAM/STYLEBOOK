@@ -17,7 +17,7 @@ export default function LanguagePicker() {
   return (
     <View style={styles.row}>
       <View style={{ flex: 1 }}>
-        <Text style={[styles.label, { color: theme.text }]}>🌍 {t('settings.language')}</Text>
+        <Text style={[styles.label, { color: theme.text }]}>{t('settings.language')}</Text>
         <Text style={[styles.sub, { color: theme.textSecondary }]}>{t('settings.languageSub')}</Text>
       </View>
       <View style={[styles.toggle, { backgroundColor: theme.surfaceSecondary }]}>

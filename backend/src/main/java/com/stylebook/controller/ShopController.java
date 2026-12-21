@@ -69,6 +69,14 @@ public class ShopController {
         String imageUrl = fileUploadService.uploadFile(file);
         return ResponseEntity.ok(shopService.updateCoverPhoto(ownerId, imageUrl));
     }
+    @PostMapping("/my-shop/logo")
+    public ResponseEntity<ShopDTO.ShopResponse> uploadLogo(
+            @RequestParam("file") MultipartFile file,
+            Authentication authentication) throws Exception {
+        UUID ownerId = (UUID) authentication.getPrincipal();
+        String imageUrl = fileUploadService.uploadFile(file);
+        return ResponseEntity.ok(shopService.updateLogo(ownerId, imageUrl));
+    }
     @PostMapping("/my-shop/gallery")
     public ResponseEntity<Void> addGalleryPhoto(
             @RequestParam("file") MultipartFile file,

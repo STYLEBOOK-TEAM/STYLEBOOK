@@ -46,9 +46,15 @@ photos have no connection to the demo shops.
 | `backend/uploads/kofi-4.jpg` | Kofi's Barbering Salon | [A Ghanaian Barber 8.jpg](https://commons.wikimedia.org/wiki/File:A_Ghanaian_Barber_8.jpg) | Gkbediako | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | `backend/uploads/kofi-5.jpg` | Kofi's Barbering Salon | [A Ghanaian Barber at work 1.jpg](https://commons.wikimedia.org/wiki/File:A_Ghanaian_Barber_at_work_1.jpg) | Gkbediako | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | `backend/uploads/kofi-6.jpg` | Kofi's Barbering Salon | [A Ghanaian Barber giving a client a haircut.jpg](https://commons.wikimedia.org/wiki/File:A_Ghanaian_Barber_giving_a_client_a_haircut.jpg) | Gkbediako | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
-| `mobile/assets/onboarding.jpg` | Welcome screen | [A Barber in his shop in Northern part of Ghana.jpg](https://commons.wikimedia.org/wiki/File:A_Barber_in_his_shop_in_Northern_part_of_Ghana.jpg) | Kadir2023 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | `backend/uploads/selorm-1.jpg` | Volta Cutz | [Barber 01.jpg](https://commons.wikimedia.org/wiki/File:Barber_01.jpg) | Azorbli | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | `backend/uploads/selorm-2.jpg` | Volta Cutz | [Repairing a barbering machine.jpg](https://commons.wikimedia.org/wiki/File:Repairing_a_barbering_machine.jpg) | Azorbli | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | `backend/uploads/yaw-1.jpg` | Fresh Lines Barber Studio | [Barbers at work.jpg](https://commons.wikimedia.org/wiki/File:Barbers_at_work.jpg) | EkowBK | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | `backend/uploads/yaw-2.jpg` | Fresh Lines Barber Studio | [Hair trimming.jpg](https://commons.wikimedia.org/wiki/File:Hair_trimming.jpg) | Amuzujoe | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | `backend/uploads/yaw-3.jpg` | Fresh Lines Barber Studio | [Hair stylist repairing a hair clipper.jpg](https://commons.wikimedia.org/wiki/File:Hair_stylist_repairing_a_hair_clipper.jpg) | Kwamitsey | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
+
+The demo shop logos (`backend/uploads/logo-*.jpg`) were made for this project from plain shapes and
+free fonts (Anton, Archivo Black, Cardo, Lora, Gelasio, Bitter, Fira Sans, Montserrat, Poppins,
+TeX Gyre Chorus). They are not real businesses' logos and need no credit.
+
+The opening animation's map of Ghana is drawn from Natural Earth data, which is in the public
+domain. Its pins use the demo shop logos above (copies in `mobile/assets/intro/`).

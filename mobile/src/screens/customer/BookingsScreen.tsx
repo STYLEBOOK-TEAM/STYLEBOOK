@@ -9,6 +9,18 @@ import { bookingsAPI, reviewsAPI, shopsAPI } from '../../services/api';
 import { useTheme } from '../../context/ThemeContext';
 import ThemedScreen from '../../components/ThemedScreen';
 import ReviewPhotoPicker from '../../components/ReviewPhotoPicker';
+import ShopAvatar from '../../components/ShopAvatar';
+import Ionicons from '@expo/vector-icons/Ionicons';
+
+/** One line of booking details with a small icon in front. */
+function DetailLine({ icon, color, bold, children }: { icon: any; color: string; bold?: boolean; children: React.ReactNode }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+      <Ionicons name={icon} size={14} color={color} />
+      <Text style={{ fontSize: 13, color, fontWeight: bold ? '700' : '400', flexShrink: 1 }}>{children}</Text>
+    </View>
+  );
+}
 import { useLanguage } from '../../context/LanguageContext';
 
 import { FONTS } from '../../theme/fonts';
@@ -264,13 +276,7 @@ export default function BookingsScreen({ navigation }: any) {
   const renderBooking = ({ item }: any) => (
     <View style={[styles.bookingCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
       <View style={styles.bookingHeader}>
-        {/* shopCoverImage has always been in the booking payload — it just wasn't read. */}
-        {item.shopCoverImage ? (
-          <Image
-            source={{ uri: item.shopCoverImage }}
-            style={[styles.shopThumb, { backgroundColor: theme.surfaceSecondary }]}
-          />
-        ) : null}
+        <ShopAvatar name={item.shopName} logoUrl={item.shopLogo} coverUrl={item.shopCoverImage} size={40} style={{ marginRight: 10 }} />
         <Text style={[styles.shopName, { color: theme.text }]}>{item.shopName}</Text>
         <View style={[styles.statusBadge, { backgroundColor: getStatusColor(item.status) + '22' }]}>
           <Text style={[styles.statusText, { color: getStatusColor(item.status) }]}>{item.status}</Text>
@@ -278,19 +284,21 @@ export default function BookingsScreen({ navigation }: any) {
       </View>
       <Text style={[styles.serviceName, { color: theme.accent }]}>{item.serviceName}</Text>
       <View style={styles.bookingDetails}>
-        <Text style={[styles.detailText, { color: theme.textSecondary }]}>📅 {item.bookingDate}</Text>
-        <Text style={[styles.detailText, { color: theme.textSecondary }]}>🕐 {item.bookingTime}</Text>
-        <Text style={[styles.detailText, { color: theme.textSecondary }]}>💰 GHS {item.servicePrice}</Text>
+        <DetailLine icon="calendar-outline" color={theme.textSecondary}>{item.bookingDate}</DetailLine>
+        <DetailLine icon="time-outline" color={theme.textSecondary}>{item.bookingTime}</DetailLine>
+        <DetailLine icon="cash-outline" color={theme.textSecondary}>GHS {item.servicePrice}</DetailLine>
         {item.staffName ? (
-          <Text style={[styles.detailText, { color: theme.textSecondary }]}>💈 {item.staffName}</Text>
+          <DetailLine icon="person-outline" color={theme.textSecondary}>{item.staffName}</DetailLine>
         ) : null}
         {item.loyaltyDiscountPercent ? (
-          <Text style={[styles.detailText, { color: theme.accent, fontWeight: '700' }]}>
-            🎁 {t('loyalty.rewardLine', { percent: item.loyaltyDiscountPercent, price: item.finalPrice })}
-          </Text>
+          <DetailLine icon="gift-outline" color={theme.accent} bold>
+            {t('loyalty.rewardLine', { percent: item.loyaltyDiscountPercent, price: item.finalPrice })}
+          </DetailLine>
         ) : null}
         {item.paymentStatus === 'PAID' && (
-          <Text style={styles.paidLine}>✅ Paid GHS {item.amountPaid} — receipt on file</Text>
+          <DetailLine icon="checkmark-circle" color="#2E7D32" bold>
+            Paid GHS {item.amountPaid} — receipt on file
+          </DetailLine>
         )}
       </View>
       {(item.status === 'PENDING' || item.status === 'CONFIRMED') && (
@@ -319,14 +327,14 @@ export default function BookingsScreen({ navigation }: any) {
             {rebookingId === item.id ? (
               <ActivityIndicator color={theme.accent} size="small" />
             ) : (
-              <Text style={[styles.rescheduleBtnText, { color: theme.accent }]}>🔁 {t('rebook.button')}</Text>
+              <Text style={[styles.rescheduleBtnText, { color: theme.accent }]}>{t('rebook.button')}</Text>
             )}
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.reviewBtn, { backgroundColor: theme.accent, flex: 1 }]}
             onPress={() => { setReviewBooking(item); setReviewModal(true); }}
           >
-            <Text style={styles.reviewBtnText}>⭐ {t('review.leave')}</Text>
+            <Text style={styles.reviewBtnText}>{t('review.leave')}</Text>
           </TouchableOpacity>
         </View>
       )}
@@ -454,7 +462,12 @@ export default function BookingsScreen({ navigation }: any) {
             <View style={styles.starsRow}>
               {[1, 2, 3, 4, 5].map((star) => (
                 <TouchableOpacity key={star} onPress={() => setReviewRating(star)}>
-                  <Text style={styles.starBtn}>{star <= reviewRating ? '⭐' : '☆'}</Text>
+                  <Ionicons
+                    name={star <= reviewRating ? 'star' : 'star-outline'}
+                    size={32}
+                    color={star <= reviewRating ? '#E0A100' : theme.textTertiary}
+                    style={styles.starBtn}
+                  />
                 </TouchableOpacity>
               ))}
             </View>
@@ -534,7 +547,7 @@ const styles = StyleSheet.create({
   timeChipText: { fontSize: 13 },
   slotsHint: { fontSize: 13, textAlign: 'center', paddingVertical: 16 },
   starsRow: { flexDirection: 'row', gap: 8, marginBottom: 16 },
-  starBtn: { fontSize: 30 },
+  starBtn: { marginHorizontal: 2 },
   reviewInput: {
     borderRadius: 8, padding: 12, fontSize: 14,
     borderWidth: 1, minHeight: 80, textAlignVertical: 'top', marginBottom: 8,

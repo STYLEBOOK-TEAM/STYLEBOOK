@@ -53,6 +53,12 @@ public class ImageUrlMigrator implements CommandLineRunner {
                 shopRepository.save(shop);
                 fixed++;
             }
+            String updatedLogo = migrate(shop.getLogoUrl());
+            if (updatedLogo != null) {
+                shop.setLogoUrl(updatedLogo);
+                shopRepository.save(shop);
+                fixed++;
+            }
         }
         for (ShopPhoto photo : shopPhotoRepository.findAll()) {
             String updated = migrate(photo.getImageUrl());

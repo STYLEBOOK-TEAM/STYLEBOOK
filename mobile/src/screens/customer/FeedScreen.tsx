@@ -7,6 +7,8 @@ import {
 import { postsAPI } from '../../services/api';
 import { useTheme } from '../../context/ThemeContext';
 import ThemedScreen from '../../components/ThemedScreen';
+import ShopAvatar from '../../components/ShopAvatar';
+import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { FONTS } from '../../theme/fonts';
 export default function FeedScreen({ navigation }: any) {
@@ -72,13 +74,7 @@ export default function FeedScreen({ navigation }: any) {
         style={styles.postHeader}
         onPress={() => navigation.navigate('ShopProfile', { shopId: item.shopId })}
       >
-        <View style={[styles.avatar, { backgroundColor: theme.surfaceSecondary }]}>
-          <Text style={styles.avatarText}>
-            {item.shopCategory === 'BARBERSHOP' ? '✂️' :
-             item.shopCategory === 'SALON' ? '💇' :
-             item.shopCategory === 'SPA' ? '🧖' : '💅'}
-          </Text>
-        </View>
+        <ShopAvatar name={item.shopName} logoUrl={item.shopLogo} coverUrl={item.shopCoverImage} size={40} />
         <View>
           <Text style={[styles.shopName, { color: theme.text }]}>{item.shopName}</Text>
           <Text style={[styles.postTime, { color: theme.textTertiary }]}>
@@ -96,7 +92,7 @@ export default function FeedScreen({ navigation }: any) {
         />
       ) : (
         <View style={[styles.postImagePlaceholder, { backgroundColor: theme.surfaceSecondary }]}>
-          <Text style={styles.postImageText}>🖼️</Text>
+          <Ionicons name="image-outline" size={56} color={theme.textTertiary} />
           <Text style={[styles.postImageSubtext, { color: theme.textTertiary }]}>
             Photo by {item.shopName}
           </Text>
@@ -106,12 +102,16 @@ export default function FeedScreen({ navigation }: any) {
       {/* Actions */}
       <View style={styles.postActions}>
         <TouchableOpacity style={styles.actionBtn} onPress={() => toggleLike(item.id)}>
-          <Text style={styles.actionBtnText}>
-            {item.likedByMe ? '❤️' : '🤍'} {item.likeCount}
-          </Text>
+          <Ionicons
+            name={item.likedByMe ? 'heart' : 'heart-outline'}
+            size={22}
+            color={item.likedByMe ? '#D93B4A' : theme.text}
+          />
+          <Text style={[styles.actionBtnText, { color: theme.text }]}>{item.likeCount}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.actionBtn} onPress={() => openComments(item)}>
-          <Text style={styles.actionBtnText}>💬 {item.commentCount}</Text>
+          <Ionicons name="chatbubble-outline" size={20} color={theme.text} />
+          <Text style={[styles.actionBtnText, { color: theme.text }]}>{item.commentCount}</Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={[styles.bookBtn, { backgroundColor: theme.accent }]}
@@ -182,7 +182,7 @@ export default function FeedScreen({ navigation }: any) {
             <View style={styles.modalHeader}>
               <Text style={[styles.modalTitle, { color: theme.text }]}>Comments</Text>
               <TouchableOpacity onPress={() => setCommentModal(false)}>
-                <Text style={[styles.modalClose, { color: theme.textSecondary }]}>✕</Text>
+                <Ionicons name="close" size={22} color={theme.textSecondary} />
               </TouchableOpacity>
             </View>
 
@@ -233,8 +233,6 @@ const styles = StyleSheet.create({
   title: { fontSize: 28, fontFamily: FONTS.heading },
   postCard: { borderBottomWidth: 1, marginBottom: 4 },
   postHeader: { flexDirection: 'row', alignItems: 'center', padding: 16, gap: 12 },
-  avatar: { width: 40, height: 40, borderRadius: 20, justifyContent: 'center', alignItems: 'center' },
-  avatarText: { fontSize: 20 },
   shopName: { fontWeight: '700', fontSize: 14 },
   postTime: { fontSize: 12 },
   postImage: { width: '100%', aspectRatio: 1 },
@@ -242,7 +240,6 @@ const styles = StyleSheet.create({
     width: '100%', aspectRatio: 1,
     justifyContent: 'center', alignItems: 'center',
   },
-  postImageText: { fontSize: 64 },
   postImageSubtext: { fontSize: 12, marginTop: 8 },
   postActions: { flexDirection: 'row', alignItems: 'center', padding: 12, gap: 16 },
   actionBtn: { flexDirection: 'row', alignItems: 'center', gap: 4 },

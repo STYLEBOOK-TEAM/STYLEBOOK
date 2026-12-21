@@ -145,6 +145,17 @@ public class ShopService {
         shopRepository.save(shop);
         return mapToResponse(shop, ownerId);
     }
+
+    @Transactional
+    public ShopDTO.ShopResponse updateLogo(UUID ownerId, String imageUrl) {
+        User owner = userRepository.findById(ownerId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        Shop shop = shopRepository.findByOwnerAndIsActiveTrue(owner)
+                .orElseThrow(() -> new RuntimeException("Shop not found"));
+        shop.setLogoUrl(imageUrl);
+        shopRepository.save(shop);
+        return mapToResponse(shop, ownerId);
+    }
     @Transactional
     public ServiceDTO.ServiceResponse addService(UUID ownerId,
                                                   ServiceDTO.CreateServiceRequest request) {

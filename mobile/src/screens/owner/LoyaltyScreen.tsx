@@ -38,7 +38,7 @@ export default function LoyaltyScreen({ navigation }: any) {
     setSaving(true);
     try {
       await loyaltyAPI.update({ enabled, visits, discountPercent: percent });
-      Alert.alert('✅', enabled ? t('loyaltyOwner.savedOn') : t('loyaltyOwner.savedOff'));
+      Alert.alert('Saved', enabled ? t('loyaltyOwner.savedOn') : t('loyaltyOwner.savedOff'));
     } catch (error: any) {
       Alert.alert(t('common.error'), error.response?.data?.error || t('staff.saveFailed'));
     } finally {
@@ -103,7 +103,7 @@ export default function LoyaltyScreen({ navigation }: any) {
           <View style={[styles.preview, { borderColor: theme.accent, backgroundColor: theme.accentLight }]}>
             <Text style={[styles.previewLabel, { color: theme.textSecondary }]}>{t('loyaltyOwner.preview')}</Text>
             <Text style={[styles.previewText, { color: theme.accent }]}>
-              🎁 {enabled ? t('loyalty.offer', { visits, percent }) : t('loyaltyOwner.off')}
+              {enabled ? t('loyalty.offer', { visits, percent }) : t('loyaltyOwner.off')}
             </Text>
           </View>
 

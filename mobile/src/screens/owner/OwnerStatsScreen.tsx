@@ -4,6 +4,7 @@ import {
 } from 'react-native';
 import { bookingsAPI } from '../../services/api';
 import { useTheme } from '../../context/ThemeContext';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useLanguage } from '../../context/LanguageContext';
 import ThemedScreen from '../../components/ThemedScreen';
 
@@ -210,7 +211,7 @@ export default function OwnerStatsScreen({ navigation }: any) {
 
         {stats.total === 0 ? (
           <View style={[styles.card, { backgroundColor: theme.surface, alignItems: 'center' }]}>
-            <Text style={{ fontSize: 36, marginBottom: 8 }}>📊</Text>
+            <Ionicons name="stats-chart-outline" size={36} color={theme.textTertiary} style={{ marginBottom: 8 }} />
             <Text style={[styles.cardSub, { color: theme.textSecondary, textAlign: 'center' }]}>{t('stats.empty')}</Text>
           </View>
         ) : (

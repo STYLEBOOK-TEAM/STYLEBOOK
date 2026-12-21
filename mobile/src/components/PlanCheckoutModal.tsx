@@ -5,6 +5,7 @@ import {
   KeyboardAvoidingView, Platform,
 } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
+import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { FONTS } from '../theme/fonts';
 /**
@@ -187,7 +188,7 @@ export default function PlanCheckoutModal({ visible, planName, price, onCancel, 
                     styles.methodChipText,
                     { color: method === option ? theme.accent : theme.textSecondary },
                   ]}>
-                    {option === 'MOMO' ? '📱  Mobile Money' : '💳  Card'}
+                    {option === 'MOMO' ? 'Mobile Money' : 'Card'}
                   </Text>
                 </TouchableOpacity>
               ))}
@@ -292,7 +293,7 @@ export default function PlanCheckoutModal({ visible, planName, price, onCancel, 
 
         {stage === 'done' && (
           <View style={styles.centered}>
-            <Text style={styles.tick}>✅</Text>
+            <Ionicons name="checkmark-circle" size={60} color={theme.accent} />
             <Text style={[styles.doneTitle, { color: theme.text }]}>Payment successful</Text>
             <Text style={[styles.doneSub, { color: theme.textSecondary }]}>
               Your shop is now on the {planName} plan.

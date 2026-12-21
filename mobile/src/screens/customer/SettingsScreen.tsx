@@ -107,7 +107,7 @@ export default function SettingsScreen({ navigation }: any) {
         <View style={[styles.card, { backgroundColor: theme.surface }]}>
           <Row
             theme={theme}
-            label={isDark ? '🌙 Dark Mode' : '☀️ Light Mode'}
+            label={isDark ? 'Dark Mode' : 'Light Mode'}
             sub="Light mode is the default"
             value={isDark}
             onChange={toggleTheme}

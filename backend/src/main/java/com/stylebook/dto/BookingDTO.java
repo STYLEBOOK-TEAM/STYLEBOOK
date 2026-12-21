@@ -57,6 +57,7 @@ public class BookingDTO {
         private String shopId;
         private String shopName;
         private String shopCoverImage;
+        private String shopLogo;
         private String serviceId;
         private String serviceName;
         private String servicePrice;
@@ -88,6 +89,7 @@ public class BookingDTO {
             response.setShopId(booking.getShop().getId().toString());
             response.setShopName(booking.getShop().getName());
             response.setShopCoverImage(booking.getShop().getCoverImageUrl());
+            response.setShopLogo(booking.getShop().getLogoUrl());
             response.setServiceId(booking.getService().getId().toString());
             response.setServiceName(booking.getService().getName());
             response.setServicePrice(booking.getService().getPrice().toString());

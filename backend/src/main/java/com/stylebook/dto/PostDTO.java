@@ -20,6 +20,7 @@ public class PostDTO {
         private String shopId;
         private String shopName;
         private String shopCoverImage;
+        private String shopLogo;
         private String shopCategory;
         private String imageUrl;
         private String caption;
@@ -35,6 +36,7 @@ public class PostDTO {
             response.setShopId(post.getShop().getId().toString());
             response.setShopName(post.getShop().getName());
             response.setShopCoverImage(post.getShop().getCoverImageUrl());
+            response.setShopLogo(post.getShop().getLogoUrl());
             response.setShopCategory(post.getShop().getCategory().name());
             response.setImageUrl(post.getImageUrl());
             response.setCaption(post.getCaption());

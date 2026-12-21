@@ -8,6 +8,8 @@ import * as Location from 'expo-location';
 import { shopsAPI, promosAPI } from '../../services/api';
 import { useTheme } from '../../context/ThemeContext';
 import ThemedScreen from '../../components/ThemedScreen';
+import ShopAvatar from '../../components/ShopAvatar';
+import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { FONTS } from '../../theme/fonts';
 const CATEGORIES = [
@@ -183,6 +185,31 @@ export default function OwnerProfileScreen({ navigation }: any) {
     }
   };
 
+  // The logo is the small round picture customers see next to the shop's name (feed,
+  // lists, map pins, bookings). It is cropped to a square so it fits the circle neatly.
+  const pickLogo = async () => {
+    const result = await ImagePicker.launchImageLibraryAsync({
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.85,
+    });
+    if (!result.canceled) {
+      const formData = new FormData();
+      formData.append('file', {
+        uri: result.assets[0].uri,
+        type: 'image/jpeg',
+        name: 'logo.jpg',
+      } as any);
+      try {
+        await shopsAPI.uploadLogo(formData);
+        loadShop();
+        Alert.alert('Success', 'Shop logo updated!');
+      } catch (error) {
+        Alert.alert('Error', 'Failed to upload logo');
+      }
+    }
+  };
+
   const addGalleryPhoto = async () => {
     if (shop?.plan === 'FREE' && (shop?.photoUrls?.length || 0) >= 3) {
       Alert.alert('Limit Reached', 'Free plan allows 3 gallery photos. Upgrade to Pro for unlimited.');
@@ -295,21 +322,52 @@ export default function OwnerProfileScreen({ navigation }: any) {
         <Text style={[styles.title, { color: theme.text }]}>Profile & Services</Text>
       </View>
       <ScrollView contentContainerStyle={styles.scroll}>
-        {/* Cover photo */}
-        <Text style={[styles.h2, { color: theme.text }]}>Cover Photo</Text>
-        {shop?.coverImageUrl ? (
-          <Image source={{ uri: shop.coverImageUrl }} style={[styles.coverImage, { backgroundColor: theme.surfaceSecondary }]} />
-        ) : (
-          <View style={[styles.coverImage, styles.coverPlaceholder, { backgroundColor: theme.surfaceSecondary }]}>
-            <Text style={{ fontSize: 40 }}>🏪</Text>
+        {/* Logo and cover, previewed together the way customers see the top of the shop page */}
+        <Text style={[styles.h2, { color: theme.text }]}>Logo & Cover Photo</Text>
+        <View>
+          {shop?.coverImageUrl ? (
+            <Image source={{ uri: shop.coverImageUrl }} style={[styles.coverImage, { backgroundColor: theme.surfaceSecondary }]} />
+          ) : (
+            <View style={[styles.coverImage, styles.coverPlaceholder, { backgroundColor: theme.surfaceSecondary }]}>
+              <Ionicons name="image-outline" size={36} color={theme.textTertiary} />
+            </View>
+          )}
+          <ShopAvatar
+            name={shop?.name}
+            logoUrl={shop?.logoUrl}
+            coverUrl={null}
+            size={76}
+            bordered
+            style={styles.logoPreview}
+          />
+        </View>
+        <View style={styles.brandRow}>
+          <View style={styles.brandCol}>
+            <Text style={[styles.brandTitle, { color: theme.text }]}>Logo</Text>
+            <Text style={[styles.brandHelp, { color: theme.textSecondary }]}>
+              The small round picture next to your shop's name in the feed, search, map and bookings.
+              Use your sign or badge. It is cropped to a square.
+            </Text>
+            <TouchableOpacity style={[styles.uploadBtn, { borderColor: theme.accent }]} onPress={pickLogo}>
+              <Ionicons name="ellipse-outline" size={16} color={theme.accent} />
+              <Text style={[styles.uploadBtnText, { color: theme.accent }]}>
+                {shop?.logoUrl ? 'Change logo' : 'Add logo'}
+              </Text>
+            </TouchableOpacity>
           </View>
-        )}
-        <TouchableOpacity
-          style={[styles.uploadBtn, { borderColor: theme.accent }]}
-          onPress={pickCoverPhoto}
-        >
-          <Text style={[styles.uploadBtnText, { color: theme.accent }]}>📷 Upload Cover Photo</Text>
-        </TouchableOpacity>
+          <View style={styles.brandCol}>
+            <Text style={[styles.brandTitle, { color: theme.text }]}>Cover photo</Text>
+            <Text style={[styles.brandHelp, { color: theme.textSecondary }]}>
+              The wide banner across the top of your shop page. A photo of your shop or your work.
+            </Text>
+            <TouchableOpacity style={[styles.uploadBtn, { borderColor: theme.accent }]} onPress={pickCoverPhoto}>
+              <Ionicons name="image-outline" size={16} color={theme.accent} />
+              <Text style={[styles.uploadBtnText, { color: theme.accent }]}>
+                {shop?.coverImageUrl ? 'Change cover' : 'Add cover'}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
 
         {/* Gallery */}
         <View style={styles.galleryHeader}>
@@ -323,7 +381,7 @@ export default function OwnerProfileScreen({ navigation }: any) {
             <View key={photo.id}>
               <Image source={{ uri: photo.imageUrl }} style={[styles.photoTile, { backgroundColor: theme.surfaceSecondary }]} />
               <TouchableOpacity style={styles.photoDeleteBtn} onPress={() => deleteGalleryPhoto(photo.id)}>
-                <Text style={styles.photoDeleteText}>✕</Text>
+                <Ionicons name="close" size={14} color="#FFFFFF" />
               </TouchableOpacity>
             </View>
           ))}
@@ -343,7 +401,7 @@ export default function OwnerProfileScreen({ navigation }: any) {
         </View>
         {shop?.plan === 'FREE' ? (
           <View style={[styles.promoLocked, { backgroundColor: theme.surface }]}>
-            <Text style={{ fontSize: 28 }}>🔒</Text>
+            <Ionicons name="lock-closed-outline" size={28} color={theme.textSecondary} />
             <Text style={[styles.promoLockedTitle, { color: theme.text }]}>
               Promos are for Pro & Enterprise
             </Text>
@@ -360,7 +418,7 @@ export default function OwnerProfileScreen({ navigation }: any) {
                   {pr.details}
                 </Text>
                 <TouchableOpacity onPress={() => deletePromo(pr.id)}>
-                  <Text style={styles.promoDelete}>✕</Text>
+                  <Ionicons name="close" size={20} color="#D93B4A" />
                 </TouchableOpacity>
               </View>
             ))}
@@ -379,7 +437,7 @@ export default function OwnerProfileScreen({ navigation }: any) {
           onPress={() => navigation.navigate('OpeningHours')}
         >
           <View style={[styles.hoursIcon, { backgroundColor: theme.surfaceSecondary }]}>
-            <Text style={{ fontSize: 20 }}>🕐</Text>
+            <Ionicons name="time-outline" size={20} color={theme.accent} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={[styles.hoursTitle, { color: theme.text }]}>Opening Hours</Text>
@@ -479,7 +537,7 @@ export default function OwnerProfileScreen({ navigation }: any) {
         <View style={[styles.locationCard, { backgroundColor: theme.surface }]}>
           <Text style={[styles.locationStatus, { color: shop?.latitude ? '#2E7D32' : theme.textSecondary }]}>
             {shop?.latitude
-              ? '✓ Location set (' + shop.latitude.toFixed(5) + ', ' + shop.longitude.toFixed(5) + ')'
+              ? 'Location set (' + shop.latitude.toFixed(5) + ', ' + shop.longitude.toFixed(5) + ')'
               : 'Not set — customers can\'t find you with "Near me" yet'}
           </Text>
           <TouchableOpacity
@@ -489,7 +547,7 @@ export default function OwnerProfileScreen({ navigation }: any) {
           >
             {settingLocation ? <ActivityIndicator color="#FFFFFF" /> :
               <Text style={styles.locationBtnText}>
-                📍 {shop?.latitude ? 'Update' : 'Set'} location (use my current position)
+                {shop?.latitude ? 'Update' : 'Set'} location (use my current position)
               </Text>}
           </TouchableOpacity>
           <Text style={[styles.hint, { color: theme.textTertiary, textAlign: 'center', marginTop: 8 }]}>
@@ -529,13 +587,13 @@ export default function OwnerProfileScreen({ navigation }: any) {
                 setEditModal(true);
               }}
             >
-              <Text style={{ fontSize: 16 }}>✏️</Text>
+              <Ionicons name="create-outline" size={18} color={theme.text} />
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles.serviceBtn, { backgroundColor: '#FDECEA' }]}
               onPress={() => removeService(service.id)}
             >
-              <Text style={{ fontSize: 16 }}>🗑</Text>
+              <Ionicons name="trash-outline" size={18} color="#D93B4A" />
             </TouchableOpacity>
           </View>
         ))}
@@ -596,7 +654,7 @@ export default function OwnerProfileScreen({ navigation }: any) {
               {promoImage ? (
                 <Image source={{ uri: promoImage }} style={styles.promoPreview} />
               ) : (
-                <Text style={[styles.promoPickText, { color: theme.accent }]}>📷 Pick promo picture</Text>
+                <Text style={[styles.promoPickText, { color: theme.accent }]}>Pick promo picture</Text>
               )}
             </TouchableOpacity>
             <Text style={[styles.label, { color: theme.textSecondary }]}>Offer details</Text>
@@ -693,10 +751,15 @@ const styles = StyleSheet.create({
   coverImage: { width: '100%', height: 180, borderRadius: 16 },
   coverPlaceholder: { justifyContent: 'center', alignItems: 'center' },
   uploadBtn: {
-    borderRadius: 12, padding: 14, alignItems: 'center',
-    borderWidth: 1.5, marginTop: 12,
+    borderRadius: 12, paddingVertical: 12, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center',
+    borderWidth: 1.5, marginTop: 10, flexDirection: 'row', gap: 6,
   },
-  uploadBtnText: { fontWeight: '700', fontSize: 15 },
+  uploadBtnText: { fontWeight: '700', fontSize: 14 },
+  logoPreview: { position: 'absolute', left: 16, bottom: -30 },
+  brandRow: { flexDirection: 'row', gap: 12, marginTop: 40 },
+  brandCol: { flex: 1, justifyContent: 'space-between' },
+  brandTitle: { fontSize: 15, fontWeight: '800' },
+  brandHelp: { fontSize: 12, lineHeight: 17, marginTop: 4 },
   galleryHeader: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end',
     marginTop: 24, marginBottom: 12,

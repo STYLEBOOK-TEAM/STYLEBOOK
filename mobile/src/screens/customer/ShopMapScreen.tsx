@@ -27,13 +27,8 @@ type MapShop = {
   longitude: number;
   avgRating?: number;
   isOpen?: boolean;
-};
-
-const CATEGORY_EMOJI: Record<string, string> = {
-  BARBERSHOP: '✂️',
-  SALON: '💇',
-  SPA: '🧖',
-  NAILS: '💅',
+  logoUrl?: string | null;
+  coverImageUrl?: string | null;
 };
 
 function buildHtml(shops: MapShop[], userLoc: { lat: number; lng: number } | null, accent: string, openLabel: string, closedLabel: string, viewLabel: string) {
@@ -49,8 +44,10 @@ function buildHtml(shops: MapShop[], userLoc: { lat: number; lng: number } | nul
 <style>
   html, body, #map { margin: 0; padding: 0; height: 100%; width: 100%; font-family: -apple-system, Roboto, sans-serif; }
   .pin { width: 34px; height: 34px; border-radius: 17px; background: #fff; border: 3px solid var(--accent);
-         display: flex; align-items: center; justify-content: center; font-size: 17px;
-         box-shadow: 0 2px 6px rgba(0,0,0,.3); }
+         display: flex; align-items: center; justify-content: center; overflow: hidden;
+         box-shadow: 0 2px 6px rgba(0,0,0,.3); box-sizing: border-box; }
+  .pin img { width: 100%; height: 100%; object-fit: cover; }
+  .pin span { font-size: 12px; font-weight: 800; color: var(--accent); }
   .me { width: 16px; height: 16px; border-radius: 8px; background: #1E88E5; border: 3px solid #fff;
         box-shadow: 0 0 0 6px rgba(30,136,229,.25); }
   .card { min-width: 170px; }
@@ -66,7 +63,22 @@ function buildHtml(shops: MapShop[], userLoc: { lat: number; lng: number } | nul
 <script>
   var D = ${data};
   document.documentElement.style.setProperty('--accent', D.accent);
-  var EMOJI = ${JSON.stringify(CATEGORY_EMOJI)};
+  // The pin shows the shop's logo (or cover photo); without either, its initials.
+  function pinFor(s) {
+    var el = document.createElement('div'); el.className = 'pin';
+    var src = s.logoUrl || s.coverImageUrl;
+    if (src) {
+      var img = document.createElement('img'); img.src = src; el.appendChild(img);
+    } else {
+      var words = (s.name || '').replace(/['\u2019]s\\b/gi, '').split(/\\s+/).filter(function (w) {
+        return /^[A-Za-z0-9]/.test(w) && ['and', 'of', 'the', 'by'].indexOf(w.toLowerCase()) < 0;
+      });
+      var t = document.createElement('span');
+      t.textContent = words.slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join('') || 'S';
+      el.appendChild(t);
+    }
+    return el;
+  }
   function send(msg) { window.ReactNativeWebView && window.ReactNativeWebView.postMessage(JSON.stringify(msg)); }
 
   var map = L.map('map', { zoomControl: true });
@@ -77,13 +89,12 @@ function buildHtml(shops: MapShop[], userLoc: { lat: number; lng: number } | nul
 
   var bounds = [];
   D.shops.forEach(function (s) {
-    var icon = L.divIcon({ className: '', html: '<div class="pin">' + (EMOJI[s.category] || '🏪') + '</div>',
-                           iconSize: [34, 34], iconAnchor: [17, 17] });
+    var icon = L.divIcon({ className: '', html: pinFor(s), iconSize: [34, 34], iconAnchor: [17, 17] });
     var card = document.createElement('div');
     card.className = 'card';
     var title = document.createElement('b'); title.textContent = s.name; card.appendChild(title);
     var meta = document.createElement('div'); meta.className = 'meta';
-    var rating = s.avgRating && s.avgRating > 0 ? ' · ⭐ ' + s.avgRating.toFixed(1) : '';
+    var rating = s.avgRating && s.avgRating > 0 ? ' · ' + s.avgRating.toFixed(1) + ' \u2605' : '';
     meta.textContent = s.city + rating + ' · ';
     var status = document.createElement('span');
     status.className = s.isOpen ? 'open' : 'closed';

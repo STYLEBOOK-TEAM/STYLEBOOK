@@ -79,7 +79,7 @@ export default function CustomerProfileScreen({ navigation }: any) {
         <View style={styles.section}>
           <View style={[styles.settingItem, { backgroundColor: theme.surface }]}>
             <Text style={[styles.settingText, { color: theme.text }]}>
-              {isDark ? '🌙 Dark Mode' : '☀️ Light Mode'}
+              {isDark ? 'Dark Mode' : 'Light Mode'}
             </Text>
             <Switch
               value={isDark}

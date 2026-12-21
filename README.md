@@ -30,7 +30,8 @@ and gives owners one place to manage bookings, stylists, payments and their shop
 - Bookings inbox: confirm, cancel, mark as paid (cash, mobile money or card).
 - **Business insights**: revenue, busiest days and times, top services and stylists.
 - **Team**: add stylists, so customers can choose who serves them.
-- Shop page editor: cover photo, gallery, services, opening hours, map location.
+- Shop page editor: logo, cover photo, gallery, services, opening hours, map location. The logo is the
+  round picture customers see next to the shop's name in the feed, lists, map and bookings.
 - Posts, review replies, promotions and a loyalty offer.
 - Plans: Free, Pro and Enterprise (the payment step is simulated in demo mode).
 

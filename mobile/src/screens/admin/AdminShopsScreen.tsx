@@ -53,7 +53,7 @@ export default function AdminShopsScreen() {
     setBusyId(shopId);
     try {
       await run();
-      Alert.alert('✅', done);
+      Alert.alert('Done', done);
       await load(tab);
     } catch (error: any) {
       Alert.alert(t('common.error'), error.response?.data?.error || t('admin.actionFailed'));
@@ -99,9 +99,9 @@ export default function AdminShopsScreen() {
             <Text style={[styles.description, { color: theme.textSecondary }]} numberOfLines={3}>{shop.description}</Text>
           ) : null}
           <View style={[styles.infoBox, { backgroundColor: theme.surfaceSecondary }]}>
-            <Text style={[styles.info, { color: theme.text }]}>👤 {shop.ownerName}</Text>
-            <Text style={[styles.info, { color: theme.textSecondary }]}>✉️ {item.ownerEmail}</Text>
-            <Text style={[styles.info, { color: theme.textSecondary }]}>📞 {item.ownerPhone}</Text>
+            <Text style={[styles.info, { color: theme.text }]}>{shop.ownerName}</Text>
+            <Text style={[styles.info, { color: theme.textSecondary }]}>{item.ownerEmail}</Text>
+            <Text style={[styles.info, { color: theme.textSecondary }]}>{item.ownerPhone}</Text>
             <Text style={[styles.info, { color: theme.textSecondary }]}>
               {t('admin.details', { services: item.servicesCount, photos: item.photosCount })}
             </Text>
@@ -121,17 +121,17 @@ export default function AdminShopsScreen() {
             <View style={styles.actions}>
               {tab !== 'APPROVED' && (
                 <TouchableOpacity style={[styles.btn, { backgroundColor: '#2E7D32' }]} onPress={() => approve(item)}>
-                  <Text style={styles.btnText}>✓ {tab === 'PENDING' ? t('admin.approve') : t('admin.restore')}</Text>
+                  <Text style={styles.btnText}>{tab === 'PENDING' ? t('admin.approve') : t('admin.restore')}</Text>
                 </TouchableOpacity>
               )}
               {tab === 'PENDING' && (
                 <TouchableOpacity style={[styles.btn, { backgroundColor: '#C62828' }]} onPress={() => setReasonFor({ shop: item, action: 'reject' })}>
-                  <Text style={styles.btnText}>✕ {t('admin.reject')}</Text>
+                  <Text style={styles.btnText}>{t('admin.reject')}</Text>
                 </TouchableOpacity>
               )}
               {tab === 'APPROVED' && (
                 <TouchableOpacity style={[styles.btn, { backgroundColor: '#555' }]} onPress={() => setReasonFor({ shop: item, action: 'hide' })}>
-                  <Text style={styles.btnText}>🙈 {t('admin.hide')}</Text>
+                  <Text style={styles.btnText}>{t('admin.hide')}</Text>
                 </TouchableOpacity>
               )}
             </View>
@@ -147,7 +147,7 @@ export default function AdminShopsScreen() {
     <ThemedScreen>
       <View style={styles.header}>
         <View style={{ flex: 1 }}>
-          <Text style={[styles.title, { color: theme.text }]}>🛡️ {t('admin.title')}</Text>
+          <Text style={[styles.title, { color: theme.text }]}>{t('admin.title')}</Text>
           <Text style={[styles.subtitle, { color: theme.textSecondary }]}>{user?.email}</Text>
         </View>
         <TouchableOpacity style={[styles.logoutBtn, { borderColor: theme.border }]} onPress={logout}>

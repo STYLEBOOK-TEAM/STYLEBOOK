@@ -7,6 +7,7 @@ import {
 import { reviewsAPI } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import ThemedScreen from '../../components/ThemedScreen';
 
 import { FONTS } from '../../theme/fonts';
@@ -81,7 +82,11 @@ export default function OwnerReviewsScreen({ navigation }: any) {
             {new Date(item.createdAt).toLocaleDateString()}
           </Text>
         </View>
-        <Text style={styles.rating}>{'⭐'.repeat(item.rating)}</Text>
+        <View style={{ flexDirection: 'row', gap: 1 }}>
+          {Array.from({ length: item.rating }).map((_, i) => (
+            <Ionicons key={i} name="star" size={12} color="#E0A100" />
+          ))}
+        </View>
       </View>
 
       {item.comment && (
@@ -102,10 +107,10 @@ export default function OwnerReviewsScreen({ navigation }: any) {
               setReplyText(item.ownerReply);
               setReplyModal(true);
             }}>
-              <Text style={[styles.replyActionText, { color: theme.accent }]}>✎ Edit</Text>
+              <Text style={[styles.replyActionText, { color: theme.accent }]}>Edit</Text>
             </TouchableOpacity>
             <TouchableOpacity onPress={() => deleteReply(item)}>
-              <Text style={[styles.replyActionText, { color: '#f44336' }]}>🗑 Delete</Text>
+              <Text style={[styles.replyActionText, { color: '#f44336' }]}>Delete</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -144,7 +149,10 @@ export default function OwnerReviewsScreen({ navigation }: any) {
             const pct = breakdown.totalReviews > 0 ? (count / breakdown.totalReviews) * 100 : 0;
             return (
               <View key={star} style={styles.starRow}>
-                <Text style={[styles.starLabel, { color: theme.textSecondary }]}>{star}⭐</Text>
+                <View style={[styles.starLabel, { flexDirection: 'row', alignItems: 'center', gap: 2 }]}>
+                  <Text style={{ fontSize: 12, color: theme.textSecondary }}>{star}</Text>
+                  <Ionicons name="star" size={11} color="#E0A100" />
+                </View>
                 <View style={[styles.starBar, { backgroundColor: theme.surfaceSecondary }]}>
                   <View style={[styles.starFill, { width: `${pct}%`, backgroundColor: theme.accent }]} />
                 </View>
@@ -170,7 +178,7 @@ export default function OwnerReviewsScreen({ navigation }: any) {
           }
           ListEmptyComponent={
             <View style={styles.empty}>
-              <Text style={styles.emptyEmoji}>⭐</Text>
+              <Ionicons name="star-outline" size={44} color={theme.textTertiary} style={{ marginBottom: 12 }} />
               <Text style={[styles.emptyText, { color: theme.text }]}>No reviews yet</Text>
               <Text style={[styles.emptySubtext, { color: theme.textSecondary }]}>
                 Reviews from customers will appear here

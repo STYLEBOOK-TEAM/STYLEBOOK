@@ -5,6 +5,7 @@ import {
 } from 'react-native';
 import { reviewsAPI } from '../../services/api';
 import { useTheme } from '../../context/ThemeContext';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import ThemedScreen from '../../components/ThemedScreen';
 
 import { FONTS } from '../../theme/fonts';
@@ -32,7 +33,11 @@ export default function MyReviewsScreen({ navigation }: any) {
     <View style={[styles.reviewCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
       <View style={styles.reviewHeader}>
         <Text style={[styles.shopName, { color: theme.accent }]}>{item.shopName}</Text>
-        <Text style={styles.rating}>{'⭐'.repeat(item.rating)}</Text>
+        <View style={{ flexDirection: 'row', gap: 1 }}>
+          {Array.from({ length: item.rating }).map((_, i) => (
+            <Ionicons key={i} name="star" size={12} color="#E0A100" />
+          ))}
+        </View>
       </View>
       <Text style={[styles.comment, { color: theme.textSecondary }]}>{item.comment}</Text>
       {item.imageUrl ? (
@@ -76,7 +81,7 @@ export default function MyReviewsScreen({ navigation }: any) {
           }
           ListEmptyComponent={
             <View style={styles.empty}>
-              <Text style={styles.emptyEmoji}>⭐</Text>
+              <Ionicons name="star-outline" size={56} color={theme.textTertiary} style={{ marginBottom: 16 }} />
               <Text style={[styles.emptyText, { color: theme.text }]}>No reviews yet</Text>
               <Text style={[styles.emptySubtext, { color: theme.textSecondary }]}>
                 Book a service and leave your first review!

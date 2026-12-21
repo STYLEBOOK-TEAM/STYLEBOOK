@@ -23,6 +23,7 @@ public class ShopDTO {
         private String googleMapsLink;
         private String locationDescription;
         private String coverImageUrl;
+        private String logoUrl;
         private String plan;
         private boolean isActive;
         private String openingHours;
@@ -53,6 +54,7 @@ public class ShopDTO {
             response.setGoogleMapsLink(shop.getGoogleMapsLink());
             response.setLocationDescription(shop.getLocationDescription());
             response.setCoverImageUrl(shop.getCoverImageUrl());
+            response.setLogoUrl(shop.getLogoUrl());
             response.setPlan(shop.getPlan().name());
             response.setActive(shop.isActive());
             response.setOpeningHours(shop.getOpeningHours());

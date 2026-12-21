@@ -132,7 +132,7 @@ export default function CustomerLoginScreen({ navigation }: any) {
               {mode === 'choice' ? (
                 <>
 
-                  <Text style={[styles.title, { color: theme.text, textAlign: 'center' }]}>Hello there 👋</Text>
+                  <Text style={[styles.title, { color: theme.text, textAlign: 'center' }]}>Hello there</Text>
                   <Text style={[styles.subtitle, { color: theme.textSecondary, textAlign: 'center' }]}>
                     How would you like to continue?
                   </Text>

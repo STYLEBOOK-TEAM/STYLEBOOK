@@ -7,6 +7,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { postsAPI, shopsAPI } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import ThemedScreen from '../../components/ThemedScreen';
 
 import { FONTS } from '../../theme/fonts';
@@ -105,9 +106,9 @@ export default function CreatePostScreen({ navigation }: any) {
             <ActivityIndicator color={theme.accent} size="large" />
           ) : imageUri ? (
             <View style={styles.imagePreview}>
-              <Text style={styles.imagePreviewEmoji}>🖼️</Text>
+              <Ionicons name="image" size={56} color={theme.accent} style={{ marginBottom: 8 }} />
               <Text style={[styles.imagePreviewText, { color: '#4CAF50' }]}>
-                Image selected ✓
+                Image selected
               </Text>
               <Text style={[styles.changeText, { color: theme.textSecondary }]}>
                 Tap to change
@@ -115,7 +116,7 @@ export default function CreatePostScreen({ navigation }: any) {
             </View>
           ) : (
             <View style={styles.imagePlaceholder}>
-              <Text style={styles.imagePlaceholderEmoji}>📷</Text>
+              <Ionicons name="camera-outline" size={56} color={theme.textTertiary} style={{ marginBottom: 12 }} />
               <Text style={[styles.imagePlaceholderText, { color: theme.text }]}>
                 Tap to select photo
               </Text>
@@ -153,7 +154,7 @@ export default function CreatePostScreen({ navigation }: any) {
             borderColor: theme.border,
           }]}>
             <Text style={[styles.planNoticeText, { color: theme.accent }]}>
-              📊 Free plan: 5 posts maximum. Upgrade to Pro for unlimited posts.
+              Free plan: 5 posts maximum. Upgrade to Pro for unlimited posts.
             </Text>
           </View>
         )}

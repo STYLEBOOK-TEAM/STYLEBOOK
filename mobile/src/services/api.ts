@@ -89,6 +89,7 @@ export const shopsAPI = {
   getMyShop: () => api.get('/shops/my-shop'),
   update: (data: any) => api.put('/shops/my-shop', data),
   uploadCover: (formData: FormData) => api.post('/shops/my-shop/cover-photo', formData, { headers: { 'Content-Type': 'multipart/form-data' } }),
+  uploadLogo: (formData: FormData) => api.post('/shops/my-shop/logo', formData, { headers: { 'Content-Type': 'multipart/form-data' } }),
   addGalleryPhoto: (formData: FormData) => api.post('/shops/my-shop/gallery', formData, { headers: { 'Content-Type': 'multipart/form-data' } }),
   deleteGalleryPhoto: (photoId: string) => api.delete(`/shops/my-shop/gallery/${photoId}`),
   addService: (data: any) => api.post('/shops/my-shop/services', data),

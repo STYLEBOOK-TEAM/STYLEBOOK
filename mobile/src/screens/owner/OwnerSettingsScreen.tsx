@@ -159,7 +159,7 @@ export default function OwnerSettingsScreen() {
         <View style={[styles.card, { backgroundColor: theme.surface }]}>
           <Row
             theme={theme}
-            label={isDark ? '🌙 Dark Mode' : '☀️ Light Mode'}
+            label={isDark ? 'Dark Mode' : 'Light Mode'}
             sub={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
             value={isDark}
             onChange={toggleTheme}
@@ -213,7 +213,7 @@ export default function OwnerSettingsScreen() {
           >
             <View style={styles.planRow}>
               <Text style={[styles.planName, { color: theme.text }]}>
-                {pl} {pl === 'PRO' ? '⭐' : ''}
+                {pl}
               </Text>
               <Text style={[styles.planPrice, { color: theme.accent }]}>
                 {PLAN_INFO[pl]?.price}
@@ -223,7 +223,7 @@ export default function OwnerSettingsScreen() {
               {PLAN_INFO[pl]?.desc}
             </Text>
             {pl === plan ? (
-              <Text style={styles.currentPlanTag}>✓ Current plan</Text>
+              <Text style={styles.currentPlanTag}>Current plan</Text>
             ) : (
               <TouchableOpacity
                 style={[styles.upgradeBtn, { backgroundColor: theme.accent }]}

@@ -22,7 +22,7 @@ $old = @(
     '.github', 'backend\.github', 'backend\run-log.txt', 'backend\data', 'design',
     'ARCHITECTURE.md', 'SECURITY_FIXES.md', 'EMAIL_SETUP.md',
     'mobile\AGENTS.md', 'mobile\CLAUDE.md', 'mobile\.claude', 'mobile\icon.png',
-    'mobile\assets\onboarding1.png',
+    'mobile\assets\onboarding1.png', 'mobile\assets\onboarding.jpg',
     'mobile\src\screens\WelcomeScreen.tsx', 'mobile\src\components\StripeBar.tsx',
     'tools\cleanup-repo.bat', 'tools\cleanup-repo.ps1',
     'tools\publish-demo.bat', 'tools\publish-demo.ps1'

@@ -13,22 +13,23 @@ import { shopsAPI, promosAPI } from '../../services/api';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import NotificationBell from '../../components/NotificationBell';
+import ShopAvatar from '../../components/ShopAvatar';
 import { FONTS } from '../../theme/fonts';
 const CATEGORIES = [
-  { id: 'ALL', labelKey: 'home.catAll', icon: '✨' },
-  { id: 'SALON', labelKey: 'home.catSalons', icon: '💇' },
-  { id: 'BARBERSHOP', labelKey: 'home.catBarbers', icon: '✂️' },
-  { id: 'SPA', labelKey: 'home.catSpas', icon: '🧖' },
-  { id: 'NAILS', labelKey: 'home.catNails', icon: '💅' },
+  { id: 'ALL', labelKey: 'home.catAll', icon: 'grid-outline' },
+  { id: 'SALON', labelKey: 'home.catSalons', icon: 'brush-outline' },
+  { id: 'BARBERSHOP', labelKey: 'home.catBarbers', icon: 'cut-outline' },
+  { id: 'SPA', labelKey: 'home.catSpas', icon: 'leaf-outline' },
+  { id: 'NAILS', labelKey: 'home.catNails', icon: 'hand-left-outline' },
 ] as const;
 const CITIES = [
   { id: 'ALL', label: 'All Ghana', subtitle: 'Search nationwide', icon: 'GH' },
-  { id: 'Accra', label: 'Accra', subtitle: 'Greater Accra Region', icon: '🏙️' },
-  { id: 'Kumasi', label: 'Kumasi', subtitle: 'Ashanti Region', icon: '👑' },
-  { id: 'Takoradi', label: 'Takoradi', subtitle: 'Western Region', icon: '⚓' },
-  { id: 'Tamale', label: 'Tamale', subtitle: 'Northern Region', icon: '🏛️' },
-  { id: 'Cape Coast', label: 'Cape Coast', subtitle: 'Central Region', icon: '🏰' },
-  { id: 'Tema', label: 'Tema', subtitle: 'Greater Accra Region', icon: '🏭' },
+  { id: 'Accra', label: 'Accra', subtitle: 'Greater Accra Region', icon: 'AC' },
+  { id: 'Kumasi', label: 'Kumasi', subtitle: 'Ashanti Region', icon: 'KS' },
+  { id: 'Takoradi', label: 'Takoradi', subtitle: 'Western Region', icon: 'TK' },
+  { id: 'Tamale', label: 'Tamale', subtitle: 'Northern Region', icon: 'TL' },
+  { id: 'Cape Coast', label: 'Cape Coast', subtitle: 'Central Region', icon: 'CC' },
+  { id: 'Tema', label: 'Tema', subtitle: 'Greater Accra Region', icon: 'TM' },
 ];
 // Sample shops shown when no real shops exist yet
 const SEED_SHOPS = [
@@ -117,15 +118,6 @@ export default function HomeScreen({ navigation }: any) {
       Alert.alert(t('common.error'), t('home.locationFailed'));
     }
   };
-  const getShopEmoji = (category: string) => {
-    switch (category) {
-      case 'BARBERSHOP': return '✂️';
-      case 'SALON': return '💇';
-      case 'SPA': return '🧖';
-      case 'NAILS': return '💅';
-      default: return '🏪';
-    }
-  };
   const featuredShops = shops.filter(s => s.plan === 'PRO' || s.plan === 'ENTERPRISE');
 
   /**
@@ -158,7 +150,7 @@ export default function HomeScreen({ navigation }: any) {
             onPress={() => setCityModal(true)}
             disabled={nearMe}
           >
-            <Text style={styles.citySelectorIcon}>📍</Text>
+            <Ionicons name="location-outline" size={15} color={theme.text} />
             <Text style={[styles.citySelectorText, { color: theme.text }]}>{cityLabel(selectedCity)}</Text>
             <Text style={[styles.citySelectorChevron, { color: theme.text }]}>▾</Text>
           </TouchableOpacity>
@@ -170,12 +162,13 @@ export default function HomeScreen({ navigation }: any) {
             ]}
             onPress={toggleNearMe}
           >
+            <Ionicons name="navigate-outline" size={14} color={nearMe ? '#FFFFFF' : theme.textSecondary} />
             <Text style={[
               styles.nearMeText,
               { color: theme.textSecondary },
               nearMe && { color: '#FFFFFF', fontWeight: '700' },
             ]}>
-              🧭 {t('home.nearMe')}
+              {t('home.nearMe')}
             </Text>
           </TouchableOpacity>
         </View>
@@ -218,7 +211,11 @@ export default function HomeScreen({ navigation }: any) {
               ]}
               onPress={() => setCategory(cat.id)}
             >
-              <Text style={styles.categoryChipIcon}>{cat.icon}</Text>
+              <Ionicons
+                name={cat.icon as any}
+                size={15}
+                color={category === cat.id ? '#FFFFFF' : theme.textSecondary}
+              />
               <Text style={[
                 styles.categoryChipText,
                 { color: theme.textSecondary },
@@ -237,7 +234,7 @@ export default function HomeScreen({ navigation }: any) {
             {promos.length > 0 && (
               <View style={styles.section}>
                 <View style={styles.sectionHeader}>
-                  <Text style={[styles.sectionTitle, { color: theme.text }]}>🎁 {t('home.promos')}</Text>
+                  <Text style={[styles.sectionTitle, { color: theme.text }]}>{t('home.promos')}</Text>
                 </View>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.featuredList}>
                   {promos.map((pr: any) => (
@@ -265,7 +262,7 @@ export default function HomeScreen({ navigation }: any) {
             {featuredShops.length > 0 && (
               <View style={styles.section}>
                 <View style={styles.sectionHeader}>
-                  <Text style={[styles.sectionTitle, { color: theme.text }]}>🔥 {t('home.featured')}</Text>
+                  <Text style={[styles.sectionTitle, { color: theme.text }]}>{t('home.featured')}</Text>
                   <TouchableOpacity onPress={showAllShops} hitSlop={10}>
                     <Text style={[styles.seeAll, { color: theme.accent }]}>{t('home.seeAll')}</Text>
                   </TouchableOpacity>
@@ -281,22 +278,28 @@ export default function HomeScreen({ navigation }: any) {
                         {shop.coverImageUrl ? (
                           <Image source={{ uri: shop.coverImageUrl }} style={styles.featuredImage} />
                         ) : (
-                          <View style={[styles.featuredImagePlaceholder, { backgroundColor: theme.surfaceSecondary }]}>
-                            <Text style={styles.featuredEmoji}>{getShopEmoji(shop.category)}</Text>
-                          </View>
+                          <View style={[styles.featuredImagePlaceholder, { backgroundColor: theme.surfaceSecondary }]} />
                         )}
                         <View style={styles.featuredBadgeRow}>
                           {shop.plan === 'PRO' && (
                             <View style={styles.trendingBadge}>
-                              <Text style={styles.trendingBadgeText}>🔥 {t('home.trending')}</Text>
+                              <Text style={styles.trendingBadgeText}>{t('home.trending')}</Text>
                             </View>
                           )}
                           {shop.avgRating >= 4.5 && (
                             <View style={styles.topRatedBadge}>
-                              <Text style={styles.topRatedBadgeText}>⭐ {t('home.topRated')}</Text>
+                              <Text style={styles.topRatedBadgeText}>{t('home.topRated')}</Text>
                             </View>
                           )}
                         </View>
+                        <ShopAvatar
+                          name={shop.name}
+                          logoUrl={shop.logoUrl}
+                          coverUrl={shop.coverImageUrl}
+                          size={40}
+                          bordered
+                          style={styles.featuredAvatar}
+                        />
                       </View>
                       <View style={styles.featuredInfo}>
                         <Text style={[styles.featuredName, { color: theme.text }]} numberOfLines={1}>
@@ -305,9 +308,12 @@ export default function HomeScreen({ navigation }: any) {
                         <View style={[styles.featuredCategoryBadge, { backgroundColor: theme.surfaceSecondary }]}>
                           <Text style={[styles.featuredCategory, { color: theme.accent }]}>{shop.category}</Text>
                         </View>
-                        <Text style={[styles.featuredRating, { color: theme.textSecondary }]}>
-                          {shop.avgRating > 0 ? `⭐ ${shop.avgRating.toFixed(1)}` : '☆☆☆☆☆ ' + t('home.new')}
-                        </Text>
+                        <View style={styles.ratingRow}>
+                          {shop.avgRating > 0 && <Ionicons name="star" size={11} color="#E0A100" />}
+                          <Text style={[styles.featuredRating, { color: theme.textSecondary }]}>
+                            {shop.avgRating > 0 ? shop.avgRating.toFixed(1) : t('home.new')}
+                          </Text>
+                        </View>
                       </View>
                     </TouchableOpacity>
                   ))}
@@ -321,7 +327,7 @@ export default function HomeScreen({ navigation }: any) {
             >
               <View style={styles.sectionHeader}>
                 <Text style={[styles.sectionTitle, { color: theme.text }]}>
-                  {nearMe ? '🧭 ' + t('home.nearYou') : '📍 ' + t('home.discover')}
+                  {nearMe ? t('home.nearYou') : t('home.discover')}
                 </Text>
                 <View style={styles.sectionActions}>
                   <TouchableOpacity
@@ -357,9 +363,7 @@ export default function HomeScreen({ navigation }: any) {
                       {shop.coverImageUrl ? (
                         <Image source={{ uri: shop.coverImageUrl }} style={styles.discoverImage} />
                       ) : (
-                        <View style={[styles.discoverImagePlaceholder, { backgroundColor: theme.surfaceSecondary }]}>
-                          <Text style={styles.discoverEmoji}>{getShopEmoji(shop.category)}</Text>
-                        </View>
+                        <View style={[styles.discoverImagePlaceholder, { backgroundColor: theme.surfaceSecondary }]} />
                       )}
                       {shop.isSeed && (
                         <View style={[styles.promoBadge, { backgroundColor: '#888' }]}>
@@ -372,14 +376,21 @@ export default function HomeScreen({ navigation }: any) {
                         </View>
                       )}
                       <View style={styles.discoverDistanceBadge}>
+                        <Ionicons
+                          name={nearMe && shop.distanceKm != null ? 'navigate' : 'location'}
+                          size={11}
+                          color="#FFFFFF"
+                        />
                         <Text style={styles.discoverDistanceText}>
                           {nearMe && shop.distanceKm != null
-                            ? `🧭 ${t('home.kmAway', { km: shop.distanceKm })}`
-                            : `📍 ${shop.city}`}
+                            ? t('home.kmAway', { km: shop.distanceKm })
+                            : shop.city}
                         </Text>
                       </View>
                     </View>
                     <View style={styles.discoverInfo}>
+                      <ShopAvatar name={shop.name} logoUrl={shop.logoUrl} coverUrl={shop.coverImageUrl} size={44} />
+                      <View style={styles.discoverText}>
                       <View style={styles.discoverHeader}>
                         <Text style={[styles.discoverName, { color: theme.text }]}>{shop.name}</Text>
                         <View style={[styles.statusDot, shop.isOpen ? styles.openDot : styles.closedDot]} />
@@ -388,12 +399,14 @@ export default function HomeScreen({ navigation }: any) {
                         {shop.category}
                       </Text>
                       <View style={styles.discoverRating}>
-                        <Text style={[styles.ratingStars, { color: theme.accent }]}>
-                          {shop.avgRating > 0 ? `⭐ ${shop.avgRating.toFixed(1)}` : '☆☆☆☆☆'}
+                        {shop.avgRating > 0 && <Ionicons name="star" size={12} color="#E0A100" />}
+                        <Text style={[styles.ratingStars, { color: theme.text }]}>
+                          {shop.avgRating > 0 ? shop.avgRating.toFixed(1) : ''}
                         </Text>
                         <Text style={[styles.ratingNew, { color: theme.textSecondary }]}>
                           {shop.reviewCount > 0 ? `(${shop.reviewCount})` : t('home.new')}
                         </Text>
+                      </View>
                       </View>
                     </View>
                   </TouchableOpacity>
@@ -423,7 +436,11 @@ export default function HomeScreen({ navigation }: any) {
                   onPress={() => { setSelectedCity(city); setCityModal(false); }}
                 >
                   <View style={[styles.cityIcon, { backgroundColor: theme.surfaceSecondary }]}>
-                    <Text style={styles.cityIconText}>{city.icon}</Text>
+                    {city.id === 'ALL' ? (
+                      <Ionicons name="globe-outline" size={18} color={theme.accent} />
+                    ) : (
+                      <Text style={[styles.cityIconText, { color: theme.accent }]}>{city.icon}</Text>
+                    )}
                   </View>
                   <View style={styles.cityInfo}>
                     <Text style={[
@@ -438,7 +455,7 @@ export default function HomeScreen({ navigation }: any) {
                     </Text>
                   </View>
                   {selectedCity.id === city.id && (
-                    <Text style={[styles.cityCheck, { color: theme.accent }]}>✓</Text>
+                    <Ionicons name="checkmark" size={20} color={theme.accent} />
                   )}
                 </TouchableOpacity>
               ))}
@@ -460,11 +477,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: 4,
     borderRadius: 20, paddingHorizontal: 12, paddingVertical: 6,
   },
-  citySelectorIcon: { fontSize: 14 },
   citySelectorText: { fontSize: 13, fontWeight: '600' },
   citySelectorChevron: { fontSize: 12 },
   nearMeBtn: {
     borderRadius: 20, paddingHorizontal: 12, paddingVertical: 6,
+    flexDirection: 'row', alignItems: 'center', gap: 4,
   },
   nearMeText: { fontSize: 13, fontWeight: '600' },
   notificationBtn: {
@@ -487,7 +504,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: 6,
     paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20,
   },
-  categoryChipIcon: { fontSize: 14 },
   categoryChipText: { fontSize: 13, fontWeight: '600' },
   section: { marginBottom: 24 },
   sectionHeader: {
@@ -509,7 +525,8 @@ const styles = StyleSheet.create({
   featuredImagePlaceholder: {
     height: 120, justifyContent: 'center', alignItems: 'center',
   },
-  featuredEmoji: { fontSize: 48 },
+  featuredAvatar: { position: 'absolute', left: 10, bottom: -20 },
+  ratingRow: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   featuredBadgeRow: { position: 'absolute', top: 8, left: 8, gap: 4 },
   trendingBadge: {
     backgroundColor: '#1E5B47', borderRadius: 6, paddingHorizontal: 6, paddingVertical: 3,
@@ -519,7 +536,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#2E7D32', borderRadius: 6, paddingHorizontal: 6, paddingVertical: 3,
   },
   topRatedBadgeText: { color: '#fff', fontSize: 11, fontWeight: '700' },
-  featuredInfo: { padding: 10 },
+  featuredInfo: { padding: 10, paddingTop: 24 },
   featuredName: { fontSize: 14, fontWeight: '700', marginBottom: 4 },
   featuredCategoryBadge: {
     borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2,
@@ -544,7 +561,6 @@ const styles = StyleSheet.create({
   discoverImagePlaceholder: {
     height: 160, justifyContent: 'center', alignItems: 'center',
   },
-  discoverEmoji: { fontSize: 64 },
   promoBadge: {
     position: 'absolute', top: 10, left: 10,
     backgroundColor: '#1E5B47', borderRadius: 6, paddingHorizontal: 8, paddingVertical: 4,
@@ -553,9 +569,11 @@ const styles = StyleSheet.create({
   discoverDistanceBadge: {
     position: 'absolute', bottom: 10, right: 10,
     backgroundColor: '#000000aa', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4,
+    flexDirection: 'row', alignItems: 'center', gap: 4,
   },
   discoverDistanceText: { color: '#fff', fontSize: 11 },
-  discoverInfo: { padding: 14 },
+  discoverInfo: { padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  discoverText: { flex: 1 },
   discoverHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   discoverName: { fontSize: 16, fontWeight: '700', flex: 1 },
   discoverCategory: { fontSize: 13, marginTop: 2 },
@@ -583,7 +601,7 @@ const styles = StyleSheet.create({
     width: 40, height: 40, borderRadius: 20,
     justifyContent: 'center', alignItems: 'center',
   },
-  cityIconText: { fontSize: 18 },
+  cityIconText: { fontSize: 13, fontWeight: '800' },
   cityInfo: { flex: 1 },
   cityLabel: { fontSize: 15, fontWeight: '600' },
   citySubtitle: { fontSize: 12, marginTop: 2 },

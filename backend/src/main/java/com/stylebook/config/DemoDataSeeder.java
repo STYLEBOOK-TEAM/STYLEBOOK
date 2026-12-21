@@ -85,6 +85,7 @@ public class DemoDataSeeder implements CommandLineRunner {
         User marker = userRepository.findByEmail(MARKER_EMAIL).orElse(null);
         if (marker != null && isCurrent(marker.getEmailVerificationToken())) {
             System.out.println("[DemoData] Demo shops up to date (version " + SEED_VERSION + ") - skipping.");
+            addMissingLogos();
             return;
         }
         org.springframework.transaction.support.TransactionTemplate tx =
@@ -95,6 +96,33 @@ public class DemoDataSeeder implements CommandLineRunner {
         }
         tx.execute(status -> { seedAll(); return null; });
     }
+
+    /**
+     * Demo shops seeded before logos existed get theirs here, without reseeding (which would
+     * clear bookings). A logo an owner uploaded themselves is never replaced.
+     */
+    private void addMissingLogos() {
+        org.springframework.transaction.support.TransactionTemplate tx =
+                new org.springframework.transaction.support.TransactionTemplate(txManager);
+        tx.execute(status -> {
+            int added = 0;
+            for (String key : DEMO_LOGO_KEYS) {
+                User owner = userRepository.findByEmail(key + "@demoshops.com").orElse(null);
+                if (owner == null) continue;
+                Shop shop = shopRepository.findByOwnerAndIsActiveTrue(owner).orElse(null);
+                if (shop == null || shop.getLogoUrl() != null) continue;
+                shop.setLogoUrl(img("logo-" + key));
+                shopRepository.save(shop);
+                added++;
+            }
+            if (added > 0) System.out.println("[DemoData] Added logos to " + added + " demo shops.");
+            return null;
+        });
+    }
+
+    private static final String[] DEMO_LOGO_KEYS = {
+        "kofi", "yaw", "selorm", "fuseini", "akosua", "adjoa", "esi", "dede", "efua", "abena", "amina"
+    };
 
     /** True when the marker says this seed version was created less than REFRESH_DAYS ago. */
     private static boolean isCurrent(String token) {
@@ -345,6 +373,7 @@ public class DemoDataSeeder implements CommandLineRunner {
             .locationDescription(locationDesc)
             .openingHours(hours)
             .coverImageUrl(img(coverImg))
+            .logoUrl(img("logo-" + email.substring(0, email.indexOf('@'))))
             .plan(Shop.SubscriptionPlan.FREE)
             .isActive(true).avgRating(0.0).reviewCount(0)
             .approvalStatus("APPROVED")
@@ -495,6 +524,7 @@ public class DemoDataSeeder implements CommandLineRunner {
             .locationDescription("Savelugu, near the market")
             .openingHours(HOURS_STANDARD)
             .coverImageUrl(img("amina-1"))
+            .logoUrl(img("logo-amina"))
             .plan(Shop.SubscriptionPlan.FREE)
             .isActive(true).avgRating(0.0).reviewCount(0)
             .approvalStatus("PENDING")

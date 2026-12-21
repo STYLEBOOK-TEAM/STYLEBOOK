@@ -149,7 +149,7 @@ export default function StaffScreen({ navigation }: any) {
           <ActivityIndicator color={theme.accent} style={{ marginTop: 30 }} />
         ) : team.length === 0 ? (
           <View style={[styles.emptyCard, { backgroundColor: theme.surface }]}>
-            <Text style={styles.emptyEmoji}>💈</Text>
+            <Ionicons name="people-outline" size={36} color={theme.textTertiary} style={{ marginBottom: 8 }} />
             <Text style={[styles.emptyText, { color: theme.textSecondary }]}>{t('staff.empty')}</Text>
           </View>
         ) : (
