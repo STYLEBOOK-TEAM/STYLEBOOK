@@ -8,6 +8,7 @@ import * as Notifications from 'expo-notifications';
 import { bookingsAPI, reviewsAPI, shopsAPI } from '../../services/api';
 import { useTheme } from '../../context/ThemeContext';
 import ThemedScreen from '../../components/ThemedScreen';
+import KeyboardSheet from '../../components/KeyboardSheet';
 import ReviewPhotoPicker from '../../components/ReviewPhotoPicker';
 import ShopAvatar from '../../components/ShopAvatar';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -17,13 +18,14 @@ function DetailLine({ icon, color, bold, children }: { icon: any; color: string;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
       <Ionicons name={icon} size={14} color={color} />
-      <Text style={{ fontSize: 13, color, fontWeight: bold ? '700' : '400', flexShrink: 1 }}>{children}</Text>
+      <Text style={{ fontSize: fs(13), color, fontWeight: bold ? '700' : '400', flexShrink: 1 }}>{children}</Text>
     </View>
   );
 }
 import { useLanguage } from '../../context/LanguageContext';
 
 import { FONTS } from '../../theme/fonts';
+import { createStyles, fs } from '../../theme/responsive';
 const SECTIONS = [
   { id: 'upcoming', label: 'Upcoming' },
   { id: 'rescheduled', label: 'Rescheduled' },
@@ -454,8 +456,7 @@ export default function BookingsScreen({ navigation }: any) {
 
       {/* Review Modal */}
       <Modal visible={reviewModal} animationType="slide" transparent>
-        <View style={styles.modalOverlay}>
-          <View style={[styles.modalContent, { backgroundColor: theme.surface }]}>
+        <KeyboardSheet overlayStyle={styles.modalOverlay} sheetStyle={[styles.modalContent, { backgroundColor: theme.surface }]}>
             <Text style={[styles.modalTitle, { color: theme.text }]}>
               Review {reviewBooking?.shopName}
             </Text>
@@ -494,14 +495,13 @@ export default function BookingsScreen({ navigation }: any) {
                 <Text style={styles.modalConfirmBtnText}>Submit</Text>
               </TouchableOpacity>
             </View>
-          </View>
-        </View>
+        </KeyboardSheet>
       </Modal>
     </ThemedScreen>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles({
   header: { padding: 20, paddingTop: 16 },
   title: { fontSize: 28, fontFamily: FONTS.heading },
   tabRow: { flexDirection: 'row', borderBottomWidth: 1 },

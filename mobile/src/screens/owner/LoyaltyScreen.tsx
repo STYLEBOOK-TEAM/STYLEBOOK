@@ -6,6 +6,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import ThemedScreen from '../../components/ThemedScreen';
 
 import { FONTS } from '../../theme/fonts';
+import { createStyles } from '../../theme/responsive';
 const VISIT_CHOICES = [3, 4, 5, 6, 8, 10];
 const PERCENT_CHOICES = [10, 15, 20, 25, 50, 100];
 
@@ -118,7 +119,7 @@ export default function LoyaltyScreen({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles({
   header: { padding: 20, paddingTop: 16 },
   backText: { fontSize: 24, marginBottom: 8 },
   title: { fontSize: 22, fontFamily: FONTS.heading },

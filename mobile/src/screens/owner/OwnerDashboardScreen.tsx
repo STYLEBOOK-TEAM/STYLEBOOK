@@ -12,6 +12,7 @@ import ShopAvatar from '../../components/ShopAvatar';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { FONTS } from '../../theme/fonts';
+import { createStyles } from '../../theme/responsive';
 export default function OwnerDashboardScreen({ navigation }: any) {
   const { user } = useAuth();
   const { theme } = useTheme();
@@ -313,7 +314,7 @@ export default function OwnerDashboardScreen({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles({
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   header: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 12, flexDirection: 'row', alignItems: 'center', gap: 12 },
   headerLabel: { fontSize: 13 },

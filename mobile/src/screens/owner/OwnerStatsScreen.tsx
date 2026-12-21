@@ -9,6 +9,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import ThemedScreen from '../../components/ThemedScreen';
 
 import { FONTS } from '../../theme/fonts';
+import { createStyles } from '../../theme/responsive';
 /**
  * Owner: Business Insights.
  *
@@ -295,7 +296,7 @@ export default function OwnerStatsScreen({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles({
   header: { padding: 20, paddingTop: 16, paddingBottom: 8 },
   backText: { fontSize: 24, marginBottom: 8 },
   title: { fontSize: 22, fontFamily: FONTS.heading, marginBottom: 12 },

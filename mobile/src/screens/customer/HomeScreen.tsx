@@ -15,6 +15,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import NotificationBell from '../../components/NotificationBell';
 import ShopAvatar from '../../components/ShopAvatar';
 import { FONTS } from '../../theme/fonts';
+import { createStyles } from '../../theme/responsive';
 const CATEGORIES = [
   { id: 'ALL', labelKey: 'home.catAll', icon: 'grid-outline' },
   { id: 'SALON', labelKey: 'home.catSalons', icon: 'brush-outline' },
@@ -466,7 +467,7 @@ export default function HomeScreen({ navigation }: any) {
     </SafeAreaView>
   );
 }
-const styles = StyleSheet.create({
+const styles = createStyles({
   container: { flex: 1 },
   header: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',

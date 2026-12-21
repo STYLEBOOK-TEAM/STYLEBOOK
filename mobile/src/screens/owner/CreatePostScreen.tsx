@@ -9,8 +9,10 @@ import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import ThemedScreen from '../../components/ThemedScreen';
+import FormScroll from '../../components/FormScroll';
 
 import { FONTS } from '../../theme/fonts';
+import { createStyles, fs } from '../../theme/responsive';
 export default function CreatePostScreen({ navigation }: any) {
   const { user } = useAuth();
   const { theme } = useTheme();
@@ -86,10 +88,10 @@ export default function CreatePostScreen({ navigation }: any) {
 
   return (
     <ThemedScreen>
-      <ScrollView contentContainerStyle={styles.scroll}>
+      <FormScroll contentContainerStyle={styles.scroll}>
         {navigation?.canGoBack?.() && (
           <TouchableOpacity onPress={() => navigation.goBack()}>
-            <Text style={{ color: theme.accent, fontSize: 16, marginBottom: 8 }}>← Back</Text>
+            <Text style={{ color: theme.accent, fontSize: fs(16), marginBottom: 8 }}>← Back</Text>
           </TouchableOpacity>
         )}
         <Text style={[styles.title, { color: theme.text }]}>Create Post</Text>
@@ -176,12 +178,12 @@ export default function CreatePostScreen({ navigation }: any) {
             </Text>
           )}
         </TouchableOpacity>
-      </ScrollView>
+      </FormScroll>
     </ThemedScreen>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles({
   scroll: { padding: 20 },
   title: { fontSize: 28, fontFamily: FONTS.heading, marginBottom: 4 },
   subtitle: { fontSize: 14, marginBottom: 24 },

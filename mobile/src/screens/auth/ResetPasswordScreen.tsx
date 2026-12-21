@@ -2,10 +2,12 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, KeyboardAvoidingView, Platform } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '../../context/ThemeContext';
+import FormScroll from '../../components/FormScroll';
 import ThemedScreen from '../../components/ThemedScreen';
 import { authAPI } from '../../services/api';
 
 import { FONTS } from '../../theme/fonts';
+import { createStyles } from '../../theme/responsive';
 export default function ResetPasswordScreen({ navigation, route }: any) {
   const { theme } = useTheme();
   const email = route?.params?.email ?? '';
@@ -35,7 +37,7 @@ export default function ResetPasswordScreen({ navigation, route }: any) {
 
   return (
     <ThemedScreen>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
+      <FormScroll contentContainerStyle={{ flexGrow: 1 }}>
         <View style={[styles.container, { backgroundColor: theme.background }]}>
           <TouchableOpacity onPress={() => navigation.goBack()} style={styles.back}>
             <Text style={[styles.backText, { color: theme.accent }]}>← Back</Text>
@@ -81,12 +83,12 @@ export default function ResetPasswordScreen({ navigation, route }: any) {
             <Text style={styles.buttonText}>{loading ? 'Resetting...' : 'Reset Password'}</Text>
           </TouchableOpacity>
         </View>
-      </KeyboardAvoidingView>
+      </FormScroll>
     </ThemedScreen>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles({
   container: { flex: 1, padding: 24, paddingTop: 60 },
   back: { marginBottom: 24 },
   backText: { fontSize: 16 },

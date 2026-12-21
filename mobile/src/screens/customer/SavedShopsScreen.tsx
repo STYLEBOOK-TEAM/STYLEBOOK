@@ -10,6 +10,7 @@ import ShopAvatar from '../../components/ShopAvatar';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { FONTS } from '../../theme/fonts';
+import { createStyles } from '../../theme/responsive';
 export default function SavedShopsScreen({ navigation }: any) {
   const { theme } = useTheme();
   const [shops, setShops] = useState([]);
@@ -104,7 +105,7 @@ export default function SavedShopsScreen({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles({
   header: { padding: 20, paddingTop: 16 },
   backText: { fontSize: 16, marginBottom: 12 },
   title: { fontSize: 28, fontFamily: FONTS.heading },

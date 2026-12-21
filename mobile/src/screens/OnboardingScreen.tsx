@@ -16,6 +16,7 @@ import { StatusBar } from 'expo-status-bar';
 import Svg, { Path, Rect, Circle } from 'react-native-svg';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { FONTS } from '../theme/fonts';
+import { createStyles } from '../theme/responsive';
 
 /**
  * First screen of the app: a short animation (about 8 seconds) in three parts.
@@ -416,7 +417,7 @@ export default function OnboardingScreen({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles({
   screen: { flex: 1, backgroundColor: BG },
   topBar: {
     position: 'absolute', top: 0, left: 0, right: 0, height: 52, zIndex: 5, elevation: 5,

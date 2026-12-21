@@ -8,8 +8,10 @@ import { staffAPI } from '../../services/api';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import ThemedScreen from '../../components/ThemedScreen';
+import FormScroll from '../../components/FormScroll';
 
 import { FONTS } from '../../theme/fonts';
+import { createStyles } from '../../theme/responsive';
 /**
  * Owner: the shop's stylists. Customers choose one of these when booking, and each has
  * their own calendar, so the shop can take as many bookings at once as it has stylists.
@@ -102,7 +104,7 @@ export default function StaffScreen({ navigation }: any) {
         <Text style={[styles.subtitle, { color: theme.textSecondary }]}>{t('staff.subtitle')}</Text>
       </View>
 
-      <ScrollView
+      <FormScroll
         contentContainerStyle={styles.scroll}
         keyboardShouldPersistTaps="handled"
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} tintColor={theme.accent} />}
@@ -175,12 +177,12 @@ export default function StaffScreen({ navigation }: any) {
         )}
 
         <Text style={[styles.note, { color: theme.textTertiary }]}>{t('staff.note')}</Text>
-      </ScrollView>
+      </FormScroll>
     </ThemedScreen>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles({
   header: { padding: 20, paddingTop: 16 },
   backText: { fontSize: 24, marginBottom: 8 },
   title: { fontSize: 22, fontFamily: FONTS.heading },

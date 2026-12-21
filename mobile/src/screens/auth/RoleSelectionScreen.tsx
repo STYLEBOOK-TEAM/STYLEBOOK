@@ -8,6 +8,7 @@ import { useTheme } from '../../context/ThemeContext';
 import ThemedScreen from '../../components/ThemedScreen';
 
 import { FONTS } from '../../theme/fonts';
+import { createStyles } from '../../theme/responsive';
 const { width } = Dimensions.get('window');
 
 interface RoleCardProps {
@@ -137,7 +138,7 @@ export default function RoleSelectionScreen({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles({
   screen: { flex: 1 },
   container: { flex: 1, paddingHorizontal: 20, paddingTop: 48, paddingBottom: 24 },
   title: { fontSize: 28, fontFamily: FONTS.heading, alignSelf: 'flex-start' },

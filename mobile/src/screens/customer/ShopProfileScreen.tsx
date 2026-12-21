@@ -10,10 +10,12 @@ import ReviewPhotoPicker from '../../components/ReviewPhotoPicker';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import ThemedScreen from '../../components/ThemedScreen';
+import FormScroll from '../../components/FormScroll';
 import ShopAvatar from '../../components/ShopAvatar';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { FONTS } from '../../theme/fonts';
+import { createStyles, fs } from '../../theme/responsive';
 const TABS = ['Services', 'Photos', 'Reviews', 'Hours'];
 
 export default function ShopProfileScreen({ route, navigation }: any) {
@@ -153,7 +155,7 @@ export default function ShopProfileScreen({ route, navigation }: any) {
 
   return (
     <ThemedScreen>
-      <ScrollView
+      <FormScroll
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); loadShop(); }} tintColor={theme.accent} />}
       >
         {/* Cover Photo */}
@@ -355,7 +357,7 @@ export default function ShopProfileScreen({ route, navigation }: any) {
                   {[5, 4, 3, 2, 1].map((star) => (
                     <View key={star} style={styles.starRow}>
                       <View style={styles.starLabel}>
-                        <Text style={{ fontSize: 12, color: theme.textSecondary }}>{star}</Text>
+                        <Text style={{ fontSize: fs(12), color: theme.textSecondary }}>{star}</Text>
                         <Ionicons name="star" size={11} color="#E0A100" />
                       </View>
                       <View style={[styles.starBar, { backgroundColor: theme.surfaceSecondary }]}>
@@ -448,7 +450,7 @@ export default function ShopProfileScreen({ route, navigation }: any) {
             </View>
           )}
         </View>
-      </ScrollView>
+      </FormScroll>
 
       {/* A review photo, full screen */}
       <Modal visible={!!fullPhoto} transparent animationType="fade" onRequestClose={() => setFullPhoto(null)}>
@@ -460,7 +462,7 @@ export default function ShopProfileScreen({ route, navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles({
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   errorText: { fontSize: 18, fontWeight: '700', marginBottom: 16 },
   backLink: { fontSize: 16, fontWeight: '600' },

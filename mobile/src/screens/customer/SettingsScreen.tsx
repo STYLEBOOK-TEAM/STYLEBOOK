@@ -11,6 +11,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { notificationsAPI, NotificationPreferences } from '../../services/api';
 
 import { FONTS } from '../../theme/fonts';
+import { createStyles } from '../../theme/responsive';
 const APP_VERSION = '1.0.0';
 const SETTINGS_KEY = 'stylebook_customer_settings';
 
@@ -174,7 +175,7 @@ export default function SettingsScreen({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles({
   header: { padding: 20, paddingTop: 16 },
   backText: { fontSize: 16, marginBottom: 12 },
   title: { fontSize: 28, fontFamily: FONTS.heading },

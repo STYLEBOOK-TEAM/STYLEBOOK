@@ -9,6 +9,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import ThemedScreen from '../../components/ThemedScreen';
 
 import { FONTS } from '../../theme/fonts';
+import { createStyles } from '../../theme/responsive';
 export default function MyReviewsScreen({ navigation }: any) {
   const { theme } = useTheme();
   const [reviews, setReviews] = useState([]);
@@ -94,7 +95,7 @@ export default function MyReviewsScreen({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles({
   reviewPhoto: { width: '100%', height: 160, borderRadius: 10, marginTop: 8, resizeMode: 'cover' },
   header: { padding: 20, paddingTop: 16 },
   backText: { fontSize: 16, marginBottom: 12 },

@@ -10,6 +10,7 @@ import ThemedScreen from '../../components/ThemedScreen';
 import { useLanguage } from '../../context/LanguageContext';
 
 import { FONTS } from '../../theme/fonts';
+import { createStyles } from '../../theme/responsive';
 export default function OwnerBookingsScreen() {
   const { theme } = useTheme();
   const { t } = useLanguage();
@@ -338,7 +339,7 @@ export default function OwnerBookingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 20, paddingTop: 16 },
   title: { fontSize: 24, fontFamily: FONTS.heading },
   deleteAllBtn: { color: '#f44336', fontSize: 13, fontWeight: '600' },

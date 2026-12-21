@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet } from 'react-native';
 import { SafeAreaView, Edge } from 'react-native-safe-area-context';
 import { useTheme } from '../context/ThemeContext';
+import { createStyles } from '../theme/responsive';
 
 type Props = {
   children: React.ReactNode;
@@ -33,6 +34,6 @@ export default function ThemedScreen({ children, style, edges = ['top', 'bottom'
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles({
   container: { flex: 1 },
 });

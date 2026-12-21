@@ -10,8 +10,10 @@ import { authAPI } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import ThemedScreen from '../../components/ThemedScreen';
+import FormScroll from '../../components/FormScroll';
 
 import { FONTS } from '../../theme/fonts';
+import { createStyles } from '../../theme/responsive';
 type Mode = 'choice' | 'login' | 'signup';
 
 export default function CustomerLoginScreen({ navigation }: any) {
@@ -121,8 +123,7 @@ export default function CustomerLoginScreen({ navigation }: any) {
 
   return (
     <ThemedScreen>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+        <FormScroll contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           <TouchableOpacity onPress={handleBack} style={styles.back}>
             <Text style={[styles.backText, { color: theme.accent }]}>← Back</Text>
           </TouchableOpacity>
@@ -250,13 +251,12 @@ export default function CustomerLoginScreen({ navigation }: any) {
               )}
             </Animated.View>
           </Animated.View>
-        </ScrollView>
-      </KeyboardAvoidingView>
+        </FormScroll>
     </ThemedScreen>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles({
   scroll: { padding: 24, paddingTop: 60, paddingBottom: 40 },
   back: { marginBottom: 12 },
   backText: { fontSize: 16 },

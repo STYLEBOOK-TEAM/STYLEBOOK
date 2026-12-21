@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { reviewsAPI } from '../services/api';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
+import { createStyles } from '../theme/responsive';
 
 /**
  * "Add a photo of your look" for a review. The photo is uploaded as soon as it's picked,
@@ -94,7 +95,7 @@ export default function ReviewPhotoPicker({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles({
   addBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
     borderWidth: 1, borderStyle: 'dashed', borderRadius: 10, padding: 12, marginBottom: 12,

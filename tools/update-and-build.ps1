@@ -61,6 +61,8 @@ Write-Host '== 3. Save to GitHub' -ForegroundColor Yellow
 Set-Location $root
 $branch = (git rev-parse --abbrev-ref HEAD).Trim()
 Write-Host "Branch: $branch"
+# Files the Claude app saves here are not part of the app: keep them off GitHub.
+git rm -r --cached --quiet --ignore-unmatch 'Claude outputs' 2>$null | Out-Null
 git add -A
 git commit -m "StyleBook update: green brand colours, real Ghanaian demo shops, logins kept across restarts, tidier folder and docs" | Out-Host
 cmd /c "git push origin HEAD 2>&1" | Out-Host

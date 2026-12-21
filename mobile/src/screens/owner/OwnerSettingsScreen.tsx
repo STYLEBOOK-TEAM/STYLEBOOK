@@ -11,6 +11,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import PlanCheckoutModal from '../../components/PlanCheckoutModal';
 
 import { FONTS } from '../../theme/fonts';
+import { createStyles } from '../../theme/responsive';
 const APP_VERSION = '1.0.0';
 
 /**
@@ -266,7 +267,7 @@ export default function OwnerSettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles({
   header: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 4 },
   title: { fontSize: 22, fontFamily: FONTS.heading },
   scroll: { padding: 20, paddingTop: 8 },

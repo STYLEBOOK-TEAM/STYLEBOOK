@@ -10,6 +10,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import ThemedScreen from '../../components/ThemedScreen';
 
 import { FONTS } from '../../theme/fonts';
+import { createStyles } from '../../theme/responsive';
 export default function BookingScreen({ route, navigation }: any) {
   // preselectServiceId / preselectStaffId come from "Book again" on a past booking.
   const { shop, preselectServiceId, preselectStaffId } = route.params;
@@ -375,7 +376,7 @@ export default function BookingScreen({ route, navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles({
   header: { padding: 20, paddingTop: 16 },
   backText: { fontSize: 24, marginBottom: 8 },
   headerTitle: { fontSize: 22, fontFamily: FONTS.heading },

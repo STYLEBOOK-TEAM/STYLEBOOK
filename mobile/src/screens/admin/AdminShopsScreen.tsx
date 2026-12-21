@@ -8,8 +8,10 @@ import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import ThemedScreen from '../../components/ThemedScreen';
+import KeyboardSheet from '../../components/KeyboardSheet';
 
 import { FONTS } from '../../theme/fonts';
+import { createStyles } from '../../theme/responsive';
 type Status = 'PENDING' | 'APPROVED' | 'REJECTED' | 'HIDDEN';
 const TABS: Status[] = ['PENDING', 'APPROVED', 'REJECTED', 'HIDDEN'];
 
@@ -187,8 +189,7 @@ export default function AdminShopsScreen() {
       )}
 
       <Modal visible={!!reasonFor} transparent animationType="slide" onRequestClose={() => setReasonFor(null)}>
-        <View style={styles.overlay}>
-          <View style={[styles.sheet, { backgroundColor: theme.surface }]}>
+        <KeyboardSheet overlayStyle={styles.overlay} sheetStyle={[styles.sheet, { backgroundColor: theme.surface }]}>
             <Text style={[styles.sheetTitle, { color: theme.text }]}>
               {reasonFor?.action === 'reject'
                 ? t('admin.rejectTitle', { name: reasonFor?.shop.shop.name ?? '' })
@@ -220,14 +221,13 @@ export default function AdminShopsScreen() {
                 <Text style={styles.btnText}>{reasonFor?.action === 'reject' ? t('admin.reject') : t('admin.hide')}</Text>
               </TouchableOpacity>
             </View>
-          </View>
-        </View>
+        </KeyboardSheet>
       </Modal>
     </ThemedScreen>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles({
   header: { flexDirection: 'row', alignItems: 'center', padding: 20, paddingTop: 16, gap: 12 },
   title: { fontSize: 22, fontFamily: FONTS.heading },
   subtitle: { fontSize: 12, marginTop: 2 },

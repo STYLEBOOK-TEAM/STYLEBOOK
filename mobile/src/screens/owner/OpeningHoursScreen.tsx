@@ -6,8 +6,10 @@ import {
 import { shopsAPI } from '../../services/api';
 import { useTheme } from '../../context/ThemeContext';
 import ThemedScreen from '../../components/ThemedScreen';
+import FormScroll from '../../components/FormScroll';
 
 import { FONTS } from '../../theme/fonts';
+import { createStyles } from '../../theme/responsive';
 const DAYS = [
   { id: 'MON', label: 'Monday' },
   { id: 'TUE', label: 'Tuesday' },
@@ -106,7 +108,7 @@ export default function OpeningHoursScreen({ navigation }: any) {
           Toggle a day on and set times as HH:MM (24-hour), e.g. 09:00 to 18:00
         </Text>
       </View>
-      <ScrollView contentContainerStyle={styles.scroll}>
+      <FormScroll contentContainerStyle={styles.scroll}>
         {DAYS.map((day) => {
           const d = hours[day.id] || { open: false, from: '09:00', to: '18:00' };
           const flagged = invalidDay === day.id;
@@ -177,12 +179,12 @@ export default function OpeningHoursScreen({ navigation }: any) {
             <Text style={styles.saveBtnText}>Save Hours</Text>}
         </TouchableOpacity>
         <View style={{ height: 32 }} />
-      </ScrollView>
+      </FormScroll>
     </ThemedScreen>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles({
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   header: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 8 },
   backText: { fontSize: 16, marginBottom: 10 },

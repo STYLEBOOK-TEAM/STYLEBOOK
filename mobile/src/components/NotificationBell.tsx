@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { notificationsAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { createStyles } from '../theme/responsive';
 
 /** How often the badge re-checks for new notifications while the screen is mounted. */
 const POLL_INTERVAL_MS = 30000;
@@ -184,7 +185,7 @@ const NotificationBell = ({ navigation }: { navigation?: any }) => {
   );
 };
 
-const styles = StyleSheet.create({
+const styles = createStyles({
   wrapper: { position: 'relative' },
   bellButton: { padding: 8, position: 'relative' },
   badge: { position: 'absolute', top: 2, right: 2, backgroundColor: '#ef4444', borderRadius: 999, minWidth: 18, height: 18, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 4 },

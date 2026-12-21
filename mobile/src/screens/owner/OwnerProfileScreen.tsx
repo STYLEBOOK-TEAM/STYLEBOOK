@@ -1,17 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet,
-  ScrollView, TextInput, Alert, ActivityIndicator, Modal, Image,
+  ScrollView, TextInput, Alert, ActivityIndicator, Modal, Image, useWindowDimensions,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
 import { shopsAPI, promosAPI } from '../../services/api';
 import { useTheme } from '../../context/ThemeContext';
 import ThemedScreen from '../../components/ThemedScreen';
+import FormScroll from '../../components/FormScroll';
+import KeyboardSheet from '../../components/KeyboardSheet';
 import ShopAvatar from '../../components/ShopAvatar';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { FONTS } from '../../theme/fonts';
+import { createStyles } from '../../theme/responsive';
 const CATEGORIES = [
   { id: 'SALON', label: 'Salon' },
   { id: 'BARBERSHOP', label: 'Barbershop' },
@@ -21,6 +24,8 @@ const CATEGORIES = [
 const CITIES = ['Accra', 'Kumasi', 'Takoradi', 'Tema', 'Cape Coast', 'Tamale'];
 
 export default function OwnerProfileScreen({ navigation }: any) {
+  // On narrow phones the logo and cover explanations sit one above the other.
+  const narrow = useWindowDimensions().width < 400;
   const { theme } = useTheme();
   const [shop, setShop] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -321,7 +326,7 @@ export default function OwnerProfileScreen({ navigation }: any) {
       <View style={styles.header}>
         <Text style={[styles.title, { color: theme.text }]}>Profile & Services</Text>
       </View>
-      <ScrollView contentContainerStyle={styles.scroll}>
+      <FormScroll contentContainerStyle={styles.scroll}>
         {/* Logo and cover, previewed together the way customers see the top of the shop page */}
         <Text style={[styles.h2, { color: theme.text }]}>Logo & Cover Photo</Text>
         <View>
@@ -341,7 +346,7 @@ export default function OwnerProfileScreen({ navigation }: any) {
             style={styles.logoPreview}
           />
         </View>
-        <View style={styles.brandRow}>
+        <View style={[styles.brandRow, narrow && { flexDirection: 'column', gap: 18 }]}>
           <View style={styles.brandCol}>
             <Text style={[styles.brandTitle, { color: theme.text }]}>Logo</Text>
             <Text style={[styles.brandHelp, { color: theme.textSecondary }]}>
@@ -640,12 +645,11 @@ export default function OwnerProfileScreen({ navigation }: any) {
         </TouchableOpacity>
 
         <View style={{ height: 32 }} />
-      </ScrollView>
+      </FormScroll>
 
       {/* Create promo modal */}
       <Modal visible={promoModal} animationType="slide" transparent>
-        <View style={styles.modalOverlay}>
-          <View style={[styles.modalContent, { backgroundColor: theme.surface }]}>
+        <KeyboardSheet overlayStyle={styles.modalOverlay} sheetStyle={[styles.modalContent, { backgroundColor: theme.surface }]}>
             <Text style={[styles.modalTitle, { color: theme.text }]}>Create Promo Offer</Text>
             <TouchableOpacity
               style={[styles.promoPickBtn, { backgroundColor: theme.background, borderColor: theme.accent }]}
@@ -682,14 +686,12 @@ export default function OwnerProfileScreen({ navigation }: any) {
                   <Text style={styles.modalSaveText}>Post Promo</Text>}
               </TouchableOpacity>
             </View>
-          </View>
-        </View>
+        </KeyboardSheet>
       </Modal>
 
       {/* Edit service modal */}
       <Modal visible={editModal} animationType="slide" transparent>
-        <View style={styles.modalOverlay}>
-          <View style={[styles.modalContent, { backgroundColor: theme.surface }]}>
+        <KeyboardSheet overlayStyle={styles.modalOverlay} sheetStyle={[styles.modalContent, { backgroundColor: theme.surface }]}>
             <Text style={[styles.modalTitle, { color: theme.text }]}>Edit Service</Text>
             <Text style={[styles.label, { color: theme.textSecondary }]}>Name</Text>
             <TextInput
@@ -735,14 +737,13 @@ export default function OwnerProfileScreen({ navigation }: any) {
                 <Text style={styles.modalSaveText}>Save</Text>
               </TouchableOpacity>
             </View>
-          </View>
-        </View>
+        </KeyboardSheet>
       </Modal>
     </ThemedScreen>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles({
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   header: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 8 },
   title: { fontSize: 22, fontFamily: FONTS.heading },

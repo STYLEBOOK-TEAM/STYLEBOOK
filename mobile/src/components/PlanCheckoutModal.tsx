@@ -8,6 +8,7 @@ import { useTheme } from '../context/ThemeContext';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { FONTS } from '../theme/fonts';
+import { createStyles } from '../theme/responsive';
 /**
  * Simulated checkout for shop subscription upgrades.
  *
@@ -156,9 +157,9 @@ export default function PlanCheckoutModal({ visible, planName, price, onCancel, 
           number field and the Pay button entirely. */}
       <KeyboardAvoidingView
         style={styles.sheetWrap}
-        // 'height' on Android to match every other screen in the app. Undefined relies on
-        // the window resizing for the keyboard, which edge-to-edge mode prevents.
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        // 'padding' on both platforms: with Android's edge-to-edge mode the window no longer
+        // shrinks for the keyboard, so the sheet has to make room itself.
+        behavior="padding"
         pointerEvents="box-none"
       >
       <View style={[styles.sheet, { backgroundColor: theme.surface }]}>
@@ -312,7 +313,7 @@ export default function PlanCheckoutModal({ visible, planName, price, onCancel, 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles({
   overlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.5)' },
   sheetWrap: { flex: 1, justifyContent: 'flex-end' },
   sheet: {

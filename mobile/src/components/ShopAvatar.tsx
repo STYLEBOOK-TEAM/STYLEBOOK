@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, Image, StyleSheet } from 'react-native';
 import { useTheme, ON_ACCENT } from '../context/ThemeContext';
 import { FONTS } from '../theme/fonts';
+import { createStyles } from '../theme/responsive';
 
 type Props = {
   name?: string;
@@ -48,7 +49,7 @@ export default function ShopAvatar({ name, logoUrl, coverUrl, size = 40, style, 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles({
   frame: { overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   image: { width: '100%', height: '100%' },
   initials: { color: ON_ACCENT, fontFamily: FONTS.heading },

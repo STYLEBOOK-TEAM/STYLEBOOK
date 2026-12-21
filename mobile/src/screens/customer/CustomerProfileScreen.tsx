@@ -9,6 +9,7 @@ import { useTheme } from '../../context/ThemeContext';
 import ThemedScreen from '../../components/ThemedScreen';
 
 import { FONTS } from '../../theme/fonts';
+import { createStyles } from '../../theme/responsive';
 export default function CustomerProfileScreen({ navigation }: any) {
   const { user, logout } = useAuth();
   const { isDark, toggleTheme, theme } = useTheme();
@@ -101,7 +102,7 @@ export default function CustomerProfileScreen({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles({
   scroll: { padding: 20 },
   profileHeader: {
     alignItems: 'center', paddingVertical: 32,

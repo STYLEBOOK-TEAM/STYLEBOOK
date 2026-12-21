@@ -9,8 +9,10 @@ import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import ThemedScreen from '../../components/ThemedScreen';
+import KeyboardSheet from '../../components/KeyboardSheet';
 
 import { FONTS } from '../../theme/fonts';
+import { createStyles, fs } from '../../theme/responsive';
 export default function OwnerReviewsScreen({ navigation }: any) {
   const { user } = useAuth();
   const { theme } = useTheme();
@@ -130,7 +132,7 @@ export default function OwnerReviewsScreen({ navigation }: any) {
       <View style={styles.header}>
         {navigation?.canGoBack?.() && (
           <TouchableOpacity onPress={() => navigation.goBack()}>
-            <Text style={{ color: theme.accent, fontSize: 16, marginBottom: 8 }}>← Back</Text>
+            <Text style={{ color: theme.accent, fontSize: fs(16), marginBottom: 8 }}>← Back</Text>
           </TouchableOpacity>
         )}
         <Text style={[styles.title, { color: theme.text }]}>Customer Reviews</Text>
@@ -150,7 +152,7 @@ export default function OwnerReviewsScreen({ navigation }: any) {
             return (
               <View key={star} style={styles.starRow}>
                 <View style={[styles.starLabel, { flexDirection: 'row', alignItems: 'center', gap: 2 }]}>
-                  <Text style={{ fontSize: 12, color: theme.textSecondary }}>{star}</Text>
+                  <Text style={{ fontSize: fs(12), color: theme.textSecondary }}>{star}</Text>
                   <Ionicons name="star" size={11} color="#E0A100" />
                 </View>
                 <View style={[styles.starBar, { backgroundColor: theme.surfaceSecondary }]}>
@@ -189,8 +191,7 @@ export default function OwnerReviewsScreen({ navigation }: any) {
       )}
 
       <Modal visible={replyModal} animationType="slide" transparent>
-        <View style={styles.modalOverlay}>
-          <View style={[styles.modalContent, { backgroundColor: theme.surface }]}>
+        <KeyboardSheet overlayStyle={styles.modalOverlay} sheetStyle={[styles.modalContent, { backgroundColor: theme.surface }]}>
             <Text style={[styles.modalTitle, { color: theme.text }]}>Reply to Review</Text>
             {selectedReview && (
               <View style={[styles.selectedReview, { backgroundColor: theme.background }]}>
@@ -225,14 +226,13 @@ export default function OwnerReviewsScreen({ navigation }: any) {
                 <Text style={styles.modalConfirmBtnText}>Post Reply</Text>
               </TouchableOpacity>
             </View>
-          </View>
-        </View>
+        </KeyboardSheet>
       </Modal>
     </ThemedScreen>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles({
   reviewPhoto: { width: '100%', height: 180, borderRadius: 10, marginBottom: 10, resizeMode: 'cover' },
   header: { padding: 20, paddingTop: 16 },
   title: { fontSize: 24, fontFamily: FONTS.heading },

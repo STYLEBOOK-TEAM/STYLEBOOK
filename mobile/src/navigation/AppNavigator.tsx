@@ -56,6 +56,8 @@ function CustomerTabs() {
         tabBarActiveTintColor: theme.accent,
         tabBarInactiveTintColor: theme.textTertiary,
         headerShown: false,
+        // Tuck the tab bar away while typing so it doesn't sit on top of the keyboard.
+        tabBarHideOnKeyboard: true,
       }}
     >
       <Tab.Screen
@@ -107,6 +109,8 @@ function OwnerTabs() {
         tabBarActiveTintColor: theme.accent,
         tabBarInactiveTintColor: theme.textTertiary,
         headerShown: false,
+        // Tuck the tab bar away while typing so it doesn't sit on top of the keyboard.
+        tabBarHideOnKeyboard: true,
       }}
     >
       <Tab.Screen

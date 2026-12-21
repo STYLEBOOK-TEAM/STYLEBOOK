@@ -11,6 +11,7 @@ import ShopAvatar from '../../components/ShopAvatar';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { FONTS } from '../../theme/fonts';
+import { createStyles } from '../../theme/responsive';
 export default function FeedScreen({ navigation }: any) {
   const { theme } = useTheme();
   const [posts, setPosts] = useState([]);
@@ -175,7 +176,7 @@ export default function FeedScreen({ navigation }: any) {
       {/* Comments Modal */}
       <Modal visible={commentModal} animationType="slide" transparent>
         <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          behavior="padding"
           style={styles.modalOverlay}
         >
           <View style={[styles.modalContent, { backgroundColor: theme.surface }]}>
@@ -228,7 +229,7 @@ export default function FeedScreen({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles({
   header: { padding: 20, paddingTop: 16, paddingBottom: 8, borderBottomWidth: 1 },
   title: { fontSize: 28, fontFamily: FONTS.heading },
   postCard: { borderBottomWidth: 1, marginBottom: 4 },

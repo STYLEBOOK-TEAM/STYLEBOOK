@@ -6,10 +6,12 @@ import {
 import { authAPI } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
+import FormScroll from '../../components/FormScroll';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import ThemedScreen from '../../components/ThemedScreen';
 
 import { FONTS } from '../../theme/fonts';
+import { createStyles } from '../../theme/responsive';
 export default function VerifyEmailScreen({ route, navigation }: any) {
   const { email } = route.params;
   const { login } = useAuth();
@@ -67,7 +69,7 @@ export default function VerifyEmailScreen({ route, navigation }: any) {
 
   return (
     <ThemedScreen>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
+      <FormScroll contentContainerStyle={{ flexGrow: 1 }}>
         <View style={styles.container}>
           <TouchableOpacity onPress={() => navigation.goBack()} style={styles.back}>
             <Text style={[styles.backText, { color: theme.accent }]}>← Back</Text>
@@ -118,12 +120,12 @@ export default function VerifyEmailScreen({ route, navigation }: any) {
             </TouchableOpacity>
           </Animated.View>
         </View>
-      </KeyboardAvoidingView>
+      </FormScroll>
     </ThemedScreen>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles({
   container: { flex: 1, padding: 24, paddingTop: 60 },
   back: { marginBottom: 32 },
   backText: { fontSize: 16 },

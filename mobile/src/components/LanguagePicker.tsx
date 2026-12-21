@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { Language } from '../i18n/strings';
+import { createStyles } from '../theme/responsive';
 
 const OPTIONS: { id: Language; label: string }[] = [
   { id: 'en', label: 'English' },
@@ -37,7 +38,7 @@ export default function LanguagePicker() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles({
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 14, paddingHorizontal: 16, gap: 12 },
   label: { fontSize: 15, fontWeight: '600' },
   sub: { fontSize: 12, marginTop: 2 },
