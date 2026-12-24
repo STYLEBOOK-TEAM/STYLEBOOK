@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet,
-  TextInput, Alert, ActivityIndicator, ScrollView,
+  TextInput, Alert, ActivityIndicator, ScrollView, Image,
 } from 'react-native';
-import * as ImagePicker from 'expo-image-picker';
+import { usePhotoPicker } from '../../components/PhotoPicker';
 import { postsAPI, shopsAPI } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -36,34 +36,28 @@ export default function CreatePostScreen({ navigation }: any) {
     }
   };
 
-  const pickImage = async () => {
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.8,
-    });
-
-    if (!result.canceled) {
-      setImageUri(result.assets[0].uri);
+  // Pick and crop, confirm in a preview, then upload. Nothing is uploaded until "Use this photo".
+  const photoPicker = usePhotoPicker({
+    aspect: [1, 1],
+    title: 'Use this photo for your post?',
+    help: 'It will show in the StyleBook feed.',
+    onConfirm: async (uri) => {
       setUploading(true);
       try {
         const formData = new FormData();
-        formData.append('file', {
-          uri: result.assets[0].uri,
-          type: 'image/jpeg',
-          name: 'post.jpg',
-        } as any);
+        formData.append('file', { uri, type: 'image/jpeg', name: 'post.jpg' } as any);
         const response = await postsAPI.uploadImage(formData);
+        setImageUri(uri);
         setImageUrl(response.data);
       } catch (error) {
-        Alert.alert('Error', 'Failed to upload image');
-        setImageUri('');
+        Alert.alert('Error', 'The photo could not be uploaded. Check your connection and try again.');
+        throw error;
       } finally {
         setUploading(false);
       }
-    }
-  };
+    },
+  });
+  const pickImage = photoPicker.pick;
 
   const createPost = async () => {
     if (!imageUrl) {
@@ -108,13 +102,10 @@ export default function CreatePostScreen({ navigation }: any) {
             <ActivityIndicator color={theme.accent} size="large" />
           ) : imageUri ? (
             <View style={styles.imagePreview}>
-              <Ionicons name="image" size={56} color={theme.accent} style={{ marginBottom: 8 }} />
-              <Text style={[styles.imagePreviewText, { color: '#4CAF50' }]}>
-                Image selected
-              </Text>
-              <Text style={[styles.changeText, { color: theme.textSecondary }]}>
-                Tap to change
-              </Text>
+              <Image source={{ uri: imageUri }} style={styles.chosenImage} />
+              <View style={styles.changeBadge}>
+                <Text style={styles.changeBadgeText}>Tap to change</Text>
+              </View>
             </View>
           ) : (
             <View style={styles.imagePlaceholder}>
@@ -179,6 +170,7 @@ export default function CreatePostScreen({ navigation }: any) {
           )}
         </TouchableOpacity>
       </FormScroll>
+      {photoPicker.modal}
     </ThemedScreen>
   );
 }
@@ -192,12 +184,16 @@ const styles = createStyles({
     justifyContent: 'center', alignItems: 'center',
     borderWidth: 2, borderStyle: 'dashed', marginBottom: 20,
   },
-  imagePreview: { alignItems: 'center' },
-  imagePreviewEmoji: { fontSize: 64, marginBottom: 8 },
+  imagePreview: { ...StyleSheet.absoluteFillObject, borderRadius: 14, overflow: 'hidden' },
+  chosenImage: { width: '100%', height: '100%' },
+  changeBadge: {
+    position: 'absolute', bottom: 12, alignSelf: 'center',
+    backgroundColor: '#000000aa', borderRadius: 16, paddingHorizontal: 14, paddingVertical: 6,
+  },
+  changeBadgeText: { color: '#FFFFFF', fontSize: 13, fontWeight: '600' },
   imagePreviewText: { fontSize: 16, fontWeight: '700' },
   changeText: { fontSize: 13, marginTop: 4 },
   imagePlaceholder: { alignItems: 'center' },
-  imagePlaceholderEmoji: { fontSize: 64, marginBottom: 12 },
   imagePlaceholderText: { fontSize: 16, fontWeight: '600' },
   imagePlaceholderSub: { fontSize: 13, marginTop: 4 },
   label: { fontSize: 13, marginBottom: 8 },

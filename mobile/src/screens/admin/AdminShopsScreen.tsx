@@ -1,14 +1,14 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet, FlatList, Image, ActivityIndicator,
-  Alert, RefreshControl, Modal, TextInput,
+  Alert, RefreshControl, TextInput,
 } from 'react-native';
 import { adminAPI } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import ThemedScreen from '../../components/ThemedScreen';
-import KeyboardSheet from '../../components/KeyboardSheet';
+import BottomSheet from '../../components/BottomSheet';
 
 import { FONTS } from '../../theme/fonts';
 import { createStyles } from '../../theme/responsive';
@@ -188,8 +188,11 @@ export default function AdminShopsScreen() {
         />
       )}
 
-      <Modal visible={!!reasonFor} transparent animationType="slide" onRequestClose={() => setReasonFor(null)}>
-        <KeyboardSheet overlayStyle={styles.overlay} sheetStyle={[styles.sheet, { backgroundColor: theme.surface }]}>
+      <BottomSheet
+        visible={!!reasonFor}
+        onClose={() => { setReasonFor(null); setReason(''); }}
+        sheetStyle={[styles.sheet, { backgroundColor: theme.surface }]}
+      >
             <Text style={[styles.sheetTitle, { color: theme.text }]}>
               {reasonFor?.action === 'reject'
                 ? t('admin.rejectTitle', { name: reasonFor?.shop.shop.name ?? '' })
@@ -221,8 +224,7 @@ export default function AdminShopsScreen() {
                 <Text style={styles.btnText}>{reasonFor?.action === 'reject' ? t('admin.reject') : t('admin.hide')}</Text>
               </TouchableOpacity>
             </View>
-        </KeyboardSheet>
-      </Modal>
+      </BottomSheet>
     </ThemedScreen>
   );
 }
@@ -251,7 +253,7 @@ const styles = createStyles({
   btnText: { color: '#fff', fontWeight: '800', fontSize: 14 },
   empty: { textAlign: 'center', marginTop: 40, fontSize: 14 },
   overlay: { flex: 1, backgroundColor: '#000000aa', justifyContent: 'flex-end' },
-  sheet: { borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 20, paddingBottom: 36 },
+  sheet: { borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 20, paddingBottom: 16 },
   sheetTitle: { fontSize: 18, fontFamily: FONTS.heading },
   sheetSub: { fontSize: 13, marginTop: 4, marginBottom: 12 },
   input: { borderRadius: 10, padding: 12, minHeight: 80, textAlignVertical: 'top', fontSize: 14 },

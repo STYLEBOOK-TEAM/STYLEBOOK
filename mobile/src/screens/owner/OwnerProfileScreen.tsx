@@ -1,15 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet,
-  ScrollView, TextInput, Alert, ActivityIndicator, Modal, Image, useWindowDimensions,
+  ScrollView, TextInput, Alert, ActivityIndicator, Image, useWindowDimensions,
 } from 'react-native';
-import * as ImagePicker from 'expo-image-picker';
+import { usePhotoPicker } from '../../components/PhotoPicker';
 import * as Location from 'expo-location';
 import { shopsAPI, promosAPI } from '../../services/api';
 import { useTheme } from '../../context/ThemeContext';
 import ThemedScreen from '../../components/ThemedScreen';
 import FormScroll from '../../components/FormScroll';
-import KeyboardSheet from '../../components/KeyboardSheet';
+import BottomSheet from '../../components/BottomSheet';
 import ShopAvatar from '../../components/ShopAvatar';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
@@ -75,15 +75,6 @@ export default function OwnerProfileScreen({ navigation }: any) {
     } catch (error) {
       // promo list is non-critical
     }
-  };
-
-  const pickPromoImage = async () => {
-    const result = await ImagePicker.launchImageLibraryAsync({
-      allowsEditing: true,
-      aspect: [16, 10],
-      quality: 0.8,
-    });
-    if (!result.canceled) setPromoImage(result.assets[0].uri);
   };
 
   const submitPromo = async () => {
@@ -167,66 +158,72 @@ export default function OwnerProfileScreen({ navigation }: any) {
     }
   };
 
-  // Logo and cover photo: pick and crop, then a preview asks the owner to confirm before
-  // anything is saved. (The phone's own crop screen ends with a "Crop" button; without this
-  // step, tapping it replaced the photo straight away.)
-  const [pendingImage, setPendingImage] = useState<{ uri: string; kind: 'cover' | 'logo' } | null>(null);
-  const [uploadingImage, setUploadingImage] = useState(false);
-
-  const pickImage = async (kind: 'cover' | 'logo') => {
-    const result = await ImagePicker.launchImageLibraryAsync({
-      allowsEditing: true,
-      aspect: kind === 'logo' ? [1, 1] : [16, 9],
-      quality: kind === 'logo' ? 0.85 : 0.8,
-    });
-    if (!result.canceled) setPendingImage({ uri: result.assets[0].uri, kind });
+  // Every photo on this screen goes through usePhotoPicker: after the phone's crop screen,
+  // a preview asks the owner to confirm before anything is uploaded or saved.
+  const uploadFailed = () => {
+    Alert.alert('Error', 'The photo could not be uploaded. Check your connection and try again.');
+    throw new Error('upload failed');
   };
-  const pickCoverPhoto = () => pickImage('cover');
-  const pickLogo = () => pickImage('logo');
-
-  const savePendingImage = async () => {
-    if (!pendingImage) return;
-    const { uri, kind } = pendingImage;
+  const photoForm = (uri: string, name: string) => {
     const formData = new FormData();
-    formData.append('file', { uri, type: 'image/jpeg', name: kind === 'logo' ? 'logo.jpg' : 'cover.jpg' } as any);
-    setUploadingImage(true);
-    try {
-      if (kind === 'logo') await shopsAPI.uploadLogo(formData);
-      else await shopsAPI.uploadCover(formData);
-      setPendingImage(null);
-      loadShop();
-      Alert.alert('Saved', kind === 'logo' ? 'Your shop logo has been updated.' : 'Your cover photo has been updated.');
-    } catch (error) {
-      Alert.alert('Error', 'The photo could not be uploaded. Check your connection and try again.');
-    } finally {
-      setUploadingImage(false);
-    }
+    formData.append('file', { uri, type: 'image/jpeg', name } as any);
+    return formData;
   };
 
-  const addGalleryPhoto = async () => {
+  const logoPicker = usePhotoPicker({
+    aspect: [1, 1],
+    quality: 0.85,
+    round: true,
+    title: 'Use this as your logo?',
+    help: 'Customers will see it in a circle next to your shop name.',
+    confirmLabel: 'Save',
+    onConfirm: async (uri) => {
+      try { await shopsAPI.uploadLogo(photoForm(uri, 'logo.jpg')); } catch { uploadFailed(); }
+      loadShop();
+      Alert.alert('Saved', 'Your shop logo has been updated.');
+    },
+  });
+
+  const coverPicker = usePhotoPicker({
+    aspect: [16, 9],
+    title: 'Use this as your cover photo?',
+    help: 'It will show across the top of your shop page.',
+    confirmLabel: 'Save',
+    onConfirm: async (uri) => {
+      try { await shopsAPI.uploadCover(photoForm(uri, 'cover.jpg')); } catch { uploadFailed(); }
+      loadShop();
+      Alert.alert('Saved', 'Your cover photo has been updated.');
+    },
+  });
+
+  const galleryPicker = usePhotoPicker({
+    title: 'Add this photo to your gallery?',
+    help: 'Customers will see it on your shop page.',
+    confirmLabel: 'Add photo',
+    onConfirm: async (uri) => {
+      try { await shopsAPI.addGalleryPhoto(photoForm(uri, 'gallery.jpg')); } catch { uploadFailed(); }
+      loadShop();
+      Alert.alert('Added', 'The photo is now in your gallery.');
+    },
+  });
+
+  const promoPicker = usePhotoPicker({
+    aspect: [16, 10],
+    title: 'Use this picture for your promo?',
+    help: 'Customers will see it on their home screen.',
+    onConfirm: (uri) => setPromoImage(uri),
+  });
+
+  const pickLogo = logoPicker.pick;
+  const pickCoverPhoto = coverPicker.pick;
+  const pickPromoImage = promoPicker.pick;
+
+  const addGalleryPhoto = () => {
     if (shop?.plan === 'FREE' && (shop?.photoUrls?.length || 0) >= 3) {
       Alert.alert('Limit Reached', 'Free plan allows 3 gallery photos. Upgrade to Pro for unlimited.');
       return;
     }
-    const result = await ImagePicker.launchImageLibraryAsync({
-      allowsEditing: true,
-      quality: 0.8,
-    });
-    if (!result.canceled) {
-      const formData = new FormData();
-      formData.append('file', {
-        uri: result.assets[0].uri,
-        type: 'image/jpeg',
-        name: 'gallery.jpg',
-      } as any);
-      try {
-        await shopsAPI.addGalleryPhoto(formData);
-        loadShop();
-        Alert.alert('Success', 'Photo added!');
-      } catch (error) {
-        Alert.alert('Error', 'Failed to upload photo');
-      }
-    }
+    galleryPicker.pick();
   };
 
   const deleteGalleryPhoto = (photoId: string) => {
@@ -635,58 +632,13 @@ export default function OwnerProfileScreen({ navigation }: any) {
         <View style={{ height: 32 }} />
       </FormScroll>
 
-      {/* Confirm a new logo or cover photo before it is saved */}
-      <Modal visible={!!pendingImage} animationType="fade" transparent onRequestClose={() => setPendingImage(null)}>
-        <View style={styles.confirmOverlay}>
-          <View style={[styles.confirmCard, { backgroundColor: theme.surface }]}>
-            <Text style={[styles.confirmTitle, { color: theme.text }]}>
-              {pendingImage?.kind === 'logo' ? 'Use this as your logo?' : 'Use this as your cover photo?'}
-            </Text>
-            <Text style={[styles.confirmHelp, { color: theme.textSecondary }]}>
-              {pendingImage?.kind === 'logo'
-                ? 'Customers will see it in a circle next to your shop name.'
-                : 'It will show across the top of your shop page.'}
-            </Text>
-            {pendingImage ? (
-              <Image
-                source={{ uri: pendingImage.uri }}
-                style={pendingImage.kind === 'logo' ? styles.confirmLogo : styles.confirmCover}
-              />
-            ) : null}
-            <TouchableOpacity
-              style={[styles.confirmSave, { backgroundColor: theme.accent }]}
-              onPress={savePendingImage}
-              disabled={uploadingImage}
-            >
-              {uploadingImage ? (
-                <ActivityIndicator color="#FFFFFF" />
-              ) : (
-                <Text style={styles.confirmSaveText}>Save</Text>
-              )}
-            </TouchableOpacity>
-            <View style={styles.confirmRow}>
-              <TouchableOpacity
-                style={[styles.confirmSecondary, { borderColor: theme.border }]}
-                onPress={() => pendingImage && pickImage(pendingImage.kind)}
-                disabled={uploadingImage}
-              >
-                <Text style={[styles.confirmSecondaryText, { color: theme.text }]}>Choose another</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.confirmSecondary, { borderColor: theme.border }]}
-                onPress={() => setPendingImage(null)}
-                disabled={uploadingImage}
-              >
-                <Text style={[styles.confirmSecondaryText, { color: theme.text }]}>Cancel</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      </Modal>
-
       {/* Create promo modal */}
-      <Modal visible={promoModal} animationType="slide" transparent>
-        <KeyboardSheet overlayStyle={styles.modalOverlay} sheetStyle={[styles.modalContent, { backgroundColor: theme.surface }]}>
+      <BottomSheet
+          visible={promoModal}
+          onClose={() => setPromoModal(false)}
+          dismissable={!promoSaving}
+          sheetStyle={[styles.modalContent, { backgroundColor: theme.surface }]}
+        >
             <Text style={[styles.modalTitle, { color: theme.text }]}>Create Promo Offer</Text>
             <TouchableOpacity
               style={[styles.promoPickBtn, { backgroundColor: theme.background, borderColor: theme.accent }]}
@@ -723,12 +675,14 @@ export default function OwnerProfileScreen({ navigation }: any) {
                   <Text style={styles.modalSaveText}>Post Promo</Text>}
               </TouchableOpacity>
             </View>
-        </KeyboardSheet>
-      </Modal>
+      </BottomSheet>
 
       {/* Edit service modal */}
-      <Modal visible={editModal} animationType="slide" transparent>
-        <KeyboardSheet overlayStyle={styles.modalOverlay} sheetStyle={[styles.modalContent, { backgroundColor: theme.surface }]}>
+      <BottomSheet
+          visible={editModal}
+          onClose={() => setEditModal(false)}
+          sheetStyle={[styles.modalContent, { backgroundColor: theme.surface }]}
+        >
             <Text style={[styles.modalTitle, { color: theme.text }]}>Edit Service</Text>
             <Text style={[styles.label, { color: theme.textSecondary }]}>Name</Text>
             <TextInput
@@ -774,8 +728,13 @@ export default function OwnerProfileScreen({ navigation }: any) {
                 <Text style={styles.modalSaveText}>Save</Text>
               </TouchableOpacity>
             </View>
-        </KeyboardSheet>
-      </Modal>
+      </BottomSheet>
+
+      {/* Photo previews (after the other modals so they sit on top) */}
+      {logoPicker.modal}
+      {coverPicker.modal}
+      {galleryPicker.modal}
+      {promoPicker.modal}
     </ThemedScreen>
   );
 }
@@ -794,17 +753,6 @@ const styles = createStyles({
   },
   uploadBtnText: { fontWeight: '700', fontSize: 14 },
   logoPreview: { position: 'absolute', left: 16, bottom: -30 },
-  confirmOverlay: { flex: 1, backgroundColor: '#000000aa', justifyContent: 'center', padding: 20 },
-  confirmCard: { borderRadius: 20, padding: 20 },
-  confirmTitle: { fontSize: 19, fontWeight: '800' },
-  confirmHelp: { fontSize: 14, lineHeight: 20, marginTop: 6, marginBottom: 16 },
-  confirmCover: { width: '100%', aspectRatio: 16 / 9, borderRadius: 12 },
-  confirmLogo: { width: 140, height: 140, borderRadius: 70, alignSelf: 'center' },
-  confirmSave: { height: 50, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginTop: 18 },
-  confirmSaveText: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
-  confirmRow: { flexDirection: 'row', gap: 10, marginTop: 10 },
-  confirmSecondary: { flex: 1, height: 46, borderRadius: 12, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
-  confirmSecondaryText: { fontSize: 14, fontWeight: '700' },
   brandRow: { flexDirection: 'row', gap: 12, marginTop: 40 },
   brandCol: { flex: 1, justifyContent: 'space-between' },
   brandTitle: { fontSize: 15, fontWeight: '800' },
@@ -888,7 +836,7 @@ const styles = createStyles({
   },
   addServiceText: { fontWeight: '700', fontSize: 15 },
   modalOverlay: { flex: 1, backgroundColor: '#000a', justifyContent: 'flex-end' },
-  modalContent: { borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 40 },
+  modalContent: { borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 16 },
   modalTitle: { fontSize: 20, fontFamily: FONTS.heading, marginBottom: 8 },
   modalActions: { flexDirection: 'row', gap: 12, marginTop: 20 },
   modalCancelBtn: { flex: 1, borderRadius: 12, padding: 16, alignItems: 'center' },

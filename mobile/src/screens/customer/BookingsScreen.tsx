@@ -1,14 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet, Image,
-  FlatList, ActivityIndicator, Alert, RefreshControl, Modal,
+  FlatList, ActivityIndicator, Alert, RefreshControl,
   ScrollView, TextInput,
 } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import { bookingsAPI, reviewsAPI, shopsAPI } from '../../services/api';
 import { useTheme } from '../../context/ThemeContext';
 import ThemedScreen from '../../components/ThemedScreen';
-import KeyboardSheet from '../../components/KeyboardSheet';
+import BottomSheet from '../../components/BottomSheet';
 import ReviewPhotoPicker from '../../components/ReviewPhotoPicker';
 import ShopAvatar from '../../components/ShopAvatar';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -381,9 +381,12 @@ export default function BookingsScreen({ navigation }: any) {
       )}
 
       {/* Reschedule Modal */}
-      <Modal visible={rescheduleModal} animationType="slide" transparent>
-        <View style={styles.modalOverlay}>
-          <View style={[styles.modalContent, { backgroundColor: theme.surface }]}>
+      <BottomSheet
+        visible={rescheduleModal}
+        onClose={() => setRescheduleModal(false)}
+        scroll={false}
+        sheetStyle={[styles.modalContent, { backgroundColor: theme.surface }]}
+      >
             <Text style={[styles.modalTitle, { color: theme.text }]}>Reschedule Booking</Text>
             <ScrollView>
               <Text style={[styles.modalLabel, { color: theme.textSecondary }]}>Select Date</Text>
@@ -450,13 +453,14 @@ export default function BookingsScreen({ navigation }: any) {
                 <Text style={styles.modalConfirmBtnText}>Confirm</Text>
               </TouchableOpacity>
             </View>
-          </View>
-        </View>
-      </Modal>
+      </BottomSheet>
 
       {/* Review Modal */}
-      <Modal visible={reviewModal} animationType="slide" transparent>
-        <KeyboardSheet overlayStyle={styles.modalOverlay} sheetStyle={[styles.modalContent, { backgroundColor: theme.surface }]}>
+      <BottomSheet
+          visible={reviewModal}
+          onClose={() => { setReviewModal(false); setReviewPhoto(null); }}
+          sheetStyle={[styles.modalContent, { backgroundColor: theme.surface }]}
+        >
             <Text style={[styles.modalTitle, { color: theme.text }]}>
               Review {reviewBooking?.shopName}
             </Text>
@@ -495,8 +499,7 @@ export default function BookingsScreen({ navigation }: any) {
                 <Text style={styles.modalConfirmBtnText}>Submit</Text>
               </TouchableOpacity>
             </View>
-        </KeyboardSheet>
-      </Modal>
+      </BottomSheet>
     </ThemedScreen>
   );
 }

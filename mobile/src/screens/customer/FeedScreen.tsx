@@ -2,12 +2,13 @@ import React, { useState, useEffect } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet,
   FlatList, ActivityIndicator, RefreshControl, TextInput,
-  KeyboardAvoidingView, Platform, Modal, Image,
+  Platform, Image,
 } from 'react-native';
 import { postsAPI } from '../../services/api';
 import { useTheme } from '../../context/ThemeContext';
 import ThemedScreen from '../../components/ThemedScreen';
 import ShopAvatar from '../../components/ShopAvatar';
+import BottomSheet from '../../components/BottomSheet';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { FONTS } from '../../theme/fonts';
@@ -174,12 +175,12 @@ export default function FeedScreen({ navigation }: any) {
       )}
 
       {/* Comments Modal */}
-      <Modal visible={commentModal} animationType="slide" transparent>
-        <KeyboardAvoidingView
-          behavior="padding"
-          style={styles.modalOverlay}
-        >
-          <View style={[styles.modalContent, { backgroundColor: theme.surface }]}>
+      <BottomSheet
+        visible={commentModal}
+        onClose={() => setCommentModal(false)}
+        scroll={false}
+        sheetStyle={[styles.modalContent, { backgroundColor: theme.surface }]}
+      >
             <View style={styles.modalHeader}>
               <Text style={[styles.modalTitle, { color: theme.text }]}>Comments</Text>
               <TouchableOpacity onPress={() => setCommentModal(false)}>
@@ -222,9 +223,7 @@ export default function FeedScreen({ navigation }: any) {
                 <Text style={styles.sendBtnText}>Send</Text>
               </TouchableOpacity>
             </View>
-          </View>
-        </KeyboardAvoidingView>
-      </Modal>
+      </BottomSheet>
     </ThemedScreen>
   );
 }
@@ -257,7 +256,7 @@ const styles = createStyles({
   emptyText: { fontSize: 18, fontWeight: '700' },
   emptySubtext: { fontSize: 14, marginTop: 8 },
   modalOverlay: { flex: 1, justifyContent: 'flex-end' },
-  modalContent: { borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '80%' },
+  modalContent: { borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '80%', padding: 0 },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 20 },
   modalTitle: { fontSize: 18, fontFamily: FONTS.heading },
   modalClose: { fontSize: 18 },

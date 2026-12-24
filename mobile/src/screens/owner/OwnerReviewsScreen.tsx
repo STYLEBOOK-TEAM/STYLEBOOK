@@ -2,14 +2,14 @@ import React, { useState, useEffect } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet,
   FlatList, ActivityIndicator, RefreshControl, TextInput,
-  Alert, Modal, Image,
+  Alert, Image,
 } from 'react-native';
 import { reviewsAPI } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import ThemedScreen from '../../components/ThemedScreen';
-import KeyboardSheet from '../../components/KeyboardSheet';
+import BottomSheet from '../../components/BottomSheet';
 
 import { FONTS } from '../../theme/fonts';
 import { createStyles, fs } from '../../theme/responsive';
@@ -190,8 +190,11 @@ export default function OwnerReviewsScreen({ navigation }: any) {
         />
       )}
 
-      <Modal visible={replyModal} animationType="slide" transparent>
-        <KeyboardSheet overlayStyle={styles.modalOverlay} sheetStyle={[styles.modalContent, { backgroundColor: theme.surface }]}>
+      <BottomSheet
+          visible={replyModal}
+          onClose={() => { setReplyModal(false); setReplyText(''); }}
+          sheetStyle={[styles.modalContent, { backgroundColor: theme.surface }]}
+        >
             <Text style={[styles.modalTitle, { color: theme.text }]}>Reply to Review</Text>
             {selectedReview && (
               <View style={[styles.selectedReview, { backgroundColor: theme.background }]}>
@@ -226,8 +229,7 @@ export default function OwnerReviewsScreen({ navigation }: any) {
                 <Text style={styles.modalConfirmBtnText}>Post Reply</Text>
               </TouchableOpacity>
             </View>
-        </KeyboardSheet>
-      </Modal>
+      </BottomSheet>
     </ThemedScreen>
   );
 }

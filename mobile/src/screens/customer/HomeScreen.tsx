@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity, StyleSheet,
   ActivityIndicator, RefreshControl,
-  ScrollView, Modal, Image, Alert,
+  ScrollView, Image, Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 // From safe-area-context, not react-native: the built-in SafeAreaView does nothing on
@@ -14,6 +14,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import NotificationBell from '../../components/NotificationBell';
 import ShopAvatar from '../../components/ShopAvatar';
+import BottomSheet from '../../components/BottomSheet';
 import { FONTS } from '../../theme/fonts';
 import { createStyles } from '../../theme/responsive';
 const CATEGORIES = [
@@ -418,9 +419,12 @@ export default function HomeScreen({ navigation }: any) {
         )}
       </ScrollView>
       {/* City Modal */}
-      <Modal visible={cityModal} animationType="slide" transparent>
-        <View style={styles.modalOverlay}>
-          <View style={[styles.modalContent, { backgroundColor: theme.surface }]}>
+      <BottomSheet
+        visible={cityModal}
+        onClose={() => setCityModal(false)}
+        scroll={false}
+        sheetStyle={[styles.modalContent, { backgroundColor: theme.surface }]}
+      >
             <Text style={[styles.modalTitle, { color: theme.text }]}>{t('home.chooseCity')}</Text>
             <Text style={[styles.modalSubtitle, { color: theme.textSecondary }]}>
               {t('home.chooseCitySub')}
@@ -461,9 +465,7 @@ export default function HomeScreen({ navigation }: any) {
                 </TouchableOpacity>
               ))}
             </ScrollView>
-          </View>
-        </View>
-      </Modal>
+      </BottomSheet>
     </SafeAreaView>
   );
 }
@@ -590,7 +592,7 @@ const styles = createStyles({
   modalOverlay: { flex: 1, backgroundColor: '#000000aa', justifyContent: 'flex-end' },
   modalContent: {
     borderTopLeftRadius: 24, borderTopRightRadius: 24,
-    padding: 24, paddingBottom: 40, maxHeight: '80%',
+    padding: 24, paddingBottom: 16, maxHeight: '80%',
   },
   modalTitle: { fontSize: 20, fontFamily: FONTS.heading, marginBottom: 4 },
   modalSubtitle: { fontSize: 13, marginBottom: 20 },

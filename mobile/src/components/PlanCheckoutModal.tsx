@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity, StyleSheet,
-  Modal, ScrollView, ActivityIndicator, Pressable,
-  KeyboardAvoidingView, Platform,
+  ScrollView, ActivityIndicator, Platform,
 } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import BottomSheet from './BottomSheet';
 
 import { FONTS } from '../theme/fonts';
 import { createStyles } from '../theme/responsive';
@@ -147,22 +147,13 @@ export default function PlanCheckoutModal({ visible, planName, price, onCancel, 
   };
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onCancel}>
-      <Pressable
-        style={styles.overlay}
-        onPress={() => stage === 'details' && onCancel()}
-      />
-
-      {/* Lifts the sheet above the keyboard — the numeric keypad was covering the
-          number field and the Pay button entirely. */}
-      <KeyboardAvoidingView
-        style={styles.sheetWrap}
-        // 'padding' on both platforms: with Android's edge-to-edge mode the window no longer
-        // shrinks for the keyboard, so the sheet has to make room itself.
-        behavior="padding"
-        pointerEvents="box-none"
-      >
-      <View style={[styles.sheet, { backgroundColor: theme.surface }]}>
+    <BottomSheet
+      visible={visible}
+      onClose={onCancel}
+      dismissable={stage === 'details'}
+      scroll={false}
+      sheetStyle={[styles.sheet, { backgroundColor: theme.surface }]}
+    >
         <View style={[styles.demoBanner, { backgroundColor: theme.accentLight, borderColor: theme.accent }]}>
           <Text style={[styles.demoText, { color: theme.accent }]}>
             Demo checkout — no money is charged
@@ -307,9 +298,7 @@ export default function PlanCheckoutModal({ visible, planName, price, onCancel, 
             </TouchableOpacity>
           </View>
         )}
-      </View>
-      </KeyboardAvoidingView>
-    </Modal>
+    </BottomSheet>
   );
 }
 
@@ -318,7 +307,7 @@ const styles = createStyles({
   sheetWrap: { flex: 1, justifyContent: 'flex-end' },
   sheet: {
     borderTopLeftRadius: 24, borderTopRightRadius: 24,
-    padding: 24, paddingBottom: 32, maxHeight: '88%',
+    padding: 24, paddingBottom: 16, maxHeight: '88%',
   },
   demoBanner: {
     borderRadius: 10, borderWidth: 1, paddingVertical: 8,

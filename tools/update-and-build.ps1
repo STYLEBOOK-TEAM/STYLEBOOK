@@ -24,6 +24,7 @@ $old = @(
     'mobile\AGENTS.md', 'mobile\CLAUDE.md', 'mobile\.claude', 'mobile\icon.png',
     'mobile\assets\onboarding1.png', 'mobile\assets\onboarding.jpg',
     'mobile\src\screens\WelcomeScreen.tsx', 'mobile\src\components\StripeBar.tsx',
+    'mobile\src\components\KeyboardSheet.tsx',
     'tools\cleanup-repo.bat', 'tools\cleanup-repo.ps1',
     'tools\publish-demo.bat', 'tools\publish-demo.ps1'
 )

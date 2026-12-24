@@ -15,6 +15,7 @@ import { AuthProvider } from './src/context/AuthContext';
 import { ThemeProvider, useTheme } from './src/context/ThemeContext';
 import { LanguageProvider } from './src/context/LanguageContext';
 import AppNavigator from './src/navigation/AppNavigator';
+import { SheetHost } from './src/components/BottomSheet';
 import { wakeServer } from './src/services/api';
 import { useFonts, YoungSerif_400Regular } from '@expo-google-fonts/young-serif';
 
@@ -57,7 +58,10 @@ export default function App() {
         <ThemeProvider>
           <LanguageProvider>
             <AuthProvider>
-              <AppContent />
+              {/* Draws the app's pop-up sheets above every screen (see BottomSheet). */}
+              <SheetHost>
+                <AppContent />
+              </SheetHost>
             </AuthProvider>
           </LanguageProvider>
         </ThemeProvider>
