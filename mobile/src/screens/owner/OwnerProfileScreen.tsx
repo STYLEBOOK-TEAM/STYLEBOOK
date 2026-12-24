@@ -167,51 +167,39 @@ export default function OwnerProfileScreen({ navigation }: any) {
     }
   };
 
-  const pickCoverPhoto = async () => {
-    const result = await ImagePicker.launchImageLibraryAsync({
-      allowsEditing: true,
-      aspect: [16, 9],
-      quality: 0.8,
-    });
-    if (!result.canceled) {
-      const formData = new FormData();
-      formData.append('file', {
-        uri: result.assets[0].uri,
-        type: 'image/jpeg',
-        name: 'cover.jpg',
-      } as any);
-      try {
-        await shopsAPI.uploadCover(formData);
-        loadShop();
-        Alert.alert('Success', 'Cover photo updated!');
-      } catch (error) {
-        Alert.alert('Error', 'Failed to upload photo');
-      }
-    }
-  };
+  // Logo and cover photo: pick and crop, then a preview asks the owner to confirm before
+  // anything is saved. (The phone's own crop screen ends with a "Crop" button; without this
+  // step, tapping it replaced the photo straight away.)
+  const [pendingImage, setPendingImage] = useState<{ uri: string; kind: 'cover' | 'logo' } | null>(null);
+  const [uploadingImage, setUploadingImage] = useState(false);
 
-  // The logo is the small round picture customers see next to the shop's name (feed,
-  // lists, map pins, bookings). It is cropped to a square so it fits the circle neatly.
-  const pickLogo = async () => {
+  const pickImage = async (kind: 'cover' | 'logo') => {
     const result = await ImagePicker.launchImageLibraryAsync({
       allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.85,
+      aspect: kind === 'logo' ? [1, 1] : [16, 9],
+      quality: kind === 'logo' ? 0.85 : 0.8,
     });
-    if (!result.canceled) {
-      const formData = new FormData();
-      formData.append('file', {
-        uri: result.assets[0].uri,
-        type: 'image/jpeg',
-        name: 'logo.jpg',
-      } as any);
-      try {
-        await shopsAPI.uploadLogo(formData);
-        loadShop();
-        Alert.alert('Success', 'Shop logo updated!');
-      } catch (error) {
-        Alert.alert('Error', 'Failed to upload logo');
-      }
+    if (!result.canceled) setPendingImage({ uri: result.assets[0].uri, kind });
+  };
+  const pickCoverPhoto = () => pickImage('cover');
+  const pickLogo = () => pickImage('logo');
+
+  const savePendingImage = async () => {
+    if (!pendingImage) return;
+    const { uri, kind } = pendingImage;
+    const formData = new FormData();
+    formData.append('file', { uri, type: 'image/jpeg', name: kind === 'logo' ? 'logo.jpg' : 'cover.jpg' } as any);
+    setUploadingImage(true);
+    try {
+      if (kind === 'logo') await shopsAPI.uploadLogo(formData);
+      else await shopsAPI.uploadCover(formData);
+      setPendingImage(null);
+      loadShop();
+      Alert.alert('Saved', kind === 'logo' ? 'Your shop logo has been updated.' : 'Your cover photo has been updated.');
+    } catch (error) {
+      Alert.alert('Error', 'The photo could not be uploaded. Check your connection and try again.');
+    } finally {
+      setUploadingImage(false);
     }
   };
 
@@ -647,6 +635,55 @@ export default function OwnerProfileScreen({ navigation }: any) {
         <View style={{ height: 32 }} />
       </FormScroll>
 
+      {/* Confirm a new logo or cover photo before it is saved */}
+      <Modal visible={!!pendingImage} animationType="fade" transparent onRequestClose={() => setPendingImage(null)}>
+        <View style={styles.confirmOverlay}>
+          <View style={[styles.confirmCard, { backgroundColor: theme.surface }]}>
+            <Text style={[styles.confirmTitle, { color: theme.text }]}>
+              {pendingImage?.kind === 'logo' ? 'Use this as your logo?' : 'Use this as your cover photo?'}
+            </Text>
+            <Text style={[styles.confirmHelp, { color: theme.textSecondary }]}>
+              {pendingImage?.kind === 'logo'
+                ? 'Customers will see it in a circle next to your shop name.'
+                : 'It will show across the top of your shop page.'}
+            </Text>
+            {pendingImage ? (
+              <Image
+                source={{ uri: pendingImage.uri }}
+                style={pendingImage.kind === 'logo' ? styles.confirmLogo : styles.confirmCover}
+              />
+            ) : null}
+            <TouchableOpacity
+              style={[styles.confirmSave, { backgroundColor: theme.accent }]}
+              onPress={savePendingImage}
+              disabled={uploadingImage}
+            >
+              {uploadingImage ? (
+                <ActivityIndicator color="#FFFFFF" />
+              ) : (
+                <Text style={styles.confirmSaveText}>Save</Text>
+              )}
+            </TouchableOpacity>
+            <View style={styles.confirmRow}>
+              <TouchableOpacity
+                style={[styles.confirmSecondary, { borderColor: theme.border }]}
+                onPress={() => pendingImage && pickImage(pendingImage.kind)}
+                disabled={uploadingImage}
+              >
+                <Text style={[styles.confirmSecondaryText, { color: theme.text }]}>Choose another</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.confirmSecondary, { borderColor: theme.border }]}
+                onPress={() => setPendingImage(null)}
+                disabled={uploadingImage}
+              >
+                <Text style={[styles.confirmSecondaryText, { color: theme.text }]}>Cancel</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
       {/* Create promo modal */}
       <Modal visible={promoModal} animationType="slide" transparent>
         <KeyboardSheet overlayStyle={styles.modalOverlay} sheetStyle={[styles.modalContent, { backgroundColor: theme.surface }]}>
@@ -757,6 +794,17 @@ const styles = createStyles({
   },
   uploadBtnText: { fontWeight: '700', fontSize: 14 },
   logoPreview: { position: 'absolute', left: 16, bottom: -30 },
+  confirmOverlay: { flex: 1, backgroundColor: '#000000aa', justifyContent: 'center', padding: 20 },
+  confirmCard: { borderRadius: 20, padding: 20 },
+  confirmTitle: { fontSize: 19, fontWeight: '800' },
+  confirmHelp: { fontSize: 14, lineHeight: 20, marginTop: 6, marginBottom: 16 },
+  confirmCover: { width: '100%', aspectRatio: 16 / 9, borderRadius: 12 },
+  confirmLogo: { width: 140, height: 140, borderRadius: 70, alignSelf: 'center' },
+  confirmSave: { height: 50, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginTop: 18 },
+  confirmSaveText: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
+  confirmRow: { flexDirection: 'row', gap: 10, marginTop: 10 },
+  confirmSecondary: { flex: 1, height: 46, borderRadius: 12, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  confirmSecondaryText: { fontSize: 14, fontWeight: '700' },
   brandRow: { flexDirection: 'row', gap: 12, marginTop: 40 },
   brandCol: { flex: 1, justifyContent: 'space-between' },
   brandTitle: { fontSize: 15, fontWeight: '800' },

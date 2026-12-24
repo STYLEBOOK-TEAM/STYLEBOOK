@@ -1,5 +1,6 @@
 package com.stylebook.dto;
 import com.stylebook.entity.Shop;
+import jakarta.validation.constraints.*;
 import lombok.Data;
 import java.util.List;
 public class ShopDTO {
@@ -70,14 +71,25 @@ public class ShopDTO {
     }
     @Data
     public static class UpdateShopRequest {
+        @Size(min = 2, max = 80, message = "Shop name must be 2 to 80 characters")
         private String name;
+        @Size(max = 1000, message = "Description can be at most 1000 characters")
         private String description;
+        @Size(max = 60, message = "City can be at most 60 characters")
         private String city;
+        @Size(max = 500, message = "Google Maps link is too long")
         private String googleMapsLink;
+        @Size(max = 200, message = "Location description can be at most 200 characters")
         private String locationDescription;
+        @Size(max = 30, message = "Unknown category")
         private String category;
+        @Size(max = 2000, message = "Opening hours are too long")
         private String openingHours;
+        @DecimalMin(value = "-90", message = "Location is not valid")
+        @DecimalMax(value = "90", message = "Location is not valid")
         private Double latitude;
+        @DecimalMin(value = "-180", message = "Location is not valid")
+        @DecimalMax(value = "180", message = "Location is not valid")
         private Double longitude;
     }
 }

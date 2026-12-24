@@ -1,6 +1,7 @@
 package com.stylebook.dto;
 
 import com.stylebook.entity.Shop;
+import jakarta.validation.constraints.*;
 import lombok.Data;
 
 public class AdminDTO {
@@ -37,6 +38,7 @@ public class AdminDTO {
 
     @Data
     public static class ReasonRequest {
+        @Size(max = 500, message = "Reason can be at most 500 characters")
         private String reason;
     }
 }

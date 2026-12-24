@@ -39,6 +39,11 @@ import StaffScreen from '../screens/owner/StaffScreen';
 import LoyaltyScreen from '../screens/owner/LoyaltyScreen';
 // Admin
 import AdminShopsScreen from '../screens/admin/AdminShopsScreen';
+// Shared
+import LegalScreen from '../screens/common/LegalScreen';
+import PhotoCreditsScreen from '../screens/common/PhotoCreditsScreen';
+import DeleteAccountScreen from '../screens/common/DeleteAccountScreen';
+import HelpScreen from '../screens/common/HelpScreen';
 
 const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -178,9 +183,13 @@ export default function AppNavigator() {
             <Stack.Screen name="ResetPassword" component={ResetPasswordScreen} />
             <Stack.Screen name="OwnerLogin" component={OwnerLoginScreen} />
             <Stack.Screen name="VerifyEmail" component={VerifyEmailScreen} />
+            <Stack.Screen name="Legal" component={LegalScreen} />
           </>
         ) : user.admin ? (
-          <Stack.Screen name="AdminShops" component={AdminShopsScreen} />
+          <>
+            <Stack.Screen name="AdminShops" component={AdminShopsScreen} />
+            <Stack.Screen name="Legal" component={LegalScreen} />
+          </>
         ) : user.role === 'CUSTOMER' ? (
           <>
             <Stack.Screen name="CustomerTabs" component={CustomerTabs} />
@@ -190,6 +199,10 @@ export default function AppNavigator() {
             <Stack.Screen name="MyReviews" component={MyReviewsScreen} />
             <Stack.Screen name="Settings" component={SettingsScreen} />
             <Stack.Screen name="ShopMap" component={ShopMapScreen} />
+            <Stack.Screen name="Legal" component={LegalScreen} />
+            <Stack.Screen name="PhotoCredits" component={PhotoCreditsScreen} />
+            <Stack.Screen name="DeleteAccount" component={DeleteAccountScreen} />
+            <Stack.Screen name="Help" component={HelpScreen} />
           </>
         ) : (
           <>
@@ -200,6 +213,10 @@ export default function AppNavigator() {
             <Stack.Screen name="OwnerStats" component={OwnerStatsScreen} />
             <Stack.Screen name="Staff" component={StaffScreen} />
             <Stack.Screen name="Loyalty" component={LoyaltyScreen} />
+            <Stack.Screen name="Legal" component={LegalScreen} />
+            <Stack.Screen name="PhotoCredits" component={PhotoCreditsScreen} />
+            <Stack.Screen name="DeleteAccount" component={DeleteAccountScreen} />
+            <Stack.Screen name="Help" component={HelpScreen} />
           </>
         )}
       </Stack.Navigator>

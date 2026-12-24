@@ -35,6 +35,8 @@ public class SecurityConfig {
                 session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/**", "/uploads/**", "/ws/**").permitAll()
+                // Public web pages: privacy policy, terms, and deleting an account from the web.
+                .requestMatchers("/privacy", "/terms", "/account/delete").permitAll()
                 // These two GETs live under /api/shops but belong to a signed-in user. They must
                 // be listed before the public GET rule below, because the first match wins.
                 .requestMatchers(HttpMethod.GET, "/api/shops/my-shop", "/api/shops/favourites").authenticated()

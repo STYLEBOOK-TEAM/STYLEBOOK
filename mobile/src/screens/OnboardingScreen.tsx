@@ -411,7 +411,12 @@ export default function OnboardingScreen({ navigation }: any) {
             <Text style={styles.buttonText}>Get started</Text>
           </TouchableOpacity>
         </Animated.View>
-        <Text style={styles.terms}>By continuing, you agree to our terms and conditions</Text>
+        <Text style={styles.terms}>
+          By continuing, you agree to our{' '}
+          <Text style={styles.termsLink} onPress={() => navigation.navigate('Legal', { doc: 'terms' })} accessibilityRole="link">terms and conditions</Text>
+          {' '}and{' '}
+          <Text style={styles.termsLink} onPress={() => navigation.navigate('Legal', { doc: 'privacy' })} accessibilityRole="link">privacy policy</Text>
+        </Text>
       </View>
     </SafeAreaView>
   );
@@ -482,5 +487,6 @@ const styles = createStyles({
   barOn: { width: 24, backgroundColor: MINT },
   button: { height: 56, borderRadius: 14, backgroundColor: BUTTON, alignItems: 'center', justifyContent: 'center' },
   buttonText: { fontSize: 16, fontWeight: '700', color: '#FFFFFF' },
-  terms: { fontSize: 11, textAlign: 'center', marginTop: 12, color: 'rgba(255,255,255,0.7)' },
+  terms: { fontSize: 12, lineHeight: 18, textAlign: 'center', marginTop: 12, color: 'rgba(255,255,255,0.75)' },
+  termsLink: { color: '#FFFFFF', fontWeight: '600', textDecorationLine: 'underline' },
 });

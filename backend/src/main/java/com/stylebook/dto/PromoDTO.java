@@ -1,13 +1,17 @@
 package com.stylebook.dto;
 
 import com.stylebook.entity.Promo;
+import jakarta.validation.constraints.*;
 import lombok.Data;
 
 public class PromoDTO {
 
     @Data
     public static class CreatePromoRequest {
+        @Size(max = 500, message = "Picture link is too long")
         private String imageUrl;
+        @NotBlank(message = "Please describe your promo offer")
+        @Size(max = 300, message = "Promo details can be at most 300 characters")
         private String details;
     }
 

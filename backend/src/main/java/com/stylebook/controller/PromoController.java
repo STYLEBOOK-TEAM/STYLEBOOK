@@ -1,5 +1,6 @@
 package com.stylebook.controller;
 
+import jakarta.validation.Valid;
 import com.stylebook.dto.PromoDTO;
 import com.stylebook.service.FileUploadService;
 import com.stylebook.service.PromoService;
@@ -42,7 +43,7 @@ public class PromoController {
 
     @PostMapping
     public ResponseEntity<PromoDTO.PromoResponse> create(
-            @RequestBody PromoDTO.CreatePromoRequest request,
+            @Valid @RequestBody PromoDTO.CreatePromoRequest request,
             Authentication authentication) {
         UUID ownerId = (UUID) authentication.getPrincipal();
         return ResponseEntity.ok(promoService.create(ownerId, request));

@@ -14,6 +14,24 @@ The security measures in StyleBook and the files that implement them.
 | 8 | CORS wildcard + credentials; error text leaked | Credentials off; unexpected-error details removed | SecurityConfig, GlobalExceptionHandler |
 | 9 | No limit on how fast one address could hit login/sign-up/code endpoints | Per-IP rate limiting, answers 429 with Retry-After | RateLimitFilter, application.properties |
 
+## Input checks, privacy and account deletion
+
+- Every form the app sends is checked on the server too (length limits, prices above 0, ratings 1 to 5,
+  required fields). A failed check comes back as `{"error": "<friendly message>", "<field>": "..."}`,
+  so the app shows the message. The checks are on the request classes in `backend/.../dto/`.
+- Reviews and comments show the writer as first name plus surname initial ("Ama M."), not the full name.
+- Privacy policy and terms: in the app (Settings, and the links on the opening screen) and as web pages at
+  `/privacy` and `/terms` on the server. The words live in `mobile/src/legal/content.ts` and
+  `backend/src/main/resources/legal/*.html`; change both together.
+- Delete my account: in the app (Settings > Delete my account, password needed) and on the web at
+  `/account/delete` (email and password). It cancels upcoming bookings, removes reviews, saved shops,
+  likes, comments, notifications and devices, takes an owner's shop off StyleBook, and wipes the
+  name, email and phone. Booking records stay for the shop without the person's details. Old logins
+  stop working straight away. Demo accounts (`@demoshops.com`) can't be deleted.
+- Photo credits for the demo photos: Settings > Photo credits (from `docs/PHOTO-CREDITS.md`).
+- Support email: stylebookghana@gmail.com, shown in the privacy policy, the terms and Settings > Help & contact
+  (`mobile/src/screens/common/HelpScreen.tsx`). The same address sends the app's emails (`EMAIL_FROM_ADDRESS` on Render).
+
 ## Environment variables
 
 | Name | Where | Meaning |

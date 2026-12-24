@@ -121,7 +121,9 @@ To run the backend against your own PostgreSQL instead, set `JWT_SECRET` and the
 
 Passwords are hashed with BCrypt, sign-in uses signed tokens that last 30 days, codes expire and
 lock after 5 wrong tries, the API is rate-limited, uploads must be real images, and every change
-is checked against the signed-in user on the server. Details: [`docs/SECURITY.md`](docs/SECURITY.md).
+is checked against the signed-in user on the server. Every form is checked on the server as well,
+there is a privacy policy and terms (in the app and at `/privacy` and `/terms`), and people can
+delete their account in Settings or at `/account/delete`. Details: [`docs/SECURITY.md`](docs/SECURITY.md).
 
 ## Next steps
 

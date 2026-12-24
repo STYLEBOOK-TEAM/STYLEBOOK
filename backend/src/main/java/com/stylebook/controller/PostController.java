@@ -1,5 +1,6 @@
 package com.stylebook.controller;
 
+import jakarta.validation.Valid;
 import com.stylebook.dto.PostDTO;
 import com.stylebook.service.FileUploadService;
 import com.stylebook.service.PostService;
@@ -47,7 +48,7 @@ public class PostController {
 
     @PostMapping
     public ResponseEntity<PostDTO.PostResponse> createPost(
-            @RequestBody PostDTO.CreatePostRequest request,
+            @Valid @RequestBody PostDTO.CreatePostRequest request,
             Authentication authentication) {
         UUID ownerId = (UUID) authentication.getPrincipal();
         return ResponseEntity.ok(postService.createPost(ownerId, request));
@@ -72,7 +73,7 @@ public class PostController {
     @PostMapping("/{postId}/comments")
     public ResponseEntity<PostDTO.CommentResponse> addComment(
             @PathVariable UUID postId,
-            @RequestBody PostDTO.CommentRequest request,
+            @Valid @RequestBody PostDTO.CommentRequest request,
             Authentication authentication) {
         UUID userId = (UUID) authentication.getPrincipal();
         return ResponseEntity.ok(postService.addComment(userId, postId, request));

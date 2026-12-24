@@ -5,6 +5,7 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import ThemedScreen from '../../components/ThemedScreen';
 import LanguagePicker from '../../components/LanguagePicker';
 import { useLanguage } from '../../context/LanguageContext';
@@ -165,10 +166,29 @@ export default function SettingsScreen({ navigation }: any) {
             <Text style={[styles.rowLabel, { color: theme.text }]}>App Version</Text>
             <Text style={[styles.rowValue, { color: theme.textSecondary }]}>{APP_VERSION}</Text>
           </View>
+          <TouchableOpacity style={[styles.linkRow, { borderTopColor: theme.border }]} onPress={() => navigation.navigate('Help')} accessibilityRole="button">
+            <Text style={[styles.rowLabel, { color: theme.text }]}>Help & contact</Text>
+            <Ionicons name="chevron-forward" size={18} color={theme.textTertiary} />
+          </TouchableOpacity>
+          <TouchableOpacity style={[styles.linkRow, { borderTopColor: theme.border }]} onPress={() => navigation.navigate('Legal', { doc: 'privacy' })} accessibilityRole="button">
+            <Text style={[styles.rowLabel, { color: theme.text }]}>Privacy policy</Text>
+            <Ionicons name="chevron-forward" size={18} color={theme.textTertiary} />
+          </TouchableOpacity>
+          <TouchableOpacity style={[styles.linkRow, { borderTopColor: theme.border }]} onPress={() => navigation.navigate('Legal', { doc: 'terms' })} accessibilityRole="button">
+            <Text style={[styles.rowLabel, { color: theme.text }]}>Terms and conditions</Text>
+            <Ionicons name="chevron-forward" size={18} color={theme.textTertiary} />
+          </TouchableOpacity>
+          <TouchableOpacity style={[styles.linkRow, { borderTopColor: theme.border }]} onPress={() => navigation.navigate('PhotoCredits')} accessibilityRole="button">
+            <Text style={[styles.rowLabel, { color: theme.text }]}>Photo credits</Text>
+            <Ionicons name="chevron-forward" size={18} color={theme.textTertiary} />
+          </TouchableOpacity>
         </View>
 
         <TouchableOpacity style={[styles.signOutBtn, { borderColor: '#f44336' }]} onPress={logout}>
           <Text style={styles.signOutText}>Sign Out</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.deleteLink} onPress={() => navigation.navigate('DeleteAccount')} accessibilityRole="button">
+          <Text style={styles.deleteLinkText}>Delete my account</Text>
         </TouchableOpacity>
       </ScrollView>
     </ThemedScreen>
@@ -195,4 +215,10 @@ const styles = createStyles({
     borderWidth: 1, marginTop: 32,
   },
   signOutText: { color: '#f44336', fontSize: 15, fontWeight: '700' },
+  linkRow: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    paddingVertical: 14, borderTopWidth: 1,
+  },
+  deleteLink: { alignItems: 'center', paddingVertical: 14, marginTop: 8 },
+  deleteLinkText: { color: '#B3261E', fontSize: 14, fontWeight: '600' },
 });

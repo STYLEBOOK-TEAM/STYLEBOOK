@@ -72,6 +72,11 @@ export async function wakeServer(): Promise<void> {
   }
 }
 
+/** Deleting your own account (Settings > Delete my account). */
+export const accountAPI = {
+  deleteAccount: (password: string) => api.delete('/account', { data: { password } }),
+};
+
 export const authAPI = {
   registerCustomer: (data: any) => api.post('/auth/register/customer', data),
   registerOwner: (data: any) => api.post('/auth/register/owner', data),

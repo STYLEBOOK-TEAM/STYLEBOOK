@@ -1,5 +1,6 @@
 package com.stylebook.controller;
-import com.stylebook.dto.ServiceDTO;
+
+import jakarta.validation.Valid;import com.stylebook.dto.ServiceDTO;
 import com.stylebook.dto.ShopDTO;
 import com.stylebook.service.FileUploadService;
 import com.stylebook.service.ShopService;
@@ -49,7 +50,7 @@ public class ShopController {
     }
     @PutMapping("/my-shop")
     public ResponseEntity<ShopDTO.ShopResponse> updateShop(
-            @RequestBody ShopDTO.UpdateShopRequest request,
+            @Valid @RequestBody ShopDTO.UpdateShopRequest request,
             Authentication authentication) {
         UUID ownerId = (UUID) authentication.getPrincipal();
         return ResponseEntity.ok(shopService.updateShop(ownerId, request));
@@ -96,7 +97,7 @@ public class ShopController {
     }
     @PostMapping("/my-shop/services")
     public ResponseEntity<ServiceDTO.ServiceResponse> addService(
-            @RequestBody ServiceDTO.CreateServiceRequest request,
+            @Valid @RequestBody ServiceDTO.CreateServiceRequest request,
             Authentication authentication) {
         UUID ownerId = (UUID) authentication.getPrincipal();
         return ResponseEntity.ok(shopService.addService(ownerId, request));
@@ -104,7 +105,7 @@ public class ShopController {
     @PutMapping("/my-shop/services/{serviceId}")
     public ResponseEntity<ServiceDTO.ServiceResponse> updateService(
             @PathVariable UUID serviceId,
-            @RequestBody ServiceDTO.CreateServiceRequest request,
+            @Valid @RequestBody ServiceDTO.CreateServiceRequest request,
             Authentication authentication) {
         UUID ownerId = (UUID) authentication.getPrincipal();
         return ResponseEntity.ok(shopService.updateService(ownerId, serviceId, request));

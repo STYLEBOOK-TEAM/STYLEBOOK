@@ -95,7 +95,8 @@ public class RateLimitFilter extends OncePerRequestFilter {
             return null;
         }
         if ("POST".equals(method)) {
-            if (path.equals("/api/auth/login")) {
+            // Deleting an account checks a password, so it gets the same limit as logging in.
+            if (path.equals("/api/auth/login") || path.equals("/account/delete")) {
                 return Rule.LOGIN;
             }
             if (path.startsWith("/api/auth/register/")) {

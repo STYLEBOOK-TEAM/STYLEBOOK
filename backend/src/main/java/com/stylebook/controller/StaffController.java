@@ -1,5 +1,6 @@
 package com.stylebook.controller;
 
+import jakarta.validation.Valid;
 import com.stylebook.dto.StaffDTO;
 import com.stylebook.service.StaffService;
 import lombok.RequiredArgsConstructor;
@@ -33,7 +34,7 @@ public class StaffController {
 
     @PostMapping("/api/staff")
     public ResponseEntity<StaffDTO.StaffResponse> addStaff(
-            @RequestBody StaffDTO.SaveStaffRequest request,
+            @Valid @RequestBody StaffDTO.SaveStaffRequest request,
             Authentication authentication) {
         return ResponseEntity.ok(staffService.addStaff((UUID) authentication.getPrincipal(), request));
     }
@@ -41,7 +42,7 @@ public class StaffController {
     @PutMapping("/api/staff/{staffId}")
     public ResponseEntity<StaffDTO.StaffResponse> updateStaff(
             @PathVariable UUID staffId,
-            @RequestBody StaffDTO.SaveStaffRequest request,
+            @Valid @RequestBody StaffDTO.SaveStaffRequest request,
             Authentication authentication) {
         return ResponseEntity.ok(staffService.updateStaff((UUID) authentication.getPrincipal(), staffId, request));
     }

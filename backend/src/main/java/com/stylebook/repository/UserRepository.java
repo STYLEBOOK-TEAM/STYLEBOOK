@@ -2,6 +2,7 @@ package com.stylebook.repository;
 
 import com.stylebook.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
@@ -29,4 +30,8 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     boolean existsByEmailIgnoreCase(String email);
 
     Optional<User> findByEmailVerificationToken(String token);
+
+    /** False once the account has been deleted (see AccountService), so old logins stop working. */
+    @Query("select count(u) > 0 from User u where u.id = :id and u.email not like '%@deleted.invalid'")
+    boolean isActiveAccount(UUID id);
 }
