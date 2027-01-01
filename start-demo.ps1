@@ -101,6 +101,7 @@ foreach ($name in 'SPRING_DATASOURCE_URL', 'SPRING_DATASOURCE_USERNAME', 'SPRING
 $env:JWT_SECRET   = $secret
 $env:APP_BASE_URL = $baseUrl
 $env:DEMO_MODE    = 'true'
+$env:DEMO_PASSWORD = 'demo123'   # only for this local demo; a hosted one sets its own
 
 # --- 6. Point the app at this computer --------------------------------------------------
 if (-not $BackendOnly) {

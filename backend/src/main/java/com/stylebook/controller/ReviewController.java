@@ -56,14 +56,16 @@ public class ReviewController {
 
     @GetMapping("/shop/{shopId}")
     public ResponseEntity<List<ReviewDTO.ReviewResponse>> getShopReviews(
-            @PathVariable UUID shopId) {
-        return ResponseEntity.ok(reviewService.getShopReviews(shopId));
+            @PathVariable UUID shopId,
+            Authentication authentication) {
+        return ResponseEntity.ok(reviewService.getShopReviews(shopId, (UUID) authentication.getPrincipal()));
     }
 
     @GetMapping("/shop/{shopId}/breakdown")
     public ResponseEntity<ReviewDTO.RatingBreakdown> getShopRatingBreakdown(
-            @PathVariable UUID shopId) {
-        return ResponseEntity.ok(reviewService.getShopRatingBreakdown(shopId));
+            @PathVariable UUID shopId,
+            Authentication authentication) {
+        return ResponseEntity.ok(reviewService.getShopRatingBreakdown(shopId, (UUID) authentication.getPrincipal()));
     }
 
     @GetMapping("/my-reviews")

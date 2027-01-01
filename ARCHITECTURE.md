@@ -329,7 +329,7 @@ scar tissue from moving off a laptop onto Railway. It's idempotent and self-heal
 
 **`DemoDataSeeder` (`@Order(2)`)** — seeds realistic Ghanaian shops across Accra, Kumasi,
 Takoradi and elsewhere, with services, photos, posts, bookings and reviews. Demo owners all use
-the password `demo123`. A `SEED_VERSION` constant guards it: bump the string and the old demo
+the password in `DEMO_PASSWORD` (`demo123` when started locally). A `SEED_VERSION` constant guards it: bump the string and the old demo
 data is wiped and reseeded on next boot. Images come from the `uploads/` folder baked into the
 Docker image (`n1.jpg` … `n24.jpg`).
 

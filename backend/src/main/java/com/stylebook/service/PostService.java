@@ -52,6 +52,7 @@ public class PostService {
     public List<PostDTO.PostResponse> getFeed(UUID currentUserId) {
         List<Post> posts = postRepository.findAllOrderByCreatedAtDesc();
         return posts.stream()
+                .filter(post -> post.getShop().isPubliclyVisible())
                 .map(post -> mapToResponse(post, currentUserId))
                 .collect(Collectors.toList());
     }
@@ -59,6 +60,10 @@ public class PostService {
     public List<PostDTO.PostResponse> getShopPosts(UUID shopId, UUID currentUserId) {
         Shop shop = shopRepository.findById(shopId)
                 .orElseThrow(() -> new RuntimeException("Shop not found"));
+        // Same message as a missing shop, so ids of hidden shops can't be probed.
+        if (!shop.isVisibleTo(currentUserId)) {
+            throw new RuntimeException("Shop not found");
+        }
         return postRepository.findByShopOrderByCreatedAtDesc(shop)
                 .stream()
                 .map(post -> mapToResponse(post, currentUserId))
@@ -68,6 +73,7 @@ public class PostService {
     public List<PostDTO.PostResponse> getTrendingPosts(UUID currentUserId) {
         return postRepository.findTrendingPosts()
                 .stream()
+                .filter(post -> post.getShop().isPubliclyVisible())
                 .map(post -> mapToResponse(post, currentUserId))
                 .collect(Collectors.toList());
     }
@@ -79,6 +85,9 @@ public class PostService {
 
         Post post = postRepository.findById(postId)
                 .orElseThrow(() -> new RuntimeException("Post not found"));
+        if (!post.getShop().isVisibleTo(userId)) {
+            throw new RuntimeException("Post not found");
+        }
 
         if (likeRepository.existsByPostAndUser(post, user)) {
             likeRepository.deleteByPostAndUser(post, user);
@@ -112,6 +121,9 @@ public class PostService {
 
         Post post = postRepository.findById(postId)
                 .orElseThrow(() -> new RuntimeException("Post not found"));
+        if (!post.getShop().isVisibleTo(userId)) {
+            throw new RuntimeException("Post not found");
+        }
 
         Comment comment = Comment.builder()
                 .post(post)
@@ -133,9 +145,12 @@ public class PostService {
         return PostDTO.CommentResponse.from(comment);
     }
 
-    public List<PostDTO.CommentResponse> getComments(UUID postId) {
+    public List<PostDTO.CommentResponse> getComments(UUID postId, UUID currentUserId) {
         Post post = postRepository.findById(postId)
                 .orElseThrow(() -> new RuntimeException("Post not found"));
+        if (!post.getShop().isVisibleTo(currentUserId)) {
+            throw new RuntimeException("Post not found");
+        }
         return commentRepository.findByPostOrderByCreatedAtAsc(post)
                 .stream()
                 .map(PostDTO.CommentResponse::from)

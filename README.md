@@ -122,7 +122,8 @@ npx expo start --clear
 |---|---|---|
 | `JWT_SECRET` | **Always** | Long random secret for signing tokens. There is no default: the app will not start without it. Use a different value locally and in production, and never commit it. |
 | `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` | Always | Database connection, e.g. `jdbc:postgresql://localhost:5432/stylebook_db` locally. |
-| `DEMO_MODE` | Local demos only | `true` seeds the demo shops and accounts (password `demo123`), lets new owners pick any plan and makes the simulated plan checkout work. **Never set on a public deployment.** |
+| `DEMO_MODE` | Local demos only | `true` seeds the demo shops and accounts, lets new owners pick any plan and makes the simulated plan checkout work. **Never set on a public deployment.** |
+| `DEMO_PASSWORD` | With `DEMO_MODE` | Password for all demo accounts, including the demo admin. The local start scripts use `demo123`. On a hosted demo, set a long private one; without it, demo accounts can't sign in. |
 | `APP_BASE_URL` | Production | Public URL of the backend, used in image links. Defaults to `http://localhost:8080`; `start-demo.bat` sets it to your WiFi address. |
 | `EMAIL_PROVIDER` | Optional | `console` (default), `brevo` or `sendgrid`. |
 | `EMAIL_FROM_ADDRESS` | With a real provider | A sender address verified with your provider. |

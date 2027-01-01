@@ -3,7 +3,7 @@
 # backend/Dockerfile.
 #
 # It runs the "demo" profile: built-in database, the 10 demo shops and demo accounts
-# (password demo123). Data resets whenever the free instance restarts or sleeps, which
+# (password: the DEMO_PASSWORD setting, kept private in Render). Data resets whenever the free instance restarts or sleeps, which
 # brings the demo back to a clean state. Not for real customers.
 services:
   - type: web
@@ -18,5 +18,8 @@ services:
     envVars:
       - key: SPRING_PROFILES_ACTIVE
         value: demo
+      # Type a private password in Render > Environment. Without it, demo accounts are locked.
+      - key: DEMO_PASSWORD
+        sync: false
       - key: JWT_SECRET
         generateValue: true

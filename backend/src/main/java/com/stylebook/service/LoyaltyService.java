@@ -32,6 +32,10 @@ public class LoyaltyService {
     public LoyaltyDTO.LoyaltyStatus getStatus(UUID shopId, UUID customerId) {
         Shop shop = shopRepository.findById(shopId)
                 .orElseThrow(() -> new RuntimeException("Shop not found"));
+        // Same message as a missing shop, so ids of hidden shops can't be probed.
+        if (!shop.isVisibleTo(customerId)) {
+            throw new RuntimeException("Shop not found");
+        }
 
         LoyaltyDTO.LoyaltyStatus status = new LoyaltyDTO.LoyaltyStatus();
         status.setEnabled(shop.hasLoyaltyOffer());
