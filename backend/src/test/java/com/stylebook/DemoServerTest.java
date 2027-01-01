@@ -3,6 +3,7 @@ package com.stylebook;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.stylebook.config.DemoDataSeeder;
 import com.stylebook.entity.User;
+import com.stylebook.repository.StoredFileRepository;
 import com.stylebook.repository.UserRepository;
 import com.stylebook.security.JwtUtils;
 import org.junit.jupiter.api.DisplayName;
@@ -10,13 +11,16 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.util.LinkedMultiValueMap;
 
 import java.util.Map;
 
@@ -27,7 +31,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * in-memory database, and checks the security rules through real HTTP requests.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
-        "spring.datasource.url=jdbc:h2:mem:demo-test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1",
+        "spring.datasource.url=jdbc:h2:mem:demo-test;DB_CLOSE_DELAY=-1;${stylebook.demo-db-options}",
         "spring.datasource.username=sa",
         "spring.datasource.password=",
         "stylebook.jwt.secret=only-for-automated-tests-0123456789-0123456789",
@@ -41,6 +45,7 @@ class DemoServerTest {
 
     @Autowired private TestRestTemplate http;
     @Autowired private UserRepository userRepository;
+    @Autowired private StoredFileRepository storedFileRepository;
     @Autowired private JwtUtils jwtUtils;
     @Autowired private DemoDataSeeder seeder;
 
@@ -99,6 +104,33 @@ class DemoServerTest {
         String approved = login("kofi@demoshops.com", PASSWORD).getBody().get("shopId").asText();
         assertThat(get("/api/shops/" + approved, null).getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(get("/api/posts/feed", null).getStatusCode()).isEqualTo(HttpStatus.OK);
+    }
+
+    @Test
+    @DisplayName("An uploaded photo is saved and its database copy is complete, even above 1 MB")
+    void photoUploadWorks() {
+        byte[] photo = new byte[3_000_000];
+        new java.util.Random(1).nextBytes(photo);
+        photo[0] = (byte) 0xFF;
+        photo[1] = (byte) 0xD8;
+        photo[2] = (byte) 0xFF;
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(login("kofi@demoshops.com", PASSWORD).getBody().get("token").asText());
+        headers.setContentType(MediaType.MULTIPART_FORM_DATA);
+        LinkedMultiValueMap<String, Object> form = new LinkedMultiValueMap<>();
+        form.add("file", new ByteArrayResource(photo) {
+            @Override
+            public String getFilename() {
+                return "photo.jpg";
+            }
+        });
+
+        ResponseEntity<String> upload = http.postForEntity("/api/posts/upload-image",
+                new HttpEntity<>(form, headers), String.class);
+        assertThat(upload.getStatusCode()).as(upload.getBody()).isEqualTo(HttpStatus.OK);
+        String name = upload.getBody().substring(upload.getBody().lastIndexOf('/') + 1);
+        assertThat(storedFileRepository.findById(name).orElseThrow().getData()).isEqualTo(photo);
     }
 
     @Test
