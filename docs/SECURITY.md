@@ -13,6 +13,11 @@ The security measures in StyleBook and the files that implement them.
 | 7 | Write endpoints under /api/shops and /api/posts were open to unauthenticated requests | Only GET is public there | SecurityConfig |
 | 8 | CORS wildcard + credentials; error text leaked | Credentials off; unexpected-error details removed | SecurityConfig, GlobalExceptionHandler |
 | 9 | No limit on how fast one address could hit login/sign-up/code endpoints | Per-IP rate limiting, answers 429 with Retry-After | RateLimitFilter, application.properties |
+| 10 | The online demo used a password printed in this repo, for the demo admin too | Password comes from `DEMO_PASSWORD`; without it the demo accounts are locked | DemoDataSeeder, properties, render.yaml |
+| 11 | Bookings could be made for past dates, which allowed fake reviews | The server refuses times that have passed, for new bookings and reschedules | BookingService |
+| 12 | A booking could use another shop's service (and price) | The service must belong to the shop | BookingService |
+| 13 | Pending, rejected and hidden shops could still be opened and booked, and their posts showed in the feed | Only the owner can open them; no bookings | Shop, BookingService, ShopService, PostService, ReviewService, StaffService, LoyaltyService |
+| 14 | Unconfirmed accounts received a working sign-in token | No token until the email code is confirmed, and older ones stop working | AuthService, UserRepository |
 
 ## Input checks, privacy and account deletion
 
@@ -38,6 +43,7 @@ The security measures in StyleBook and the files that implement them.
 |------|-------|---------|
 | `JWT_SECRET` | Render AND your computer | Required. Long random value. |
 | `DEMO_MODE` | demo servers only | `true` = demo shops + simulated upgrades. The Render demo uses the `demo` profile, which turns it on. Never use it for a real launch. |
+| `DEMO_PASSWORD` | wherever `DEMO_MODE` is on | Password for all demo accounts. Keep it private on an online demo. |
 | `WS_REQUIRE_AUTH` | optional | Defaults to `true`. |
 
 `run-backend.bat` sets `DEMO_MODE=true` unless you set it yourself, and stops with a message if `JWT_SECRET` or the database settings are missing. `start-demo.bat` needs neither: it creates a local-only secret in `backend/.demo-jwt-secret` (not committed) and uses a built-in database.
@@ -46,7 +52,7 @@ The security measures in StyleBook and the files that implement them.
 
 ## Before a real launch
 
-Demo owners (`*@demoshops.com`, password `demo123`) already in a deployed database are NOT
+Demo owners (`*@demoshops.com`, password from `DEMO_PASSWORD`) already in a deployed database are NOT
 removed by turning demo mode off. Delete those users (and their shops) before going public.
 Use a new database and a new `JWT_SECRET` for a real launch rather than the demo ones.
 

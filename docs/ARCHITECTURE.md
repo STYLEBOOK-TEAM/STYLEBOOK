@@ -346,7 +346,7 @@ demo, whose address changes with every WiFi network. Idempotent.
 in Madina, Ayeduase, Ho and Tamale; salons in Adum, Dansoman, Cape Coast and Spintex; a nail bar
 in Tema; a spa in Takoradi) with services, stylists, about a month of booking history, reviews,
 posts, promos and loyalty offers, plus an admin and one shop waiting for approval. All demo
-accounts use the password `demo123`. A `SEED_VERSION` constant and the seed date are recorded on
+accounts use the password in `DEMO_PASSWORD` (`demo123` when started locally). A `SEED_VERSION` constant and the seed date are recorded on
 the marker account: when the version changes, or the data is more than 14 days old, the demo
 data is wiped and rebuilt. Only `@demoshops.com` accounts and their shops are touched. Photos
 come from `backend/uploads/` (real Commons photos, see `docs/PHOTO-CREDITS.md`), baked into the

@@ -17,8 +17,9 @@ import java.time.LocalTime;
 
 /**
  * Seeds the demo shops: ten Ghanaian barbershops, salons, a nail bar and a spa, plus one new
- * shop waiting for admin approval. All demo accounts end in @demoshops.com and use the
- * password demo123. Photos are real photos from Wikimedia Commons (see docs/PHOTO-CREDITS.md),
+ * shop waiting for admin approval. All demo accounts end in @demoshops.com and use
+ * the DEMO_PASSWORD setting. The local start scripts set it to a simple one; when it is missing,
+ * nobody can sign in to them. Photos are real photos from Wikimedia Commons (see docs/PHOTO-CREDITS.md),
  * served from the backend's own /uploads folder.
  *
  * <p>Runs at startup in demo mode. It reseeds when SEED_VERSION changes, and refreshes the demo
@@ -59,6 +60,12 @@ public class DemoDataSeeder implements CommandLineRunner {
     @Value("${stylebook.app.base-url}")
     private String baseUrl;
 
+    @Value("${stylebook.demo-password:}")
+    private String demoPassword;
+
+    /** One hash shared by every demo account; set at the start of {@link #run}. */
+    private String demoPasswordHash;
+
     private static final String HOURS_STANDARD =
         "{\"MON\":\"09:00-19:00\",\"TUE\":\"09:00-19:00\",\"WED\":\"09:00-19:00\",\"THU\":\"09:00-19:00\",\"FRI\":\"09:00-19:00\",\"SAT\":\"08:00-20:00\"}";
     private static final String HOURS_BARBER =
@@ -82,9 +89,19 @@ public class DemoDataSeeder implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
+        if (demoPassword == null || demoPassword.isBlank()) {
+            // No password chosen: lock the demo accounts with a random one rather than fall
+            // back to something written in a public repository.
+            System.out.println("[DemoData] DEMO_PASSWORD is not set, so demo accounts can't sign in.");
+            demoPasswordHash = passwordEncoder.encode(java.util.UUID.randomUUID().toString());
+        } else {
+            demoPasswordHash = passwordEncoder.encode(demoPassword.trim());
+        }
+
         User marker = userRepository.findByEmail(MARKER_EMAIL).orElse(null);
         if (marker != null && isCurrent(marker.getEmailVerificationToken())) {
             System.out.println("[DemoData] Demo shops up to date (version " + SEED_VERSION + ") - skipping.");
+            applyDemoPassword();
             addMissingLogos();
             return;
         }
@@ -95,6 +112,15 @@ public class DemoDataSeeder implements CommandLineRunner {
             tx.execute(status -> { wipeDemoData(); return null; });
         }
         tx.execute(status -> { seedAll(); return null; });
+    }
+
+    /** Updates accounts seeded earlier, so changing DEMO_PASSWORD works without a reseed. */
+    private void applyDemoPassword() {
+        java.util.List<User> demoUsers = userRepository.findAll().stream()
+            .filter(u -> u.getEmail() != null && u.getEmail().endsWith("@demoshops.com"))
+            .toList();
+        demoUsers.forEach(u -> u.setPassword(demoPasswordHash));
+        userRepository.saveAll(demoUsers);
     }
 
     /**
@@ -262,7 +288,7 @@ public class DemoDataSeeder implements CommandLineRunner {
         // The app admin (approves new shops) and one shop waiting for approval.
         userRepository.save(User.builder()
             .fullName("StyleBook Admin").email("admin@demoshops.com").phone("0244000000")
-            .password(passwordEncoder.encode("demo123"))
+            .password(demoPasswordHash)
             .role(User.UserRole.CUSTOMER)
             .emailVerified(true)
             .admin(true)
@@ -284,7 +310,7 @@ public class DemoDataSeeder implements CommandLineRunner {
             userRepository.save(m);
         });
 
-        System.out.println("[DemoData] Done - 10 shops with stylists and booking history, 3 promos seeded. Password: demo123");
+        System.out.println("[DemoData] Done - 10 shops with stylists and booking history, 3 promos seeded.");
     }
 
     private void wipeDemoData() {
@@ -344,7 +370,7 @@ public class DemoDataSeeder implements CommandLineRunner {
     private User customer(String name, String email, String phone) {
         User u = User.builder()
             .fullName(name).email(email).phone(phone)
-            .password(passwordEncoder.encode("demo123"))
+            .password(demoPasswordHash)
             .role(User.UserRole.CUSTOMER)
             .emailVerified(true)
             .build();
@@ -360,7 +386,7 @@ public class DemoDataSeeder implements CommandLineRunner {
                           String reviewText1, String reviewText2) {
         User owner = User.builder()
             .fullName(ownerFirst + " (Demo Owner)").email(email).phone(phone)
-            .password(passwordEncoder.encode("demo123"))
+            .password(demoPasswordHash)
             .role(User.UserRole.OWNER)
             .emailVerified(true)
             .build();
@@ -513,7 +539,7 @@ public class DemoDataSeeder implements CommandLineRunner {
     private void seedPendingShop() {
         User owner = userRepository.save(User.builder()
             .fullName("Amina (New Owner)").email("amina@demoshops.com").phone("0244000099")
-            .password(passwordEncoder.encode("demo123"))
+            .password(demoPasswordHash)
             .role(User.UserRole.OWNER)
             .emailVerified(true)
             .build());

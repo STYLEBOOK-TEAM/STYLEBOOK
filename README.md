@@ -44,7 +44,8 @@ The demo server is at `https://stylebook-demo.onrender.com`. The Android app (AP
 The free server sleeps when nobody uses it, so the first request after a break takes up to a
 minute; the app shows a waiting message while it wakes up.
 
-All demo accounts use the password **`demo123`**:
+When started on your own computer, all demo accounts use the password **`demo123`**.
+The online demo uses a private one (`DEMO_PASSWORD` in Render):
 
 | Account | Who |
 |---|---|

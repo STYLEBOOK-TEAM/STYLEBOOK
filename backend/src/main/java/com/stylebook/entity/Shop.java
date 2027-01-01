@@ -105,6 +105,15 @@ public class Shop {
         return isActive && (approvalStatus == null || "APPROVED".equals(approvalStatus));
     }
 
+    /**
+     * Whether this person may open the shop. Shops that are pending, rejected or hidden are
+     * only visible to their own owner. {@code userId} is null for someone not signed in.
+     */
+    @Transient
+    public boolean isVisibleTo(UUID userId) {
+        return isPubliclyVisible() || (userId != null && userId.equals(owner.getId()));
+    }
+
     @Transient
     public boolean hasLoyaltyOffer() {
         return Boolean.TRUE.equals(loyaltyEnabled)

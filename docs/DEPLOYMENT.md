@@ -97,7 +97,7 @@ This needs the database from section 2.
 
 ## 7. Demo data
 
-In demo mode the backend creates the demo shops and accounts (password `demo123`). It rebuilds
+In demo mode the backend creates the demo shops and accounts (password: the `DEMO_PASSWORD` setting; without it they are locked). It rebuilds
 them when the seed version in `DemoDataSeeder` changes, and every 14 days so the booking history
 and charts stay recent. Only `@demoshops.com` accounts and their shops are rebuilt. Accounts
 people sign up with are never removed, but their bookings, favourites and reviews at the demo

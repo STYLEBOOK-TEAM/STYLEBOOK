@@ -23,8 +23,12 @@ public class StaffController {
     private final StaffService staffService;
 
     @GetMapping("/api/shops/{shopId}/staff")
-    public ResponseEntity<List<StaffDTO.StaffResponse>> getShopStaff(@PathVariable UUID shopId) {
-        return ResponseEntity.ok(staffService.getShopStaff(shopId));
+    public ResponseEntity<List<StaffDTO.StaffResponse>> getShopStaff(
+            @PathVariable UUID shopId,
+            Authentication authentication) {
+        UUID currentUserId = authentication != null ?
+                (UUID) authentication.getPrincipal() : null;
+        return ResponseEntity.ok(staffService.getShopStaff(shopId, currentUserId));
     }
 
     @GetMapping("/api/staff/my")

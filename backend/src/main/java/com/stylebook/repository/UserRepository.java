@@ -31,7 +31,10 @@ public interface UserRepository extends JpaRepository<User, UUID> {
 
     Optional<User> findByEmailVerificationToken(String token);
 
-    /** False once the account has been deleted (see AccountService), so old logins stop working. */
-    @Query("select count(u) > 0 from User u where u.id = :id and u.email not like '%@deleted.invalid'")
+    /**
+     * False once the account has been deleted (see AccountService), so old logins stop working.
+     * Also false until the email is confirmed, for tokens handed out before that was required.
+     */
+    @Query("select count(u) > 0 from User u where u.id = :id and u.emailVerified = true and u.email not like '%@deleted.invalid'")
     boolean isActiveAccount(UUID id);
 }

@@ -81,8 +81,11 @@ public class PostController {
 
     @GetMapping("/{postId}/comments")
     public ResponseEntity<List<PostDTO.CommentResponse>> getComments(
-            @PathVariable UUID postId) {
-        return ResponseEntity.ok(postService.getComments(postId));
+            @PathVariable UUID postId,
+            Authentication authentication) {
+        UUID currentUserId = authentication != null ?
+                (UUID) authentication.getPrincipal() : null;
+        return ResponseEntity.ok(postService.getComments(postId, currentUserId));
     }
 
     @DeleteMapping("/{postId}")
