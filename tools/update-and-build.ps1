@@ -19,7 +19,7 @@ Set-Location $root
 Write-Host ''
 Write-Host '== 1. Tidy the folder' -ForegroundColor Yellow
 $old = @(
-    '.github', 'backend\.github', 'backend\run-log.txt', 'backend\data', 'design',
+    'backend\.github', 'backend\run-log.txt', 'backend\data', 'design',
     'ARCHITECTURE.md', 'SECURITY_FIXES.md', 'EMAIL_SETUP.md',
     'mobile\AGENTS.md', 'mobile\CLAUDE.md', 'mobile\.claude', 'mobile\icon.png',
     'mobile\assets\onboarding1.png', 'mobile\assets\onboarding.jpg',
