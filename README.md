@@ -130,3 +130,8 @@ delete their account in Settings or at `/account/delete`. Details: [`docs/SECURI
 
 Real mobile money payments (Paystack or Hubtel) instead of the simulated checkout, SMS codes
 (Hubtel, mNotify or Arkesel), a verified email domain, and more automated tests.
+
+## Credits
+
+Started as a KNUST group project. Now led and maintained by **Adesina Elijah**. Thanks to the
+original team.

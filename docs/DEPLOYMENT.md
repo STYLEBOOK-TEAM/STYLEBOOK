@@ -31,6 +31,15 @@ To get the newest code onto a computer: `git pull --ff-only origin main`.
 
 If you only need a new APK pointing at a different server address, use `tools\build-apk.bat`.
 
+### Building the APK without a laptop
+
+On GitHub, open **Actions > Build the Android app > Run workflow**. After 10-20 minutes the run's
+page shows a **Download the APK** link. It works from a phone.
+
+One-time setup: create a token at **expo.dev > Account settings > Access tokens**, then add it in
+this repository under **Settings > Secrets and variables > Actions** as `EXPO_TOKEN`. Never put
+the token in the code.
+
 ## 2. Keeping accounts when the server restarts (one time)
 
 Render's free plan has no permanent disk. Without a separate database, the server keeps its data
