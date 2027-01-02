@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet,
-  FlatList, ActivityIndicator, RefreshControl, TextInput,
-  Platform, Image,
+  FlatList,RefreshControl, TextInput,
+  Platform, Image, Alert,
 } from 'react-native';
 import { postsAPI } from '../../services/api';
 import { useTheme } from '../../context/ThemeContext';
@@ -11,8 +11,12 @@ import ShopAvatar from '../../components/ShopAvatar';
 import BottomSheet from '../../components/BottomSheet';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
+import { createInstantToggle } from '../../utils/instantToggle';
 import { FONTS } from '../../theme/fonts';
 import { createStyles } from '../../theme/responsive';
+import Skeleton from '../../components/Skeleton';
+const sendLike = createInstantToggle(async (id) => (await postsAPI.toggleLike(id)).data.likedByMe);
+
 export default function FeedScreen({ navigation }: any) {
   const { theme } = useTheme();
   const [posts, setPosts] = useState([]);
@@ -37,12 +41,15 @@ export default function FeedScreen({ navigation }: any) {
     }
   };
 
-  const toggleLike = async (postId: string) => {
+  const toggleLike = async (post: any) => {
+    const show = (liked: boolean) => setPosts((prev: any) => prev.map((p: any) => (
+      p.id !== post.id || p.likedByMe === liked ? p
+        : { ...p, likedByMe: liked, likeCount: Math.max(0, p.likeCount + (liked ? 1 : -1)) }
+    )));
     try {
-      const response = await postsAPI.toggleLike(postId);
-      setPosts((prev: any) => prev.map((p: any) => p.id === postId ? response.data : p));
+      await sendLike(post.id, post.likedByMe, show);
     } catch (error) {
-      console.error(error);
+      Alert.alert('Not saved', "Couldn't save your like. Check your connection and try again.");
     }
   };
 
@@ -103,7 +110,7 @@ export default function FeedScreen({ navigation }: any) {
 
       {/* Actions */}
       <View style={styles.postActions}>
-        <TouchableOpacity style={styles.actionBtn} onPress={() => toggleLike(item.id)}>
+        <TouchableOpacity style={styles.actionBtn} onPress={() => toggleLike(item)} hitSlop={10} accessibilityRole="button" accessibilityLabel={item.likedByMe ? 'Unlike' : 'Like'}>
           <Ionicons
             name={item.likedByMe ? 'heart' : 'heart-outline'}
             size={22}
@@ -150,7 +157,7 @@ export default function FeedScreen({ navigation }: any) {
       </View>
 
       {loading ? (
-        <ActivityIndicator color={theme.accent} size="large" style={{ marginTop: 60 }} />
+        <Skeleton kind="posts" />
       ) : (
         <FlatList
           data={posts}

@@ -11,6 +11,7 @@ import ThemedScreen from '../../components/ThemedScreen';
 
 import { FONTS } from '../../theme/fonts';
 import { createStyles } from '../../theme/responsive';
+import Skeleton from '../../components/Skeleton';
 export default function BookingScreen({ route, navigation }: any) {
   // preselectServiceId / preselectStaffId come from "Book again" on a past booking.
   const { shop, preselectServiceId, preselectStaffId } = route.params;
@@ -267,7 +268,7 @@ export default function BookingScreen({ route, navigation }: any) {
                 {t('booking.pickDate')}
               </Text>
             ) : slotsLoading ? (
-              <ActivityIndicator color={theme.accent} style={{ marginVertical: 20 }} />
+              <Skeleton kind="times" />
             ) : slots.length === 0 ? (
               <Text style={[styles.slotsHint, { color: theme.textTertiary }]}>
                 {t('booking.noTimes')}

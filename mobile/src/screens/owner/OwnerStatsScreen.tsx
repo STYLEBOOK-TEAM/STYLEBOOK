@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet, ScrollView, ActivityIndicator, RefreshControl,
+  View, Text, TouchableOpacity, StyleSheet, ScrollView,RefreshControl,
 } from 'react-native';
 import { bookingsAPI } from '../../services/api';
 import { useTheme } from '../../context/ThemeContext';
@@ -10,6 +10,7 @@ import ThemedScreen from '../../components/ThemedScreen';
 
 import { FONTS } from '../../theme/fonts';
 import { createStyles } from '../../theme/responsive';
+import Skeleton from '../../components/Skeleton';
 /**
  * Owner: Business Insights.
  *
@@ -146,7 +147,7 @@ export default function OwnerStatsScreen({ navigation }: any) {
   if (loading) {
     return (
       <ThemedScreen>
-        <ActivityIndicator color={theme.accent} size="large" style={{ marginTop: 80 }} />
+        <Skeleton kind="cards" />
       </ThemedScreen>
     );
   }

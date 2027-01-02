@@ -10,6 +10,7 @@ import FormScroll from '../../components/FormScroll';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import ThemedScreen from '../../components/ThemedScreen';
 
+import { codeFrom } from '../../utils/code';
 import { FONTS } from '../../theme/fonts';
 import { createStyles } from '../../theme/responsive';
 export default function VerifyEmailScreen({ route, navigation }: any) {
@@ -37,7 +38,15 @@ export default function VerifyEmailScreen({ route, navigation }: any) {
     return () => clearInterval(t);
   }, [cooldown]);
 
+  // Typing or pasting the last digit is enough: no need to find the button. Each code is only
+  // sent once by itself, so a wrong one doesn't keep trying.
+  const tried = useRef('');
+  useEffect(() => {
+    if (code.length === 6 && code !== tried.current && !loading) verify();
+  }, [code, loading]);
+
   const verify = async () => {
+    tried.current = code;
     if (code.trim().length !== 6) {
       Alert.alert('Error', 'Please enter the 6-digit code');
       return;
@@ -90,11 +99,13 @@ export default function VerifyEmailScreen({ route, navigation }: any) {
                 backgroundColor: theme.surface, color: theme.text, borderColor: theme.accent,
               }]}
               value={code}
-              onChangeText={(v) => setCode(v.replace(/[^0-9]/g, ''))}
+              onChangeText={(v) => setCode(codeFrom(v))}
               placeholder="••••••"
               placeholderTextColor={theme.textTertiary}
               keyboardType="number-pad"
-              maxLength={6}
+              textContentType="oneTimeCode"
+              autoComplete="one-time-code"
+              accessibilityLabel="6-digit code"
               autoFocus
             />
 

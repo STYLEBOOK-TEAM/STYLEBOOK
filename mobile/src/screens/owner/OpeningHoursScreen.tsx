@@ -10,6 +10,7 @@ import FormScroll from '../../components/FormScroll';
 
 import { FONTS } from '../../theme/fonts';
 import { createStyles } from '../../theme/responsive';
+import Skeleton from '../../components/Skeleton';
 const DAYS = [
   { id: 'MON', label: 'Monday' },
   { id: 'TUE', label: 'Tuesday' },
@@ -91,9 +92,9 @@ export default function OpeningHoursScreen({ navigation }: any) {
 
   if (loading) {
     return (
-      <View style={[styles.loadingContainer, { backgroundColor: theme.background }]}>
-        <ActivityIndicator color={theme.accent} size="large" />
-      </View>
+      <ThemedScreen>
+        <Skeleton kind="form" />
+      </ThemedScreen>
     );
   }
 

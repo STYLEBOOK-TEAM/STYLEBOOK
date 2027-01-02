@@ -6,6 +6,7 @@ import FormScroll from '../../components/FormScroll';
 import ThemedScreen from '../../components/ThemedScreen';
 import { authAPI } from '../../services/api';
 
+import { codeFrom } from '../../utils/code';
 import { FONTS } from '../../theme/fonts';
 import { createStyles } from '../../theme/responsive';
 export default function ResetPasswordScreen({ navigation, route }: any) {
@@ -54,9 +55,10 @@ export default function ResetPasswordScreen({ navigation, route }: any) {
             placeholder="6-digit code"
             placeholderTextColor={theme.textTertiary}
             value={code}
-            onChangeText={setCode}
+            onChangeText={(v) => setCode(codeFrom(v))}
             keyboardType="number-pad"
-            maxLength={6}
+            textContentType="oneTimeCode"
+            autoComplete="one-time-code"
           />
 
           <Text style={[styles.label, { color: theme.textSecondary }]}>New Password</Text>

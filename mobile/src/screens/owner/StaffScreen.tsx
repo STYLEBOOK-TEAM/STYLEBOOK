@@ -12,6 +12,7 @@ import FormScroll from '../../components/FormScroll';
 
 import { FONTS } from '../../theme/fonts';
 import { createStyles } from '../../theme/responsive';
+import Skeleton from '../../components/Skeleton';
 /**
  * Owner: the shop's stylists. Customers choose one of these when booking, and each has
  * their own calendar, so the shop can take as many bookings at once as it has stylists.
@@ -148,7 +149,7 @@ export default function StaffScreen({ navigation }: any) {
         </Text>
 
         {loading ? (
-          <ActivityIndicator color={theme.accent} style={{ marginTop: 30 }} />
+          <Skeleton kind="rows" count={3} />
         ) : team.length === 0 ? (
           <View style={[styles.emptyCard, { backgroundColor: theme.surface }]}>
             <Ionicons name="people-outline" size={36} color={theme.textTertiary} style={{ marginBottom: 8 }} />

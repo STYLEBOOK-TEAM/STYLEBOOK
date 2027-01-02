@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet,
-  FlatList, ActivityIndicator, RefreshControl, TextInput,
+  FlatList,RefreshControl, TextInput,
   Alert, Image,
 } from 'react-native';
 import { reviewsAPI } from '../../services/api';
@@ -13,6 +13,7 @@ import BottomSheet from '../../components/BottomSheet';
 
 import { FONTS } from '../../theme/fonts';
 import { createStyles, fs } from '../../theme/responsive';
+import Skeleton from '../../components/Skeleton';
 export default function OwnerReviewsScreen({ navigation }: any) {
   const { user } = useAuth();
   const { theme } = useTheme();
@@ -166,7 +167,7 @@ export default function OwnerReviewsScreen({ navigation }: any) {
       )}
 
       {loading ? (
-        <ActivityIndicator color={theme.accent} size="large" style={{ marginTop: 40 }} />
+        <Skeleton kind="cards" />
       ) : (
         <FlatList
           data={reviews}

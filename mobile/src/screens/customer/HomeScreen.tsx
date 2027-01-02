@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity, StyleSheet,
-  ActivityIndicator, RefreshControl,
+  RefreshControl,
   ScrollView, Image, Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -17,6 +17,7 @@ import ShopAvatar from '../../components/ShopAvatar';
 import BottomSheet from '../../components/BottomSheet';
 import { FONTS } from '../../theme/fonts';
 import { createStyles } from '../../theme/responsive';
+import Skeleton from '../../components/Skeleton';
 const CATEGORIES = [
   { id: 'ALL', labelKey: 'home.catAll', icon: 'grid-outline' },
   { id: 'SALON', labelKey: 'home.catSalons', icon: 'brush-outline' },
@@ -229,7 +230,7 @@ export default function HomeScreen({ navigation }: any) {
           ))}
         </ScrollView>
         {loading ? (
-          <ActivityIndicator color={theme.accent} size="large" style={{ marginTop: 60 }} />
+          <Skeleton kind="shops" />
         ) : (
           <>
             {/* Promo offers */}

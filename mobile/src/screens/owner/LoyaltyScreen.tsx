@@ -7,6 +7,7 @@ import ThemedScreen from '../../components/ThemedScreen';
 
 import { FONTS } from '../../theme/fonts';
 import { createStyles } from '../../theme/responsive';
+import Skeleton from '../../components/Skeleton';
 const VISIT_CHOICES = [3, 4, 5, 6, 8, 10];
 const PERCENT_CHOICES = [10, 15, 20, 25, 50, 100];
 
@@ -73,7 +74,7 @@ export default function LoyaltyScreen({ navigation }: any) {
       </View>
 
       {loading ? (
-        <ActivityIndicator color={theme.accent} style={{ marginTop: 40 }} />
+        <Skeleton kind="form" count={3} />
       ) : (
         <ScrollView contentContainerStyle={styles.scroll}>
           <View style={[styles.card, styles.switchRow, { backgroundColor: theme.surface }]}>

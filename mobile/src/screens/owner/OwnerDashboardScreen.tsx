@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet,
-  ScrollView, ActivityIndicator, RefreshControl, Alert, Image,
+  ScrollView,RefreshControl, Alert, Image,
 } from 'react-native';
 import { shopsAPI, bookingsAPI, postsAPI, reviewsAPI } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
@@ -13,6 +13,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { FONTS } from '../../theme/fonts';
 import { createStyles } from '../../theme/responsive';
+import Skeleton from '../../components/Skeleton';
 export default function OwnerDashboardScreen({ navigation }: any) {
   const { user } = useAuth();
   const { theme } = useTheme();
@@ -103,9 +104,9 @@ export default function OwnerDashboardScreen({ navigation }: any) {
 
   if (loading) {
     return (
-      <View style={[styles.loadingContainer, { backgroundColor: theme.background }]}>
-        <ActivityIndicator color={theme.accent} size="large" />
-      </View>
+      <ThemedScreen>
+        <Skeleton kind="rows" />
+      </ThemedScreen>
     );
   }
 

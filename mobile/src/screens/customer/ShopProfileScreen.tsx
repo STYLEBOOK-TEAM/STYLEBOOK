@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet,
-  ScrollView, ActivityIndicator, Alert, Linking, Image,
+  ScrollView,Alert, Linking, Image,
   TextInput, RefreshControl, Modal, Share,
 } from 'react-native';
 import { shopsAPI, reviewsAPI, loyaltyAPI } from '../../services/api';
@@ -14,9 +14,13 @@ import FormScroll from '../../components/FormScroll';
 import ShopAvatar from '../../components/ShopAvatar';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
+import { createInstantToggle } from '../../utils/instantToggle';
 import { FONTS } from '../../theme/fonts';
 import { createStyles, fs } from '../../theme/responsive';
+import Skeleton from '../../components/Skeleton';
 const TABS = ['Services', 'Photos', 'Reviews', 'Hours'];
+
+const sendFavourite = createInstantToggle(async (id) => { await shopsAPI.toggleFavourite(id); });
 
 export default function ShopProfileScreen({ route, navigation }: any) {
   const shopId = route?.params?.shopId;
@@ -83,10 +87,9 @@ export default function ShopProfileScreen({ route, navigation }: any) {
 
   const toggleFavourite = async () => {
     try {
-      await shopsAPI.toggleFavourite(shopId);
-      setIsFavourited(!isFavourited);
+      await sendFavourite(shopId, isFavourited, setIsFavourited);
     } catch (error) {
-      Alert.alert('Error', 'Failed to update favourite');
+      Alert.alert('Not saved', "Couldn't update your saved shops. Check your connection and try again.");
     }
   };
 
@@ -145,9 +148,9 @@ export default function ShopProfileScreen({ route, navigation }: any) {
 
   if (loading) {
     return (
-      <View style={[styles.loadingContainer, { backgroundColor: theme.background }]}>
-        <ActivityIndicator color={theme.accent} size="large" />
-      </View>
+      <ThemedScreen>
+        <Skeleton kind="profile" />
+      </ThemedScreen>
     );
   }
 
@@ -168,7 +171,7 @@ export default function ShopProfileScreen({ route, navigation }: any) {
           <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
             <Ionicons name="arrow-back" size={22} color="#FFFFFF" />
           </TouchableOpacity>
-          <TouchableOpacity style={styles.heartBtn} onPress={toggleFavourite}>
+          <TouchableOpacity style={styles.heartBtn} onPress={toggleFavourite} hitSlop={8} accessibilityRole="button" accessibilityLabel={isFavourited ? 'Remove from saved shops' : 'Save this shop'}>
             <Ionicons
               name={isFavourited ? 'heart' : 'heart-outline'}
               size={22}

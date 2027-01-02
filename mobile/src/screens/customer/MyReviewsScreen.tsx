@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, StyleSheet, TouchableOpacity,
-  FlatList, ActivityIndicator, RefreshControl, Image,
+  FlatList,RefreshControl, Image,
 } from 'react-native';
 import { reviewsAPI } from '../../services/api';
 import { useTheme } from '../../context/ThemeContext';
@@ -10,6 +10,7 @@ import ThemedScreen from '../../components/ThemedScreen';
 
 import { FONTS } from '../../theme/fonts';
 import { createStyles } from '../../theme/responsive';
+import Skeleton from '../../components/Skeleton';
 export default function MyReviewsScreen({ navigation }: any) {
   const { theme } = useTheme();
   const [reviews, setReviews] = useState([]);
@@ -66,7 +67,7 @@ export default function MyReviewsScreen({ navigation }: any) {
       </View>
 
       {loading ? (
-        <ActivityIndicator color={theme.accent} size="large" style={{ marginTop: 60 }} />
+        <Skeleton kind="cards" />
       ) : (
         <FlatList
           data={reviews}

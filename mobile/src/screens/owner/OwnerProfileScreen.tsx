@@ -15,6 +15,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { FONTS } from '../../theme/fonts';
 import { createStyles } from '../../theme/responsive';
+import Skeleton from '../../components/Skeleton';
 const CATEGORIES = [
   { id: 'SALON', label: 'Salon' },
   { id: 'BARBERSHOP', label: 'Barbershop' },
@@ -300,9 +301,9 @@ export default function OwnerProfileScreen({ navigation }: any) {
 
   if (loading) {
     return (
-      <View style={[styles.loadingContainer, { backgroundColor: theme.background }]}>
-        <ActivityIndicator color={theme.accent} size="large" />
-      </View>
+      <ThemedScreen>
+        <Skeleton kind="profile" />
+      </ThemedScreen>
     );
   }
 

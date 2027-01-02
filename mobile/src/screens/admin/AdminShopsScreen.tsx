@@ -12,6 +12,7 @@ import BottomSheet from '../../components/BottomSheet';
 
 import { FONTS } from '../../theme/fonts';
 import { createStyles } from '../../theme/responsive';
+import Skeleton from '../../components/Skeleton';
 type Status = 'PENDING' | 'APPROVED' | 'REJECTED' | 'HIDDEN';
 const TABS: Status[] = ['PENDING', 'APPROVED', 'REJECTED', 'HIDDEN'];
 
@@ -172,7 +173,7 @@ export default function AdminShopsScreen() {
       </View>
 
       {loading ? (
-        <ActivityIndicator color={theme.accent} size="large" style={{ marginTop: 40 }} />
+        <Skeleton kind="cards" />
       ) : (
         <FlatList
           data={shops}

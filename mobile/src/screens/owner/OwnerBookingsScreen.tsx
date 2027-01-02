@@ -11,6 +11,7 @@ import { useLanguage } from '../../context/LanguageContext';
 
 import { FONTS } from '../../theme/fonts';
 import { createStyles } from '../../theme/responsive';
+import Skeleton from '../../components/Skeleton';
 export default function OwnerBookingsScreen() {
   const { theme } = useTheme();
   const { t } = useLanguage();
@@ -272,7 +273,7 @@ export default function OwnerBookingsScreen() {
       </View>
 
       {loading ? (
-        <ActivityIndicator color={theme.accent} size="large" style={{ marginTop: 60 }} />
+        <Skeleton kind="cards" />
       ) : (
         <FlatList
           data={getActiveData()}

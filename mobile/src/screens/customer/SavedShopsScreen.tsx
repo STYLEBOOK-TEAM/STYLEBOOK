@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet, Image,
-  FlatList, ActivityIndicator, RefreshControl, Alert,
+  FlatList,RefreshControl, Alert,
 } from 'react-native';
 import { shopsAPI } from '../../services/api';
 import { useTheme } from '../../context/ThemeContext';
@@ -11,6 +11,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { FONTS } from '../../theme/fonts';
 import { createStyles } from '../../theme/responsive';
+import Skeleton from '../../components/Skeleton';
 export default function SavedShopsScreen({ navigation }: any) {
   const { theme } = useTheme();
   const [shops, setShops] = useState([]);
@@ -32,11 +33,16 @@ export default function SavedShopsScreen({ navigation }: any) {
   };
 
   const removeFavourite = async (shopId: string) => {
+    const at = shops.findIndex((s: any) => s.id === shopId);
+    if (at < 0) return;
+    const shop = shops[at];
+    setShops((prev: any) => prev.filter((s: any) => s.id !== shopId));
     try {
       await shopsAPI.toggleFavourite(shopId);
-      setShops((prev: any) => prev.filter((s: any) => s.id !== shopId));
     } catch (error) {
-      Alert.alert('Error', 'Failed to remove from saved');
+      // Put it back where it was.
+      setShops((prev: any) => (prev.some((s: any) => s.id === shopId) ? prev : [...prev.slice(0, at), shop, ...prev.slice(at)]));
+      Alert.alert('Not removed', "Couldn't update your saved shops. Check your connection and try again.");
     }
   };
 
@@ -60,7 +66,7 @@ export default function SavedShopsScreen({ navigation }: any) {
           </View>
         </View>
       </TouchableOpacity>
-      <TouchableOpacity onPress={() => removeFavourite(item.id)}>
+      <TouchableOpacity onPress={() => removeFavourite(item.id)} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Remove ${item.name} from saved shops`}>
         <Ionicons name="heart" size={24} color="#D93B4A" style={styles.removeBtn} />
       </TouchableOpacity>
     </View>
@@ -76,7 +82,7 @@ export default function SavedShopsScreen({ navigation }: any) {
       </View>
 
       {loading ? (
-        <ActivityIndicator color={theme.accent} size="large" style={{ marginTop: 60 }} />
+        <Skeleton kind="rows" />
       ) : (
         <FlatList
           data={shops}

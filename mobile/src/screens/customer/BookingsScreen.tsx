@@ -26,6 +26,7 @@ import { useLanguage } from '../../context/LanguageContext';
 
 import { FONTS } from '../../theme/fonts';
 import { createStyles, fs } from '../../theme/responsive';
+import Skeleton from '../../components/Skeleton';
 const SECTIONS = [
   { id: 'upcoming', label: 'Upcoming' },
   { id: 'rescheduled', label: 'Rescheduled' },
@@ -364,7 +365,7 @@ export default function BookingsScreen({ navigation }: any) {
       </View>
 
       {loading ? (
-        <ActivityIndicator color={theme.accent} size="large" style={{ marginTop: 60 }} />
+        <Skeleton kind="cards" />
       ) : (
         <FlatList
           data={sectionData()}
@@ -414,7 +415,7 @@ export default function BookingsScreen({ navigation }: any) {
               {!selectedDate ? (
                 <Text style={[styles.slotsHint, { color: theme.textTertiary }]}>Pick a date first</Text>
               ) : slotsLoading ? (
-                <ActivityIndicator color={theme.accent} style={{ marginVertical: 16 }} />
+                <Skeleton kind="times" />
               ) : slots.length === 0 ? (
                 <Text style={[styles.slotsHint, { color: theme.textTertiary }]}>
                   No available times on this day
