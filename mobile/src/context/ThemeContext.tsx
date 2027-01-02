@@ -7,36 +7,41 @@ interface ThemeContextType {
   theme: typeof darkTheme;
 }
 
+// StyleBook's own colours (see theme/brand.ts): deep green for actions and highlights, taken
+// from the green in the app icon, on plain neutral backgrounds. Text on a green button is
+// white (ON_ACCENT).
+export const ON_ACCENT = '#FFFFFF';
+
 export const darkTheme = {
-  background: '#0a0a0a',
-  surface: '#1a1a1a',
-  surfaceSecondary: '#222',
-  text: '#ffffff',
-  textSecondary: '#888',
-  textTertiary: '#555',
-  border: '#333',
-  accent: '#C9A84C',
-  accentLight: '#1a1600',
-  card: '#1a1a1a',
-  input: '#1a1a1a',
-  tabBar: '#0a0a0a',
-  tabBarBorder: '#222',
+  background: '#0F1412',
+  surface: '#18201C',
+  surfaceSecondary: '#212B26',
+  text: '#EEF3F0',
+  textSecondary: '#9DAAA3',
+  textTertiary: '#69766F',
+  border: '#2A3530',
+  accent: '#2E8A66',
+  accentLight: 'rgba(46,138,102,0.18)',
+  card: '#18201C',
+  input: '#1C2521',
+  tabBar: '#0F1412',
+  tabBarBorder: '#212B26',
 };
 
 export const lightTheme = {
-  background: '#FAFAF8',
-  surface: '#ffffff',
-  surfaceSecondary: '#F0EDE8',
-  text: '#1A1A1A',
-  textSecondary: '#666',
-  textTertiary: '#999',
-  border: '#F0EDE8',
-  accent: '#C9884C',
-  accentLight: '#FFF8F3',
-  card: '#ffffff',
-  input: '#F0EDE8',
-  tabBar: '#ffffff',
-  tabBarBorder: '#F0EDE8',
+  background: '#F5F6F4',
+  surface: '#FFFFFF',
+  surfaceSecondary: '#ECEEEB',
+  text: '#14211B',
+  textSecondary: '#55615B',
+  textTertiary: '#8C958F',
+  border: '#E1E5E2',
+  accent: '#1E5B47',
+  accentLight: 'rgba(30,91,71,0.10)',
+  card: '#FFFFFF',
+  input: '#ECEEEB',
+  tabBar: '#FFFFFF',
+  tabBarBorder: '#E1E5E2',
 };
 
 const THEME_KEY = 'stylebook_theme';

@@ -8,6 +8,8 @@ import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import ThemedScreen from '../../components/ThemedScreen';
 
+import { FONTS } from '../../theme/fonts';
+import { createStyles } from '../../theme/responsive';
 export default function CustomerProfileScreen({ navigation }: any) {
   const { user, logout } = useAuth();
   const { isDark, toggleTheme, theme } = useTheme();
@@ -78,7 +80,7 @@ export default function CustomerProfileScreen({ navigation }: any) {
         <View style={styles.section}>
           <View style={[styles.settingItem, { backgroundColor: theme.surface }]}>
             <Text style={[styles.settingText, { color: theme.text }]}>
-              {isDark ? '🌙 Dark Mode' : '☀️ Light Mode'}
+              {isDark ? 'Dark Mode' : 'Light Mode'}
             </Text>
             <Switch
               value={isDark}
@@ -100,7 +102,7 @@ export default function CustomerProfileScreen({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles({
   scroll: { padding: 20 },
   profileHeader: {
     alignItems: 'center', paddingVertical: 32,
@@ -111,7 +113,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center', alignItems: 'center', marginBottom: 16,
   },
   avatarText: { color: '#fff', fontSize: 32, fontWeight: '900' },
-  name: { fontSize: 22, fontWeight: '800', marginBottom: 4 },
+  name: { fontSize: 22, fontFamily: FONTS.heading, marginBottom: 4 },
   email: { fontSize: 14, marginBottom: 2 },
   phone: { fontSize: 14 },
   menu: {
@@ -127,8 +129,7 @@ const styles = StyleSheet.create({
   menuArrow: { fontSize: 16 },
   section: { marginBottom: 24 },
   sectionTitle: {
-    fontSize: 13, marginBottom: 12,
-    textTransform: 'uppercase', letterSpacing: 1,
+    fontSize: 15, fontWeight: '700', marginBottom: 12,
   },
   settingItem: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',

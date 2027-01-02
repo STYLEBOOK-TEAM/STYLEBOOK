@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { Language } from '../i18n/strings';
+import { createStyles } from '../theme/responsive';
 
 const OPTIONS: { id: Language; label: string }[] = [
   { id: 'en', label: 'English' },
@@ -17,7 +18,7 @@ export default function LanguagePicker() {
   return (
     <View style={styles.row}>
       <View style={{ flex: 1 }}>
-        <Text style={[styles.label, { color: theme.text }]}>🌍 {t('settings.language')}</Text>
+        <Text style={[styles.label, { color: theme.text }]}>{t('settings.language')}</Text>
         <Text style={[styles.sub, { color: theme.textSecondary }]}>{t('settings.languageSub')}</Text>
       </View>
       <View style={[styles.toggle, { backgroundColor: theme.surfaceSecondary }]}>
@@ -27,7 +28,7 @@ export default function LanguagePicker() {
             style={[styles.option, language === option.id && { backgroundColor: theme.accent }]}
             onPress={() => setLanguage(option.id)}
           >
-            <Text style={[styles.optionText, { color: language === option.id ? '#000' : theme.textSecondary }]}>
+            <Text style={[styles.optionText, { color: language === option.id ? '#FFFFFF' : theme.textSecondary }]}>
               {option.label}
             </Text>
           </TouchableOpacity>
@@ -37,7 +38,7 @@ export default function LanguagePicker() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles({
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 14, paddingHorizontal: 16, gap: 12 },
   label: { fontSize: 15, fontWeight: '600' },
   sub: { fontSize: 12, marginTop: 2 },

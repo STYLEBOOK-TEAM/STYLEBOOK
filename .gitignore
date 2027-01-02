@@ -34,3 +34,6 @@ backend/run-log.txt
 Thumbs.db
 .DS_Store
 .expo/
+
+# Files the Claude app saves into this folder (previews, helper scripts). Not part of the app.
+Claude outputs/

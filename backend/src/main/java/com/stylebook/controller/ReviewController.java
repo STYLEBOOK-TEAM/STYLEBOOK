@@ -1,5 +1,6 @@
 package com.stylebook.controller;
 
+import jakarta.validation.Valid;
 import com.stylebook.dto.ReviewDTO;
 import com.stylebook.service.FileUploadService;
 import com.stylebook.service.ReviewService;
@@ -30,7 +31,7 @@ public class ReviewController {
 
     @PostMapping
     public ResponseEntity<ReviewDTO.ReviewResponse> createReview(
-            @RequestBody ReviewDTO.CreateReviewRequest request,
+            @Valid @RequestBody ReviewDTO.CreateReviewRequest request,
             Authentication authentication) {
         UUID customerId = (UUID) authentication.getPrincipal();
         return ResponseEntity.ok(reviewService.createReview(customerId, request));
@@ -39,7 +40,7 @@ public class ReviewController {
     @PostMapping("/{reviewId}/reply")
     public ResponseEntity<ReviewDTO.ReviewResponse> addOwnerReply(
             @PathVariable UUID reviewId,
-            @RequestBody ReviewDTO.OwnerReplyRequest request,
+            @Valid @RequestBody ReviewDTO.OwnerReplyRequest request,
             Authentication authentication) {
         UUID ownerId = (UUID) authentication.getPrincipal();
         return ResponseEntity.ok(reviewService.addOwnerReply(ownerId, reviewId, request));
@@ -56,14 +57,16 @@ public class ReviewController {
 
     @GetMapping("/shop/{shopId}")
     public ResponseEntity<List<ReviewDTO.ReviewResponse>> getShopReviews(
-            @PathVariable UUID shopId) {
-        return ResponseEntity.ok(reviewService.getShopReviews(shopId));
+            @PathVariable UUID shopId,
+            Authentication authentication) {
+        return ResponseEntity.ok(reviewService.getShopReviews(shopId, (UUID) authentication.getPrincipal()));
     }
 
     @GetMapping("/shop/{shopId}/breakdown")
     public ResponseEntity<ReviewDTO.RatingBreakdown> getShopRatingBreakdown(
-            @PathVariable UUID shopId) {
-        return ResponseEntity.ok(reviewService.getShopRatingBreakdown(shopId));
+            @PathVariable UUID shopId,
+            Authentication authentication) {
+        return ResponseEntity.ok(reviewService.getShopRatingBreakdown(shopId, (UUID) authentication.getPrincipal()));
     }
 
     @GetMapping("/my-reviews")

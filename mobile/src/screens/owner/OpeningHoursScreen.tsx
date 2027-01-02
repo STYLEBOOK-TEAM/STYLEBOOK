@@ -6,7 +6,11 @@ import {
 import { shopsAPI } from '../../services/api';
 import { useTheme } from '../../context/ThemeContext';
 import ThemedScreen from '../../components/ThemedScreen';
+import FormScroll from '../../components/FormScroll';
 
+import { FONTS } from '../../theme/fonts';
+import { createStyles } from '../../theme/responsive';
+import Skeleton from '../../components/Skeleton';
 const DAYS = [
   { id: 'MON', label: 'Monday' },
   { id: 'TUE', label: 'Tuesday' },
@@ -88,9 +92,9 @@ export default function OpeningHoursScreen({ navigation }: any) {
 
   if (loading) {
     return (
-      <View style={[styles.loadingContainer, { backgroundColor: theme.background }]}>
-        <ActivityIndicator color={theme.accent} size="large" />
-      </View>
+      <ThemedScreen>
+        <Skeleton kind="form" />
+      </ThemedScreen>
     );
   }
 
@@ -105,7 +109,7 @@ export default function OpeningHoursScreen({ navigation }: any) {
           Toggle a day on and set times as HH:MM (24-hour), e.g. 09:00 to 18:00
         </Text>
       </View>
-      <ScrollView contentContainerStyle={styles.scroll}>
+      <FormScroll contentContainerStyle={styles.scroll}>
         {DAYS.map((day) => {
           const d = hours[day.id] || { open: false, from: '09:00', to: '18:00' };
           const flagged = invalidDay === day.id;
@@ -172,20 +176,20 @@ export default function OpeningHoursScreen({ navigation }: any) {
           onPress={save}
           disabled={saving}
         >
-          {saving ? <ActivityIndicator color="#000" /> :
+          {saving ? <ActivityIndicator color="#FFFFFF" /> :
             <Text style={styles.saveBtnText}>Save Hours</Text>}
         </TouchableOpacity>
         <View style={{ height: 32 }} />
-      </ScrollView>
+      </FormScroll>
     </ThemedScreen>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles({
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   header: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 8 },
   backText: { fontSize: 16, marginBottom: 10 },
-  title: { fontSize: 22, fontWeight: '900' },
+  title: { fontSize: 22, fontFamily: FONTS.heading },
   subtitle: { fontSize: 13, marginTop: 6, lineHeight: 18 },
   scroll: { padding: 20, paddingTop: 12 },
   dayCard: { borderRadius: 16, padding: 14, marginBottom: 10 },
@@ -200,5 +204,5 @@ const styles = StyleSheet.create({
   timeInputInvalid: { borderWidth: 1.5, borderColor: '#f44336' },
   timeDash: { fontSize: 16, paddingBottom: 14 },
   saveBtn: { borderRadius: 12, padding: 16, alignItems: 'center', marginTop: 12 },
-  saveBtnText: { color: '#000', fontSize: 15, fontWeight: '700' },
+  saveBtnText: { color: '#FFFFFF', fontSize: 15, fontWeight: '700' },
 });

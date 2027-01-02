@@ -1,14 +1,18 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet, FlatList, Image, ActivityIndicator,
-  Alert, RefreshControl, Modal, TextInput,
+  Alert, RefreshControl, TextInput,
 } from 'react-native';
 import { adminAPI } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import ThemedScreen from '../../components/ThemedScreen';
+import BottomSheet from '../../components/BottomSheet';
 
+import { FONTS } from '../../theme/fonts';
+import { createStyles } from '../../theme/responsive';
+import Skeleton from '../../components/Skeleton';
 type Status = 'PENDING' | 'APPROVED' | 'REJECTED' | 'HIDDEN';
 const TABS: Status[] = ['PENDING', 'APPROVED', 'REJECTED', 'HIDDEN'];
 
@@ -52,7 +56,7 @@ export default function AdminShopsScreen() {
     setBusyId(shopId);
     try {
       await run();
-      Alert.alert('✅', done);
+      Alert.alert('Done', done);
       await load(tab);
     } catch (error: any) {
       Alert.alert(t('common.error'), error.response?.data?.error || t('admin.actionFailed'));
@@ -98,9 +102,9 @@ export default function AdminShopsScreen() {
             <Text style={[styles.description, { color: theme.textSecondary }]} numberOfLines={3}>{shop.description}</Text>
           ) : null}
           <View style={[styles.infoBox, { backgroundColor: theme.surfaceSecondary }]}>
-            <Text style={[styles.info, { color: theme.text }]}>👤 {shop.ownerName}</Text>
-            <Text style={[styles.info, { color: theme.textSecondary }]}>✉️ {item.ownerEmail}</Text>
-            <Text style={[styles.info, { color: theme.textSecondary }]}>📞 {item.ownerPhone}</Text>
+            <Text style={[styles.info, { color: theme.text }]}>{shop.ownerName}</Text>
+            <Text style={[styles.info, { color: theme.textSecondary }]}>{item.ownerEmail}</Text>
+            <Text style={[styles.info, { color: theme.textSecondary }]}>{item.ownerPhone}</Text>
             <Text style={[styles.info, { color: theme.textSecondary }]}>
               {t('admin.details', { services: item.servicesCount, photos: item.photosCount })}
             </Text>
@@ -120,17 +124,17 @@ export default function AdminShopsScreen() {
             <View style={styles.actions}>
               {tab !== 'APPROVED' && (
                 <TouchableOpacity style={[styles.btn, { backgroundColor: '#2E7D32' }]} onPress={() => approve(item)}>
-                  <Text style={styles.btnText}>✓ {tab === 'PENDING' ? t('admin.approve') : t('admin.restore')}</Text>
+                  <Text style={styles.btnText}>{tab === 'PENDING' ? t('admin.approve') : t('admin.restore')}</Text>
                 </TouchableOpacity>
               )}
               {tab === 'PENDING' && (
                 <TouchableOpacity style={[styles.btn, { backgroundColor: '#C62828' }]} onPress={() => setReasonFor({ shop: item, action: 'reject' })}>
-                  <Text style={styles.btnText}>✕ {t('admin.reject')}</Text>
+                  <Text style={styles.btnText}>{t('admin.reject')}</Text>
                 </TouchableOpacity>
               )}
               {tab === 'APPROVED' && (
                 <TouchableOpacity style={[styles.btn, { backgroundColor: '#555' }]} onPress={() => setReasonFor({ shop: item, action: 'hide' })}>
-                  <Text style={styles.btnText}>🙈 {t('admin.hide')}</Text>
+                  <Text style={styles.btnText}>{t('admin.hide')}</Text>
                 </TouchableOpacity>
               )}
             </View>
@@ -146,7 +150,7 @@ export default function AdminShopsScreen() {
     <ThemedScreen>
       <View style={styles.header}>
         <View style={{ flex: 1 }}>
-          <Text style={[styles.title, { color: theme.text }]}>🛡️ {t('admin.title')}</Text>
+          <Text style={[styles.title, { color: theme.text }]}>{t('admin.title')}</Text>
           <Text style={[styles.subtitle, { color: theme.textSecondary }]}>{user?.email}</Text>
         </View>
         <TouchableOpacity style={[styles.logoutBtn, { borderColor: theme.border }]} onPress={logout}>
@@ -161,7 +165,7 @@ export default function AdminShopsScreen() {
             style={[styles.tab, { backgroundColor: theme.surfaceSecondary }, tab === status && { backgroundColor: theme.accent }]}
             onPress={() => setTab(status)}
           >
-            <Text style={[styles.tabText, { color: tab === status ? '#000' : theme.textSecondary }]}>
+            <Text style={[styles.tabText, { color: tab === status ? '#FFFFFF' : theme.textSecondary }]}>
               {t(`admin.tab.${countKey[status]}` as any)} {counts[countKey[status]] != null ? `(${counts[countKey[status]]})` : ''}
             </Text>
           </TouchableOpacity>
@@ -169,7 +173,7 @@ export default function AdminShopsScreen() {
       </View>
 
       {loading ? (
-        <ActivityIndicator color={theme.accent} size="large" style={{ marginTop: 40 }} />
+        <Skeleton kind="cards" />
       ) : (
         <FlatList
           data={shops}
@@ -185,9 +189,11 @@ export default function AdminShopsScreen() {
         />
       )}
 
-      <Modal visible={!!reasonFor} transparent animationType="slide" onRequestClose={() => setReasonFor(null)}>
-        <View style={styles.overlay}>
-          <View style={[styles.sheet, { backgroundColor: theme.surface }]}>
+      <BottomSheet
+        visible={!!reasonFor}
+        onClose={() => { setReasonFor(null); setReason(''); }}
+        sheetStyle={[styles.sheet, { backgroundColor: theme.surface }]}
+      >
             <Text style={[styles.sheetTitle, { color: theme.text }]}>
               {reasonFor?.action === 'reject'
                 ? t('admin.rejectTitle', { name: reasonFor?.shop.shop.name ?? '' })
@@ -219,16 +225,14 @@ export default function AdminShopsScreen() {
                 <Text style={styles.btnText}>{reasonFor?.action === 'reject' ? t('admin.reject') : t('admin.hide')}</Text>
               </TouchableOpacity>
             </View>
-          </View>
-        </View>
-      </Modal>
+      </BottomSheet>
     </ThemedScreen>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles({
   header: { flexDirection: 'row', alignItems: 'center', padding: 20, paddingTop: 16, gap: 12 },
-  title: { fontSize: 22, fontWeight: '800' },
+  title: { fontSize: 22, fontFamily: FONTS.heading },
   subtitle: { fontSize: 12, marginTop: 2 },
   logoutBtn: { borderWidth: 1, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8 },
   logoutText: { fontSize: 13, fontWeight: '700' },
@@ -250,8 +254,8 @@ const styles = StyleSheet.create({
   btnText: { color: '#fff', fontWeight: '800', fontSize: 14 },
   empty: { textAlign: 'center', marginTop: 40, fontSize: 14 },
   overlay: { flex: 1, backgroundColor: '#000000aa', justifyContent: 'flex-end' },
-  sheet: { borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 20, paddingBottom: 36 },
-  sheetTitle: { fontSize: 18, fontWeight: '800' },
+  sheet: { borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 20, paddingBottom: 16 },
+  sheetTitle: { fontSize: 18, fontFamily: FONTS.heading },
   sheetSub: { fontSize: 13, marginTop: 4, marginBottom: 12 },
   input: { borderRadius: 10, padding: 12, minHeight: 80, textAlignVertical: 'top', fontSize: 14 },
 });

@@ -21,7 +21,7 @@ import java.util.regex.Pattern;
  * a local or private address (localhost, 127.x, 10.x, 172.16-31.x, 192.168.x) to the current
  * base URL.
  *
- * <p>Links on a public host (for example the Railway address) are never touched, so running
+ * <p>Links on a public host (for example the Render address) are never touched, so running
  * the backend locally against a shared database cannot break the deployed app's images.
  */
 @Component
@@ -50,6 +50,12 @@ public class ImageUrlMigrator implements CommandLineRunner {
             String updated = migrate(shop.getCoverImageUrl());
             if (updated != null) {
                 shop.setCoverImageUrl(updated);
+                shopRepository.save(shop);
+                fixed++;
+            }
+            String updatedLogo = migrate(shop.getLogoUrl());
+            if (updatedLogo != null) {
+                shop.setLogoUrl(updatedLogo);
                 shopRepository.save(shop);
                 fixed++;
             }

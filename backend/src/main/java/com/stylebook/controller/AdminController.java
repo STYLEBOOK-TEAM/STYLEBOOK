@@ -1,5 +1,6 @@
 package com.stylebook.controller;
 
+import jakarta.validation.Valid;
 import com.stylebook.dto.AdminDTO;
 import com.stylebook.service.AdminService;
 import lombok.RequiredArgsConstructor;
@@ -38,7 +39,7 @@ public class AdminController {
     @PostMapping("/shops/{shopId}/reject")
     public ResponseEntity<AdminDTO.AdminShop> reject(
             @PathVariable UUID shopId,
-            @RequestBody(required = false) AdminDTO.ReasonRequest request,
+            @Valid @RequestBody(required = false) AdminDTO.ReasonRequest request,
             Authentication authentication) {
         return ResponseEntity.ok(adminService.reject(userId(authentication), shopId,
                 request != null ? request.getReason() : null));
@@ -47,7 +48,7 @@ public class AdminController {
     @PostMapping("/shops/{shopId}/hide")
     public ResponseEntity<AdminDTO.AdminShop> hide(
             @PathVariable UUID shopId,
-            @RequestBody(required = false) AdminDTO.ReasonRequest request,
+            @Valid @RequestBody(required = false) AdminDTO.ReasonRequest request,
             Authentication authentication) {
         return ResponseEntity.ok(adminService.hide(userId(authentication), shopId,
                 request != null ? request.getReason() : null));

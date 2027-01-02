@@ -31,5 +31,7 @@ if "%SPRING_DATASOURCE_URL%"=="" (
 
 rem Demo shops and simulated upgrades on this computer unless you set DEMO_MODE=false.
 if "%DEMO_MODE%"=="" set "DEMO_MODE=true"
+rem Simple password for the demo accounts on this computer only.
+if "%DEMO_PASSWORD%"=="" set "DEMO_PASSWORD=demo123"
 
 mvn clean spring-boot:run

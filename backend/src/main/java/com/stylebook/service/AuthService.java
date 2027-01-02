@@ -83,6 +83,18 @@ public class AuthService {
         emailService.sendOtpEmail(user, code);
     }
 
+    /**
+     * A sign-in token, or null while the email isn't confirmed yet. Every protected endpoint
+     * needs a token, so this keeps unconfirmed accounts out of all of them, not only the
+     * screens the app hides. Confirming the code (verifyOtp) is what hands out the first one.
+     */
+    private String tokenFor(User user) {
+        if (!user.isEmailVerified()) {
+            return null;
+        }
+        return jwtUtils.generateToken(user.getId(), user.getEmail(), user.getRole().name());
+    }
+
     // --- Registration --------------------------------------------------
 
     @Transactional
@@ -105,8 +117,7 @@ public class AuthService {
         userRepository.save(user);
         issueAndSendOtp(user);
 
-        String token = jwtUtils.generateToken(user.getId(), user.getEmail(),
-                user.getRole().name());
+        String token = tokenFor(user);
         return new AuthResponse(token, user, null);
     }
 
@@ -150,8 +161,7 @@ public class AuthService {
         shopRepository.save(shop);
         issueAndSendOtp(user);
 
-        String token = jwtUtils.generateToken(user.getId(), user.getEmail(),
-                user.getRole().name());
+        String token = tokenFor(user);
         return new AuthResponse(token, user, shop.getId().toString());
     }
 
@@ -174,8 +184,7 @@ public class AuthService {
                     .orElse(null);
         }
 
-        String token = jwtUtils.generateToken(user.getId(), user.getEmail(),
-                user.getRole().name());
+        String token = tokenFor(user);
         return new AuthResponse(token, user, shopId);
     }
 
@@ -231,8 +240,7 @@ public class AuthService {
                     .orElse(null);
         }
 
-        String token = jwtUtils.generateToken(user.getId(), user.getEmail(),
-                user.getRole().name());
+        String token = tokenFor(user);
         return new AuthResponse(token, user, shopId);
     }
 

@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, KeyboardAvoidingView, Platform } from 'react-native';
 import { useTheme } from '../../context/ThemeContext';
+import FormScroll from '../../components/FormScroll';
 import ThemedScreen from '../../components/ThemedScreen';
 import { authAPI } from '../../services/api';
 
+import { FONTS } from '../../theme/fonts';
+import { createStyles } from '../../theme/responsive';
 export default function ForgotPasswordScreen({ navigation }: any) {
   const { theme } = useTheme();
   const [email, setEmail] = useState('');
@@ -25,7 +28,7 @@ export default function ForgotPasswordScreen({ navigation }: any) {
 
   return (
     <ThemedScreen>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
+      <FormScroll contentContainerStyle={{ flexGrow: 1 }}>
         <View style={[styles.container, { backgroundColor: theme.background }]}> 
           <TouchableOpacity onPress={() => navigation.goBack()} style={styles.back}>
             <Text style={[styles.backText, { color: theme.accent }]}>← Back</Text>
@@ -53,19 +56,19 @@ export default function ForgotPasswordScreen({ navigation }: any) {
             <Text style={styles.buttonText}>{loading ? 'Sending...' : 'Send Reset Email'}</Text>
           </TouchableOpacity>
         </View>
-      </KeyboardAvoidingView>
+      </FormScroll>
     </ThemedScreen>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles({
   container: { flex: 1, padding: 24, paddingTop: 60 },
   back: { marginBottom: 24 },
   backText: { fontSize: 16 },
-  title: { fontSize: 26, fontWeight: '800', marginBottom: 8 },
+  title: { fontSize: 26, fontFamily: FONTS.heading, marginBottom: 8 },
   subtitle: { fontSize: 14, marginBottom: 24 },
   label: { fontSize: 13, marginBottom: 8 },
   input: { borderRadius: 12, padding: 16, fontSize: 16, borderWidth: 1, marginBottom: 20 },
   button: { borderRadius: 12, padding: 16, alignItems: 'center' },
-  buttonText: { color: '#000', fontSize: 16, fontWeight: '700' },
+  buttonText: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
 });

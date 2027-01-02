@@ -1,5 +1,6 @@
 package com.stylebook.dto;
 
+import jakarta.validation.constraints.*;
 import lombok.Data;
 
 public class LoyaltyDTO {
@@ -19,7 +20,11 @@ public class LoyaltyDTO {
     @Data
     public static class UpdateLoyaltyRequest {
         private Boolean enabled;
+        @Min(value = 2, message = "Visits must be at least 2")
+        @Max(value = 50, message = "Visits can be at most 50")
         private Integer visits;
+        @Min(value = 1, message = "Discount must be at least 1%")
+        @Max(value = 100, message = "Discount can be at most 100%")
         private Integer discountPercent;
     }
 }

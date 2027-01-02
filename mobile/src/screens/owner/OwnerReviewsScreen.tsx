@@ -1,14 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet,
-  FlatList, ActivityIndicator, RefreshControl, TextInput,
-  Alert, Modal, Image,
+  FlatList,RefreshControl, TextInput,
+  Alert, Image,
 } from 'react-native';
 import { reviewsAPI } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import ThemedScreen from '../../components/ThemedScreen';
+import BottomSheet from '../../components/BottomSheet';
 
+import { FONTS } from '../../theme/fonts';
+import { createStyles, fs } from '../../theme/responsive';
+import Skeleton from '../../components/Skeleton';
 export default function OwnerReviewsScreen({ navigation }: any) {
   const { user } = useAuth();
   const { theme } = useTheme();
@@ -80,7 +85,11 @@ export default function OwnerReviewsScreen({ navigation }: any) {
             {new Date(item.createdAt).toLocaleDateString()}
           </Text>
         </View>
-        <Text style={styles.rating}>{'⭐'.repeat(item.rating)}</Text>
+        <View style={{ flexDirection: 'row', gap: 1 }}>
+          {Array.from({ length: item.rating }).map((_, i) => (
+            <Ionicons key={i} name="star" size={12} color="#E0A100" />
+          ))}
+        </View>
       </View>
 
       {item.comment && (
@@ -101,10 +110,10 @@ export default function OwnerReviewsScreen({ navigation }: any) {
               setReplyText(item.ownerReply);
               setReplyModal(true);
             }}>
-              <Text style={[styles.replyActionText, { color: theme.accent }]}>✎ Edit</Text>
+              <Text style={[styles.replyActionText, { color: theme.accent }]}>Edit</Text>
             </TouchableOpacity>
             <TouchableOpacity onPress={() => deleteReply(item)}>
-              <Text style={[styles.replyActionText, { color: '#f44336' }]}>🗑 Delete</Text>
+              <Text style={[styles.replyActionText, { color: '#f44336' }]}>Delete</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -124,7 +133,7 @@ export default function OwnerReviewsScreen({ navigation }: any) {
       <View style={styles.header}>
         {navigation?.canGoBack?.() && (
           <TouchableOpacity onPress={() => navigation.goBack()}>
-            <Text style={{ color: theme.accent, fontSize: 16, marginBottom: 8 }}>← Back</Text>
+            <Text style={{ color: theme.accent, fontSize: fs(16), marginBottom: 8 }}>← Back</Text>
           </TouchableOpacity>
         )}
         <Text style={[styles.title, { color: theme.text }]}>Customer Reviews</Text>
@@ -143,7 +152,10 @@ export default function OwnerReviewsScreen({ navigation }: any) {
             const pct = breakdown.totalReviews > 0 ? (count / breakdown.totalReviews) * 100 : 0;
             return (
               <View key={star} style={styles.starRow}>
-                <Text style={[styles.starLabel, { color: theme.textSecondary }]}>{star}⭐</Text>
+                <View style={[styles.starLabel, { flexDirection: 'row', alignItems: 'center', gap: 2 }]}>
+                  <Text style={{ fontSize: fs(12), color: theme.textSecondary }}>{star}</Text>
+                  <Ionicons name="star" size={11} color="#E0A100" />
+                </View>
                 <View style={[styles.starBar, { backgroundColor: theme.surfaceSecondary }]}>
                   <View style={[styles.starFill, { width: `${pct}%`, backgroundColor: theme.accent }]} />
                 </View>
@@ -155,7 +167,7 @@ export default function OwnerReviewsScreen({ navigation }: any) {
       )}
 
       {loading ? (
-        <ActivityIndicator color={theme.accent} size="large" style={{ marginTop: 40 }} />
+        <Skeleton kind="cards" />
       ) : (
         <FlatList
           data={reviews}
@@ -169,7 +181,7 @@ export default function OwnerReviewsScreen({ navigation }: any) {
           }
           ListEmptyComponent={
             <View style={styles.empty}>
-              <Text style={styles.emptyEmoji}>⭐</Text>
+              <Ionicons name="star-outline" size={44} color={theme.textTertiary} style={{ marginBottom: 12 }} />
               <Text style={[styles.emptyText, { color: theme.text }]}>No reviews yet</Text>
               <Text style={[styles.emptySubtext, { color: theme.textSecondary }]}>
                 Reviews from customers will appear here
@@ -179,9 +191,11 @@ export default function OwnerReviewsScreen({ navigation }: any) {
         />
       )}
 
-      <Modal visible={replyModal} animationType="slide" transparent>
-        <View style={styles.modalOverlay}>
-          <View style={[styles.modalContent, { backgroundColor: theme.surface }]}>
+      <BottomSheet
+          visible={replyModal}
+          onClose={() => { setReplyModal(false); setReplyText(''); }}
+          sheetStyle={[styles.modalContent, { backgroundColor: theme.surface }]}
+        >
             <Text style={[styles.modalTitle, { color: theme.text }]}>Reply to Review</Text>
             {selectedReview && (
               <View style={[styles.selectedReview, { backgroundColor: theme.background }]}>
@@ -216,17 +230,15 @@ export default function OwnerReviewsScreen({ navigation }: any) {
                 <Text style={styles.modalConfirmBtnText}>Post Reply</Text>
               </TouchableOpacity>
             </View>
-          </View>
-        </View>
-      </Modal>
+      </BottomSheet>
     </ThemedScreen>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles({
   reviewPhoto: { width: '100%', height: 180, borderRadius: 10, marginBottom: 10, resizeMode: 'cover' },
   header: { padding: 20, paddingTop: 16 },
-  title: { fontSize: 24, fontWeight: '900' },
+  title: { fontSize: 24, fontFamily: FONTS.heading },
   breakdownCard: { borderRadius: 16, padding: 16, marginHorizontal: 20, marginBottom: 16 },
   avgRating: { fontSize: 48, fontWeight: '900', textAlign: 'center' },
   totalReviews: { textAlign: 'center', marginBottom: 12 },
@@ -256,7 +268,7 @@ const styles = StyleSheet.create({
   emptySubtext: { fontSize: 14, marginTop: 8 },
   modalOverlay: { flex: 1, backgroundColor: '#000a', justifyContent: 'flex-end' },
   modalContent: { borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24 },
-  modalTitle: { fontSize: 20, fontWeight: '700', marginBottom: 16 },
+  modalTitle: { fontSize: 20, fontFamily: FONTS.heading, marginBottom: 16 },
   selectedReview: { borderRadius: 8, padding: 12, marginBottom: 16 },
   selectedReviewUser: { fontWeight: '700', marginBottom: 4 },
   selectedReviewText: { fontSize: 13 },
@@ -268,5 +280,5 @@ const styles = StyleSheet.create({
   modalCancelBtn: { flex: 1, borderRadius: 12, padding: 16, alignItems: 'center', borderWidth: 1 },
   modalCancelBtnText: { fontWeight: '600' },
   modalConfirmBtn: { flex: 1, borderRadius: 12, padding: 16, alignItems: 'center' },
-  modalConfirmBtnText: { color: '#000', fontWeight: '700' },
+  modalConfirmBtnText: { color: '#FFFFFF', fontWeight: '700' },
 });

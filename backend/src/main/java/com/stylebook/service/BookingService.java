@@ -49,6 +49,7 @@ public class BookingService {
 
         Service service = serviceRepository.findById(UUID.fromString(request.getServiceId()))
                 .orElseThrow(() -> new RuntimeException("Service not found"));
+        checkBookable(shop, service);
 
         Staff staff = resolveStaff(shop, service, request.getBookingDate(),
                 request.getBookingTime(), null, parseUuid(request.getStaffId()));
@@ -332,6 +333,8 @@ public class BookingService {
             throw new RuntimeException("Unauthorized");
         }
 
+        checkAcceptingBookings(booking.getShop());
+
         // Keep the same stylist when they are still at the shop; otherwise any free one.
         UUID keepStaffId = booking.getStaff() != null && booking.getStaff().isActive()
                 ? booking.getStaff().getId() : null;
@@ -434,6 +437,7 @@ public class BookingService {
                 .orElseThrow(() -> new RuntimeException("Shop not found"));
         Service service = serviceRepository.findById(serviceId)
                 .orElseThrow(() -> new RuntimeException("Service not found"));
+        checkBookable(shop, service);
 
         BookingDTO.SlotsResponse response = new BookingDTO.SlotsResponse();
         response.setSlots(new ArrayList<>());
@@ -469,6 +473,9 @@ public class BookingService {
             }
         }
 
+        if (date.isBefore(LocalDate.now())) {
+            return response; // a day that is over has no free times
+        }
         boolean isToday = date.equals(LocalDate.now());
         int nowMin = LocalTime.now().toSecondOfDay() / 60;
 
@@ -484,6 +491,25 @@ public class BookingService {
         return response;
     }
 
+    /** Shops that are pending, rejected or hidden can't take bookings. */
+    private void checkAcceptingBookings(Shop shop) {
+        if (!shop.isPubliclyVisible()) {
+            throw new RuntimeException("This shop is not taking bookings right now");
+        }
+    }
+
+    /**
+     * The service must be one this shop offers. Without this, a booking at one shop could use
+     * another shop's cheaper (or shorter) service.
+     */
+    private void checkBookable(Shop shop, Service service) {
+        checkAcceptingBookings(shop);
+        if (service.getShop() == null || !service.getShop().getId().equals(shop.getId())
+                || !service.isActive()) {
+            throw new RuntimeException("This shop doesn't offer that service");
+        }
+    }
+
     /**
      * Checks that the time can be booked and returns the stylist who will do it: the one
      * asked for, or the first free one when none was chosen. Returns null for shops that
@@ -491,6 +517,15 @@ public class BookingService {
      */
     private Staff resolveStaff(Shop shop, Service service, LocalDate date, LocalTime time,
                                UUID excludeBookingId, UUID requestedStaffId) {
+        if (date == null || time == null) {
+            throw new RuntimeException("Please choose a date and time");
+        }
+        // Checked here and not only in the app: a booking in the past would complete itself
+        // within minutes and could then be reviewed without anyone having visited.
+        if (!LocalDateTime.of(date, time).isAfter(LocalDateTime.now())) {
+            throw new RuntimeException("This time has already passed. Please choose a later one.");
+        }
+
         int[] window = getOpeningWindow(shop, date);
         if (window == null) {
             throw new RuntimeException("The shop is closed on this day");

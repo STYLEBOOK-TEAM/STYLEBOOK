@@ -1,12 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, StyleSheet, TouchableOpacity,
-  FlatList, ActivityIndicator, RefreshControl, Image,
+  FlatList,RefreshControl, Image,
 } from 'react-native';
 import { reviewsAPI } from '../../services/api';
 import { useTheme } from '../../context/ThemeContext';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import ThemedScreen from '../../components/ThemedScreen';
 
+import { FONTS } from '../../theme/fonts';
+import { createStyles } from '../../theme/responsive';
+import Skeleton from '../../components/Skeleton';
 export default function MyReviewsScreen({ navigation }: any) {
   const { theme } = useTheme();
   const [reviews, setReviews] = useState([]);
@@ -31,7 +35,11 @@ export default function MyReviewsScreen({ navigation }: any) {
     <View style={[styles.reviewCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
       <View style={styles.reviewHeader}>
         <Text style={[styles.shopName, { color: theme.accent }]}>{item.shopName}</Text>
-        <Text style={styles.rating}>{'⭐'.repeat(item.rating)}</Text>
+        <View style={{ flexDirection: 'row', gap: 1 }}>
+          {Array.from({ length: item.rating }).map((_, i) => (
+            <Ionicons key={i} name="star" size={12} color="#E0A100" />
+          ))}
+        </View>
       </View>
       <Text style={[styles.comment, { color: theme.textSecondary }]}>{item.comment}</Text>
       {item.imageUrl ? (
@@ -59,7 +67,7 @@ export default function MyReviewsScreen({ navigation }: any) {
       </View>
 
       {loading ? (
-        <ActivityIndicator color={theme.accent} size="large" style={{ marginTop: 60 }} />
+        <Skeleton kind="cards" />
       ) : (
         <FlatList
           data={reviews}
@@ -75,7 +83,7 @@ export default function MyReviewsScreen({ navigation }: any) {
           }
           ListEmptyComponent={
             <View style={styles.empty}>
-              <Text style={styles.emptyEmoji}>⭐</Text>
+              <Ionicons name="star-outline" size={56} color={theme.textTertiary} style={{ marginBottom: 16 }} />
               <Text style={[styles.emptyText, { color: theme.text }]}>No reviews yet</Text>
               <Text style={[styles.emptySubtext, { color: theme.textSecondary }]}>
                 Book a service and leave your first review!
@@ -88,11 +96,11 @@ export default function MyReviewsScreen({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles({
   reviewPhoto: { width: '100%', height: 160, borderRadius: 10, marginTop: 8, resizeMode: 'cover' },
   header: { padding: 20, paddingTop: 16 },
   backText: { fontSize: 16, marginBottom: 12 },
-  title: { fontSize: 28, fontWeight: '900' },
+  title: { fontSize: 28, fontFamily: FONTS.heading },
   list: { padding: 20 },
   reviewCard: {
     borderRadius: 16, padding: 16,

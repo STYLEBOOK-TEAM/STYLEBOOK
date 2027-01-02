@@ -1,15 +1,21 @@
 package com.stylebook.dto;
 
 import com.stylebook.entity.Review;
+import jakarta.validation.constraints.*;
 import lombok.Data;
 
 public class ReviewDTO {
 
     @Data
     public static class CreateReviewRequest {
+        @NotBlank(message = "Booking is missing")
         private String bookingId;
         private String shopId;
+        @NotNull(message = "Please choose a star rating")
+        @Min(value = 1, message = "Rating must be 1 to 5 stars")
+        @Max(value = 5, message = "Rating must be 1 to 5 stars")
         private Integer rating;
+        @Size(max = 1000, message = "Review can be at most 1000 characters")
         private String comment;
         /** Optional: a URL returned by POST /api/reviews/upload-image. */
         private String imageUrl;
@@ -17,6 +23,8 @@ public class ReviewDTO {
 
     @Data
     public static class OwnerReplyRequest {
+        @NotBlank(message = "Please write a reply")
+        @Size(max = 1000, message = "Reply can be at most 1000 characters")
         private String reply;
     }
 
@@ -35,11 +43,19 @@ public class ReviewDTO {
         private String ownerRepliedAt;
         private String createdAt;
 
+        /** Reviews are public, so they show "Ama M." rather than the reviewer's full name. */
+        public static String publicName(String fullName) {
+            if (fullName == null || fullName.isBlank()) return "StyleBook user";
+            String[] parts = fullName.trim().split("\\s+");
+            if (parts.length == 1) return parts[0];
+            return parts[0] + " " + Character.toUpperCase(parts[parts.length - 1].charAt(0)) + ".";
+        }
+
         public static ReviewResponse from(Review review) {
             ReviewResponse response = new ReviewResponse();
             response.setId(review.getId().toString());
             response.setCustomerId(review.getCustomer().getId().toString());
-            response.setCustomerName(review.getCustomer().getFullName());
+            response.setCustomerName(publicName(review.getCustomer().getFullName()));
             response.setShopId(review.getShop().getId().toString());
             response.setShopName(review.getShop().getName());
             response.setBookingId(review.getBooking().getId().toString());

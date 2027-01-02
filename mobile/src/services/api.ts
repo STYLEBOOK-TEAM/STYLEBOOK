@@ -1,12 +1,12 @@
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-// Where the backend lives. Set EXPO_PUBLIC_API_URL in mobile/.env.local — start-demo.bat writes
-// it for you with this computer's WiFi address. Without it the app uses the Railway
-// deployment. Expo bakes the value in when the app is bundled, so restart Expo with
+// Where the backend lives. The APK gets EXPO_PUBLIC_API_URL from eas.json (the Render demo);
+// start-demo.bat writes it to mobile/.env.local with this computer's WiFi address. Without it the
+// app uses the Render demo. Expo bakes the value in when the app is bundled, so restart Expo with
 // `npx expo start --clear` after changing it.
-const RAILWAY_API_URL = 'https://stylebook-production-0f92.up.railway.app/api';
-export const API_BASE_URL = (process.env.EXPO_PUBLIC_API_URL || RAILWAY_API_URL).replace(/\/+$/, '');
+const DEFAULT_API_URL = 'https://stylebook-demo.onrender.com/api';
+export const API_BASE_URL = (process.env.EXPO_PUBLIC_API_URL || DEFAULT_API_URL).replace(/\/+$/, '');
 
 if (__DEV__) {
   console.log('[api] Using backend:', API_BASE_URL);
@@ -72,6 +72,11 @@ export async function wakeServer(): Promise<void> {
   }
 }
 
+/** Deleting your own account (Settings > Delete my account). */
+export const accountAPI = {
+  deleteAccount: (password: string) => api.delete('/account', { data: { password } }),
+};
+
 export const authAPI = {
   registerCustomer: (data: any) => api.post('/auth/register/customer', data),
   registerOwner: (data: any) => api.post('/auth/register/owner', data),
@@ -89,6 +94,7 @@ export const shopsAPI = {
   getMyShop: () => api.get('/shops/my-shop'),
   update: (data: any) => api.put('/shops/my-shop', data),
   uploadCover: (formData: FormData) => api.post('/shops/my-shop/cover-photo', formData, { headers: { 'Content-Type': 'multipart/form-data' } }),
+  uploadLogo: (formData: FormData) => api.post('/shops/my-shop/logo', formData, { headers: { 'Content-Type': 'multipart/form-data' } }),
   addGalleryPhoto: (formData: FormData) => api.post('/shops/my-shop/gallery', formData, { headers: { 'Content-Type': 'multipart/form-data' } }),
   deleteGalleryPhoto: (photoId: string) => api.delete(`/shops/my-shop/gallery/${photoId}`),
   addService: (data: any) => api.post('/shops/my-shop/services', data),

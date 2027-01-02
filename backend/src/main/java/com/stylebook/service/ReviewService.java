@@ -153,9 +153,13 @@ public class ReviewService {
         reviewRepository.save(review);
     }
 
-    public List<ReviewDTO.ReviewResponse> getShopReviews(UUID shopId) {
+    public List<ReviewDTO.ReviewResponse> getShopReviews(UUID shopId, UUID currentUserId) {
         Shop shop = shopRepository.findById(shopId)
                 .orElseThrow(() -> new RuntimeException("Shop not found"));
+        // Same message as a missing shop, so ids of hidden shops can't be probed.
+        if (!shop.isVisibleTo(currentUserId)) {
+            throw new RuntimeException("Shop not found");
+        }
         return reviewRepository.findByShopOrderByCreatedAtDesc(shop)
                 .stream()
                 .map(ReviewDTO.ReviewResponse::from)
@@ -171,9 +175,13 @@ public class ReviewService {
                 .collect(Collectors.toList());
     }
 
-    public ReviewDTO.RatingBreakdown getShopRatingBreakdown(UUID shopId) {
+    public ReviewDTO.RatingBreakdown getShopRatingBreakdown(UUID shopId, UUID currentUserId) {
         Shop shop = shopRepository.findById(shopId)
                 .orElseThrow(() -> new RuntimeException("Shop not found"));
+        // Same message as a missing shop, so ids of hidden shops can't be probed.
+        if (!shop.isVisibleTo(currentUserId)) {
+            throw new RuntimeException("Shop not found");
+        }
 
         ReviewDTO.RatingBreakdown breakdown = new ReviewDTO.RatingBreakdown();
         breakdown.setAverageRating(shop.getAvgRating());

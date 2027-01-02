@@ -82,6 +82,10 @@ public class ShopService {
     public ShopDTO.ShopResponse getShopById(UUID shopId, UUID currentUserId) {
         Shop shop = shopRepository.findById(shopId)
                 .orElseThrow(() -> new RuntimeException("Shop not found"));
+        // Same message as a missing shop, so ids of hidden shops can't be probed.
+        if (!shop.isVisibleTo(currentUserId)) {
+            throw new RuntimeException("Shop not found");
+        }
         return mapToResponse(shop, currentUserId);
     }
     public ShopDTO.ShopResponse getMyShop(UUID ownerId) {
@@ -142,6 +146,17 @@ public class ShopService {
         Shop shop = shopRepository.findByOwnerAndIsActiveTrue(owner)
                 .orElseThrow(() -> new RuntimeException("Shop not found"));
         shop.setCoverImageUrl(imageUrl);
+        shopRepository.save(shop);
+        return mapToResponse(shop, ownerId);
+    }
+
+    @Transactional
+    public ShopDTO.ShopResponse updateLogo(UUID ownerId, String imageUrl) {
+        User owner = userRepository.findById(ownerId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        Shop shop = shopRepository.findByOwnerAndIsActiveTrue(owner)
+                .orElseThrow(() -> new RuntimeException("Shop not found"));
+        shop.setLogoUrl(imageUrl);
         shopRepository.save(shop);
         return mapToResponse(shop, ownerId);
     }
@@ -232,6 +247,9 @@ public class ShopService {
         if (favouriteRepository.existsByCustomerAndShop(customer, shop)) {
             favouriteRepository.deleteByCustomerAndShop(customer, shop);
         } else {
+            if (!shop.isVisibleTo(customerId)) {
+                throw new RuntimeException("Shop not found");
+            }
             com.stylebook.entity.Favourite favourite = com.stylebook.entity.Favourite.builder()
                     .customer(customer)
                     .shop(shop)
@@ -243,6 +261,7 @@ public class ShopService {
         User customer = userRepository.findById(customerId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
         return favouriteRepository.findByCustomer(customer).stream()
+                .filter(fav -> fav.getShop().isPubliclyVisible())
                 .map(fav -> mapToResponse(fav.getShop(), customerId))
                 .collect(Collectors.toList());
     }

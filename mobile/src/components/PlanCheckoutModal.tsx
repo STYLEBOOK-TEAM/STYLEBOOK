@@ -1,11 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity, StyleSheet,
-  Modal, ScrollView, ActivityIndicator, Pressable,
-  KeyboardAvoidingView, Platform,
+  ScrollView, ActivityIndicator, Platform,
 } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import BottomSheet from './BottomSheet';
 
+import { FONTS } from '../theme/fonts';
+import { createStyles } from '../theme/responsive';
 /**
  * Simulated checkout for shop subscription upgrades.
  *
@@ -144,22 +147,13 @@ export default function PlanCheckoutModal({ visible, planName, price, onCancel, 
   };
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onCancel}>
-      <Pressable
-        style={styles.overlay}
-        onPress={() => stage === 'details' && onCancel()}
-      />
-
-      {/* Lifts the sheet above the keyboard — the numeric keypad was covering the
-          number field and the Pay button entirely. */}
-      <KeyboardAvoidingView
-        style={styles.sheetWrap}
-        // 'height' on Android to match every other screen in the app. Undefined relies on
-        // the window resizing for the keyboard, which edge-to-edge mode prevents.
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        pointerEvents="box-none"
-      >
-      <View style={[styles.sheet, { backgroundColor: theme.surface }]}>
+    <BottomSheet
+      visible={visible}
+      onClose={onCancel}
+      dismissable={stage === 'details'}
+      scroll={false}
+      sheetStyle={[styles.sheet, { backgroundColor: theme.surface }]}
+    >
         <View style={[styles.demoBanner, { backgroundColor: theme.accentLight, borderColor: theme.accent }]}>
           <Text style={[styles.demoText, { color: theme.accent }]}>
             Demo checkout — no money is charged
@@ -186,7 +180,7 @@ export default function PlanCheckoutModal({ visible, planName, price, onCancel, 
                     styles.methodChipText,
                     { color: method === option ? theme.accent : theme.textSecondary },
                   ]}>
-                    {option === 'MOMO' ? '📱  Mobile Money' : '💳  Card'}
+                    {option === 'MOMO' ? 'Mobile Money' : 'Card'}
                   </Text>
                 </TouchableOpacity>
               ))}
@@ -291,7 +285,7 @@ export default function PlanCheckoutModal({ visible, planName, price, onCancel, 
 
         {stage === 'done' && (
           <View style={styles.centered}>
-            <Text style={styles.tick}>✅</Text>
+            <Ionicons name="checkmark-circle" size={60} color={theme.accent} />
             <Text style={[styles.doneTitle, { color: theme.text }]}>Payment successful</Text>
             <Text style={[styles.doneSub, { color: theme.textSecondary }]}>
               Your shop is now on the {planName} plan.
@@ -304,25 +298,23 @@ export default function PlanCheckoutModal({ visible, planName, price, onCancel, 
             </TouchableOpacity>
           </View>
         )}
-      </View>
-      </KeyboardAvoidingView>
-    </Modal>
+    </BottomSheet>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles({
   overlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.5)' },
   sheetWrap: { flex: 1, justifyContent: 'flex-end' },
   sheet: {
     borderTopLeftRadius: 24, borderTopRightRadius: 24,
-    padding: 24, paddingBottom: 32, maxHeight: '88%',
+    padding: 24, paddingBottom: 16, maxHeight: '88%',
   },
   demoBanner: {
     borderRadius: 10, borderWidth: 1, paddingVertical: 8,
     paddingHorizontal: 12, marginBottom: 18, alignItems: 'center',
   },
   demoText: { fontSize: 12, fontWeight: '700' },
-  title: { fontSize: 21, fontWeight: '800' },
+  title: { fontSize: 21, fontFamily: FONTS.heading },
   price: { fontSize: 17, fontWeight: '700', marginTop: 4, marginBottom: 20 },
   methodRow: { flexDirection: 'row', gap: 10, marginBottom: 20 },
   methodChip: {
@@ -343,13 +335,13 @@ const styles = StyleSheet.create({
   splitItem: { flex: 1 },
   error: { color: '#f44336', fontSize: 13, marginBottom: 12, fontWeight: '600' },
   payBtn: { borderRadius: 12, padding: 16, alignItems: 'center', marginTop: 8 },
-  payBtnText: { color: '#000', fontSize: 16, fontWeight: '800' },
+  payBtnText: { color: '#FFFFFF', fontSize: 16, fontWeight: '800' },
   cancelBtn: { padding: 14, alignItems: 'center', marginBottom: 8 },
   cancelText: { fontSize: 15, fontWeight: '600' },
   centered: { alignItems: 'center', paddingVertical: 48 },
   statusText: { fontSize: 16, fontWeight: '600', marginTop: 20, textAlign: 'center' },
   statusHint: { fontSize: 13, marginTop: 8 },
   tick: { fontSize: 52 },
-  doneTitle: { fontSize: 20, fontWeight: '800', marginTop: 12 },
+  doneTitle: { fontSize: 20, fontFamily: FONTS.heading, marginTop: 12 },
   doneSub: { fontSize: 14, marginTop: 6, textAlign: 'center' },
 });

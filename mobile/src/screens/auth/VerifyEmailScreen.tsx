@@ -6,8 +6,13 @@ import {
 import { authAPI } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
+import FormScroll from '../../components/FormScroll';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import ThemedScreen from '../../components/ThemedScreen';
 
+import { codeFrom } from '../../utils/code';
+import { FONTS } from '../../theme/fonts';
+import { createStyles } from '../../theme/responsive';
 export default function VerifyEmailScreen({ route, navigation }: any) {
   const { email } = route.params;
   const { login } = useAuth();
@@ -33,7 +38,15 @@ export default function VerifyEmailScreen({ route, navigation }: any) {
     return () => clearInterval(t);
   }, [cooldown]);
 
+  // Typing or pasting the last digit is enough: no need to find the button. Each code is only
+  // sent once by itself, so a wrong one doesn't keep trying.
+  const tried = useRef('');
+  useEffect(() => {
+    if (code.length === 6 && code !== tried.current && !loading) verify();
+  }, [code, loading]);
+
   const verify = async () => {
+    tried.current = code;
     if (code.trim().length !== 6) {
       Alert.alert('Error', 'Please enter the 6-digit code');
       return;
@@ -65,7 +78,7 @@ export default function VerifyEmailScreen({ route, navigation }: any) {
 
   return (
     <ThemedScreen>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
+      <FormScroll contentContainerStyle={{ flexGrow: 1 }}>
         <View style={styles.container}>
           <TouchableOpacity onPress={() => navigation.goBack()} style={styles.back}>
             <Text style={[styles.backText, { color: theme.accent }]}>← Back</Text>
@@ -73,7 +86,7 @@ export default function VerifyEmailScreen({ route, navigation }: any) {
 
           <Animated.View style={{ opacity: fade, transform: [{ translateY: slide }], alignItems: 'center' }}>
             <View style={[styles.iconCircle, { backgroundColor: theme.accentLight, borderColor: theme.accent }]}>
-              <Text style={styles.iconEmoji}>📧</Text>
+              <Ionicons name="mail-outline" size={36} color={theme.accent} />
             </View>
             <Text style={[styles.title, { color: theme.text }]}>Check your email</Text>
             <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
@@ -86,11 +99,13 @@ export default function VerifyEmailScreen({ route, navigation }: any) {
                 backgroundColor: theme.surface, color: theme.text, borderColor: theme.accent,
               }]}
               value={code}
-              onChangeText={(v) => setCode(v.replace(/[^0-9]/g, ''))}
+              onChangeText={(v) => setCode(codeFrom(v))}
               placeholder="••••••"
               placeholderTextColor={theme.textTertiary}
               keyboardType="number-pad"
-              maxLength={6}
+              textContentType="oneTimeCode"
+              autoComplete="one-time-code"
+              accessibilityLabel="6-digit code"
               autoFocus
             />
 
@@ -99,8 +114,8 @@ export default function VerifyEmailScreen({ route, navigation }: any) {
               onPress={verify}
               disabled={loading || code.length !== 6}
             >
-              {loading ? <ActivityIndicator color="#000" /> :
-                <Text style={[styles.verifyBtnText, { color: code.length === 6 ? '#000' : theme.textTertiary }]}>
+              {loading ? <ActivityIndicator color="#FFFFFF" /> :
+                <Text style={[styles.verifyBtnText, { color: code.length === 6 ? '#FFFFFF' : theme.textTertiary }]}>
                   Verify & Continue
                 </Text>}
             </TouchableOpacity>
@@ -116,12 +131,12 @@ export default function VerifyEmailScreen({ route, navigation }: any) {
             </TouchableOpacity>
           </Animated.View>
         </View>
-      </KeyboardAvoidingView>
+      </FormScroll>
     </ThemedScreen>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles({
   container: { flex: 1, padding: 24, paddingTop: 60 },
   back: { marginBottom: 32 },
   backText: { fontSize: 16 },
@@ -130,7 +145,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center', alignItems: 'center', marginBottom: 24,
   },
   iconEmoji: { fontSize: 36 },
-  title: { fontSize: 28, fontWeight: '900', marginBottom: 10 },
+  title: { fontSize: 28, fontFamily: FONTS.heading, marginBottom: 10 },
   subtitle: { fontSize: 14 },
   email: { fontSize: 15, fontWeight: '700', marginTop: 4, marginBottom: 32 },
   codeInput: {

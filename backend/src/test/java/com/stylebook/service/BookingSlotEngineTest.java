@@ -87,6 +87,7 @@ class BookingSlotEngineTest {
                 .name("Haircut")
                 .price(BigDecimal.valueOf(50))
                 .durationMinutes(minutes)
+                .shop(Shop.builder().id(shopId).build())
                 .build();
         when(serviceRepository.findById(serviceId)).thenReturn(Optional.of(service));
         return service;

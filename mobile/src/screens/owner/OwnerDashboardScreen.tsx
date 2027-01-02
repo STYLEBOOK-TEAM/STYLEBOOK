@@ -1,14 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet,
-  ScrollView, ActivityIndicator, RefreshControl, Alert, Image,
+  ScrollView,RefreshControl, Alert, Image,
 } from 'react-native';
 import { shopsAPI, bookingsAPI, postsAPI, reviewsAPI } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import ThemedScreen from '../../components/ThemedScreen';
+import ShopAvatar from '../../components/ShopAvatar';
+import Ionicons from '@expo/vector-icons/Ionicons';
 
+import { FONTS } from '../../theme/fonts';
+import { createStyles } from '../../theme/responsive';
+import Skeleton from '../../components/Skeleton';
 export default function OwnerDashboardScreen({ navigation }: any) {
   const { user } = useAuth();
   const { theme } = useTheme();
@@ -99,27 +104,27 @@ export default function OwnerDashboardScreen({ navigation }: any) {
 
   if (loading) {
     return (
-      <View style={[styles.loadingContainer, { backgroundColor: theme.background }]}>
-        <ActivityIndicator color={theme.accent} size="large" />
-      </View>
+      <ThemedScreen>
+        <Skeleton kind="rows" />
+      </ThemedScreen>
     );
   }
 
   const quickActions = [
-    { emoji: '📊', title: t('dash.insights'), sub: t('dash.insightsSub'), screen: 'OwnerStats' },
-    { emoji: '📅', title: t('dash.bookings'), sub: t('dash.bookingsSub', { total: bookings.length, pending: pendingBookings.length }), screen: 'OwnerBookings' },
-    { emoji: '💈', title: t('dash.stylists'), sub: t('dash.stylistsSub'), screen: 'Staff' },
+    { icon: 'stats-chart-outline', title: t('dash.insights'), sub: t('dash.insightsSub'), screen: 'OwnerStats' },
+    { icon: 'calendar-outline', title: t('dash.bookings'), sub: t('dash.bookingsSub', { total: bookings.length, pending: pendingBookings.length }), screen: 'OwnerBookings' },
+    { icon: 'people-outline', title: t('dash.stylists'), sub: t('dash.stylistsSub'), screen: 'Staff' },
     {
-      emoji: '🎁',
+      icon: 'gift-outline',
       title: t('dash.loyalty'),
       sub: shop?.loyaltyEnabled
         ? t('loyalty.offer', { visits: shop.loyaltyVisits, percent: shop.loyaltyDiscountPercent })
         : t('dash.loyaltySub'),
       screen: 'Loyalty',
     },
-    { emoji: '✏️', title: t('dash.profile'), sub: t('dash.profileSub'), screen: 'OwnerProfile' },
-    { emoji: '📸', title: t('dash.post'), sub: t('dash.postSub'), screen: 'CreatePost' },
-    { emoji: '⭐', title: t('dash.reviews'), sub: t('dash.reviewsSub', { count: reviews.length }), screen: 'OwnerReviews' },
+    { icon: 'storefront-outline', title: t('dash.profile'), sub: t('dash.profileSub'), screen: 'OwnerProfile' },
+    { icon: 'camera-outline', title: t('dash.post'), sub: t('dash.postSub'), screen: 'CreatePost' },
+    { icon: 'star-outline', title: t('dash.reviews'), sub: t('dash.reviewsSub', { count: reviews.length }), screen: 'OwnerReviews' },
   ];
 
   return (
@@ -131,18 +136,21 @@ export default function OwnerDashboardScreen({ navigation }: any) {
       >
         {/* Header */}
         <View style={styles.header}>
-          <Text style={[styles.headerLabel, { color: theme.textSecondary }]}>{t('dash.title')}</Text>
-          <Text style={[styles.shopTitle, { color: theme.text }]}>{shop?.name}</Text>
+          <ShopAvatar name={shop?.name} logoUrl={shop?.logoUrl} coverUrl={shop?.coverImageUrl} size={52} />
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.headerLabel, { color: theme.textSecondary }]}>{t('dash.title')}</Text>
+            <Text style={[styles.shopTitle, { color: theme.text }]}>{shop?.name}</Text>
+          </View>
         </View>
 
         {/* Approval status banner: live, waiting for the admin, or not approved */}
         {(() => {
           const status = shop?.approvalStatus || 'APPROVED';
           const look: Record<string, { bg: string; title: string; sub: string }> = {
-            APPROVED: { bg: '#2E7D32', title: '✅ ' + t('dash.statusLive'), sub: `${shop?.city} · ${shop?.category?.toLowerCase()} · ${t('dash.pullToRefresh')}` },
-            PENDING: { bg: '#E08E0B', title: '⏳ ' + t('dash.statusPending'), sub: t('dash.statusPendingSub') },
-            REJECTED: { bg: '#C62828', title: '✋ ' + t('dash.statusRejected'), sub: shop?.rejectionReason || t('dash.statusRejectedSub') },
-            HIDDEN: { bg: '#555', title: '🙈 ' + t('dash.statusHidden'), sub: shop?.rejectionReason || t('dash.statusHiddenSub') },
+            APPROVED: { bg: '#2E7D32', title: t('dash.statusLive'), sub: `${shop?.city} · ${shop?.category?.toLowerCase()} · ${t('dash.pullToRefresh')}` },
+            PENDING: { bg: '#E08E0B', title: t('dash.statusPending'), sub: t('dash.statusPendingSub') },
+            REJECTED: { bg: '#C62828', title: t('dash.statusRejected'), sub: shop?.rejectionReason || t('dash.statusRejectedSub') },
+            HIDDEN: { bg: '#555', title: t('dash.statusHidden'), sub: shop?.rejectionReason || t('dash.statusHiddenSub') },
           };
           const current = look[status] || look.APPROVED;
           return (
@@ -160,7 +168,7 @@ export default function OwnerDashboardScreen({ navigation }: any) {
             onPress={() => navigation.navigate('OwnerBookings')}
           >
             <Text style={[styles.pendingAlertText, { color: theme.accent }]}>
-              ⚠️ {pendingBookings.length} pending booking{pendingBookings.length > 1 ? 's' : ''} — auto-confirms in 45 seconds
+              {pendingBookings.length} pending booking{pendingBookings.length > 1 ? 's' : ''} — auto-confirms in 45 seconds
             </Text>
           </TouchableOpacity>
         )}
@@ -186,13 +194,12 @@ export default function OwnerDashboardScreen({ navigation }: any) {
         {/* Stats 2x2 */}
         <View style={styles.statsGrid}>
           {[
-            { emoji: '📅', num: bookings.length, label: 'Total Bookings' },
-            { emoji: '✅', num: confirmedBookings.length, label: 'Confirmed' },
-            { emoji: '📸', num: posts.length, label: 'Posts' },
-            { emoji: '⭐', num: reviews.length, label: 'Reviews' },
+            { num: bookings.length, label: 'Total Bookings' },
+            { num: confirmedBookings.length, label: 'Confirmed' },
+            { num: posts.length, label: 'Posts' },
+            { num: reviews.length, label: 'Reviews' },
           ].map((s) => (
             <View key={s.label} style={[styles.statCard, { backgroundColor: theme.surface }]}>
-              <Text style={styles.statEmoji}>{s.emoji}</Text>
               <Text style={[styles.statNumber, { color: theme.accent }]}>{s.num}</Text>
               <Text style={[styles.statLabel, { color: theme.textSecondary }]}>{s.label}</Text>
             </View>
@@ -200,7 +207,7 @@ export default function OwnerDashboardScreen({ navigation }: any) {
         </View>
 
         {/* Quick actions */}
-        <Text style={[styles.sectionLabel, { color: theme.textSecondary }]}>{t('dash.quickActions')}</Text>
+        <Text style={[styles.sectionLabel, { color: theme.text }]}>{t('dash.quickActions')}</Text>
         {quickActions.map((a) => (
           <TouchableOpacity
             key={a.title}
@@ -208,7 +215,7 @@ export default function OwnerDashboardScreen({ navigation }: any) {
             onPress={() => navigation.navigate(a.screen)}
           >
             <View style={[styles.actionIcon, { backgroundColor: theme.surfaceSecondary }]}>
-              <Text style={styles.actionEmoji}>{a.emoji}</Text>
+              <Ionicons name={a.icon as any} size={20} color={theme.accent} />
             </View>
             <View style={styles.actionText}>
               <Text style={[styles.actionTitle, { color: theme.text }]}>{a.title}</Text>
@@ -221,7 +228,7 @@ export default function OwnerDashboardScreen({ navigation }: any) {
         {/* My posts */}
         {posts.length > 0 && (
           <>
-            <Text style={[styles.sectionLabel, { color: theme.textSecondary }]}>MY POSTS</Text>
+            <Text style={[styles.sectionLabel, { color: theme.text }]}>My posts</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.postsRow}>
               {posts.slice(0, 6).map((post: any) => (
                 <View key={post.id} style={styles.postCard}>
@@ -230,14 +237,14 @@ export default function OwnerDashboardScreen({ navigation }: any) {
                       <Image source={{ uri: post.imageUrl }} style={[styles.postImage, { backgroundColor: theme.surfaceSecondary }]} />
                     ) : (
                       <View style={[styles.postImage, styles.postPlaceholder, { backgroundColor: theme.surfaceSecondary }]}>
-                        <Text style={{ fontSize: 32 }}>🖼️</Text>
+                        <Ionicons name="image-outline" size={30} color={theme.textTertiary} />
                       </View>
                     )}
                     <TouchableOpacity style={styles.postDeleteBtn} onPress={() => deletePost(post.id)}>
-                      <Text style={styles.postDeleteText}>✕</Text>
+                      <Ionicons name="close" size={14} color="#FFFFFF" />
                     </TouchableOpacity>
                   </View>
-                  <Text style={[styles.postLikes, { color: theme.textSecondary }]}>❤️ {post.likeCount} likes</Text>
+                  <Text style={[styles.postLikes, { color: theme.textSecondary }]}>{post.likeCount} likes</Text>
                   {post.caption ? (
                     <Text style={[styles.postCaption, { color: theme.text }]} numberOfLines={1}>{post.caption}</Text>
                   ) : null}
@@ -251,8 +258,8 @@ export default function OwnerDashboardScreen({ navigation }: any) {
         {reviews.length > 0 && (
           <>
             <View style={styles.sectionHeader}>
-              <Text style={[styles.sectionLabel, { color: theme.textSecondary, marginTop: 0, marginBottom: 0 }]}>
-                CUSTOMER REVIEWS ({reviews.length})
+              <Text style={[styles.sectionLabel, { color: theme.text, marginTop: 0, marginBottom: 0 }]}>
+                Customer reviews ({reviews.length})
               </Text>
               <TouchableOpacity
                 style={[styles.seeAllBtn, { backgroundColor: theme.surfaceSecondary }]}
@@ -283,7 +290,7 @@ export default function OwnerDashboardScreen({ navigation }: any) {
         {/* Recent bookings */}
         {recentBookings.length > 0 && (
           <>
-            <Text style={[styles.sectionLabel, { color: theme.textSecondary }]}>RECENT BOOKINGS</Text>
+            <Text style={[styles.sectionLabel, { color: theme.text }]}>Recent bookings</Text>
             {recentBookings.map((b: any) => (
               <View key={b.id} style={[styles.bookingCard, { backgroundColor: theme.surface }]}>
                 <View style={styles.bookingRow}>
@@ -308,11 +315,11 @@ export default function OwnerDashboardScreen({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles({
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  header: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 12 },
+  header: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 12, flexDirection: 'row', alignItems: 'center', gap: 12 },
   headerLabel: { fontSize: 13 },
-  shopTitle: { fontSize: 24, fontWeight: '900', marginTop: 2 },
+  shopTitle: { fontSize: 24, fontFamily: FONTS.heading, marginTop: 2 },
   activeBanner: {
     marginHorizontal: 20, borderRadius: 14, padding: 14,
   },
@@ -327,7 +334,7 @@ const styles = StyleSheet.create({
   earningsCard: {
     marginHorizontal: 20, marginTop: 16, borderRadius: 16, padding: 18,
   },
-  earningsLabel: { fontSize: 11, fontWeight: '700', letterSpacing: 1 },
+  earningsLabel: { fontSize: 14, fontWeight: '600' },
   earningsValue: { fontSize: 32, fontWeight: '900', marginTop: 6 },
   earningsSub: { fontSize: 12, marginTop: 4 },
   statCard: {
@@ -337,8 +344,8 @@ const styles = StyleSheet.create({
   statNumber: { fontSize: 26, fontWeight: '900' },
   statLabel: { fontSize: 13, marginTop: 2 },
   sectionLabel: {
-    fontSize: 12, fontWeight: '700', letterSpacing: 1,
-    paddingHorizontal: 20, marginTop: 24, marginBottom: 10,
+    fontSize: 19, fontFamily: FONTS.heading,
+    paddingHorizontal: 20, marginTop: 26, marginBottom: 10,
   },
   actionCard: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
@@ -348,7 +355,6 @@ const styles = StyleSheet.create({
     width: 44, height: 44, borderRadius: 22,
     justifyContent: 'center', alignItems: 'center',
   },
-  actionEmoji: { fontSize: 20 },
   actionText: { flex: 1 },
   actionTitle: { fontSize: 16, fontWeight: '700' },
   actionSub: { fontSize: 13, marginTop: 2 },
@@ -378,7 +384,7 @@ const styles = StyleSheet.create({
     width: 34, height: 34, borderRadius: 17,
     justifyContent: 'center', alignItems: 'center',
   },
-  reviewAvatarText: { color: '#000', fontWeight: '800', fontSize: 15 },
+  reviewAvatarText: { color: '#FFFFFF', fontWeight: '800', fontSize: 15 },
   reviewerName: { fontSize: 15, fontWeight: '700' },
   reviewStars: { fontSize: 14 },
   reviewComment: { fontSize: 14, lineHeight: 20 },

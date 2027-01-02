@@ -1,6 +1,7 @@
 package com.stylebook.dto;
 
 import com.stylebook.entity.Booking;
+import jakarta.validation.constraints.*;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -18,17 +19,23 @@ public class BookingDTO {
 
     @Data
     public static class CreateBookingRequest {
+        @NotBlank(message = "Shop is missing")
         private String shopId;
+        @NotBlank(message = "Please choose a service")
         private String serviceId;
         /** Optional. The stylist to book; left out means "any available stylist". */
         private String staffId;
+        @NotNull(message = "Please choose a date")
         private LocalDate bookingDate;
+        @NotNull(message = "Please choose a time")
         private LocalTime bookingTime;
     }
 
     @Data
     public static class RescheduleBookingRequest {
+        @NotNull(message = "Please choose a date")
         private LocalDate bookingDate;
+        @NotNull(message = "Please choose a time")
         private LocalTime bookingTime;
     }
 
@@ -45,6 +52,8 @@ public class BookingDTO {
         private String method;
 
         /** Defaults to the service's listed price when omitted. */
+        @DecimalMin(value = "0", message = "Amount can't be negative")
+        @DecimalMax(value = "100000", message = "Amount is too large")
         private BigDecimal amount;
     }
 
@@ -57,6 +66,7 @@ public class BookingDTO {
         private String shopId;
         private String shopName;
         private String shopCoverImage;
+        private String shopLogo;
         private String serviceId;
         private String serviceName;
         private String servicePrice;
@@ -88,6 +98,7 @@ public class BookingDTO {
             response.setShopId(booking.getShop().getId().toString());
             response.setShopName(booking.getShop().getName());
             response.setShopCoverImage(booking.getShop().getCoverImageUrl());
+            response.setShopLogo(booking.getShop().getLogoUrl());
             response.setServiceId(booking.getService().getId().toString());
             response.setServiceName(booking.getService().getName());
             response.setServicePrice(booking.getService().getPrice().toString());

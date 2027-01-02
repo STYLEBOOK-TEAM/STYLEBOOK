@@ -1,12 +1,16 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet, ScrollView, ActivityIndicator, RefreshControl,
+  View, Text, TouchableOpacity, StyleSheet, ScrollView,RefreshControl,
 } from 'react-native';
 import { bookingsAPI } from '../../services/api';
 import { useTheme } from '../../context/ThemeContext';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useLanguage } from '../../context/LanguageContext';
 import ThemedScreen from '../../components/ThemedScreen';
 
+import { FONTS } from '../../theme/fonts';
+import { createStyles } from '../../theme/responsive';
+import Skeleton from '../../components/Skeleton';
 /**
  * Owner: Business Insights.
  *
@@ -143,7 +147,7 @@ export default function OwnerStatsScreen({ navigation }: any) {
   if (loading) {
     return (
       <ThemedScreen>
-        <ActivityIndicator color={theme.accent} size="large" style={{ marginTop: 80 }} />
+        <Skeleton kind="cards" />
       </ThemedScreen>
     );
   }
@@ -180,7 +184,7 @@ export default function OwnerStatsScreen({ navigation }: any) {
               style={[styles.rangeBtn, range === r && { backgroundColor: theme.accent }]}
               onPress={() => setRange(r)}
             >
-              <Text style={[styles.rangeText, { color: range === r ? '#000' : theme.textSecondary }]}>
+              <Text style={[styles.rangeText, { color: range === r ? '#FFFFFF' : theme.textSecondary }]}>
                 {t('stats.lastDays', { count: r })}
               </Text>
             </TouchableOpacity>
@@ -209,7 +213,7 @@ export default function OwnerStatsScreen({ navigation }: any) {
 
         {stats.total === 0 ? (
           <View style={[styles.card, { backgroundColor: theme.surface, alignItems: 'center' }]}>
-            <Text style={{ fontSize: 36, marginBottom: 8 }}>📊</Text>
+            <Ionicons name="stats-chart-outline" size={36} color={theme.textTertiary} style={{ marginBottom: 8 }} />
             <Text style={[styles.cardSub, { color: theme.textSecondary, textAlign: 'center' }]}>{t('stats.empty')}</Text>
           </View>
         ) : (
@@ -293,10 +297,10 @@ export default function OwnerStatsScreen({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles({
   header: { padding: 20, paddingTop: 16, paddingBottom: 8 },
   backText: { fontSize: 24, marginBottom: 8 },
-  title: { fontSize: 22, fontWeight: '800', marginBottom: 12 },
+  title: { fontSize: 22, fontFamily: FONTS.heading, marginBottom: 12 },
   rangeToggle: { flexDirection: 'row', borderRadius: 10, padding: 3, alignSelf: 'flex-start' },
   rangeBtn: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 8 },
   rangeText: { fontSize: 13, fontWeight: '700' },

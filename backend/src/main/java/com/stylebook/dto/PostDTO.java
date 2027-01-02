@@ -2,6 +2,7 @@ package com.stylebook.dto;
 
 import com.stylebook.entity.Comment;
 import com.stylebook.entity.Post;
+import jakarta.validation.constraints.*;
 import lombok.Data;
 
 import java.util.List;
@@ -10,7 +11,9 @@ public class PostDTO {
 
     @Data
     public static class CreatePostRequest {
+        @Size(max = 1000, message = "Caption can be at most 1000 characters")
         private String caption;
+        @Size(max = 500, message = "Picture link is too long")
         private String imageUrl;
     }
 
@@ -20,6 +23,7 @@ public class PostDTO {
         private String shopId;
         private String shopName;
         private String shopCoverImage;
+        private String shopLogo;
         private String shopCategory;
         private String imageUrl;
         private String caption;
@@ -35,6 +39,7 @@ public class PostDTO {
             response.setShopId(post.getShop().getId().toString());
             response.setShopName(post.getShop().getName());
             response.setShopCoverImage(post.getShop().getCoverImageUrl());
+            response.setShopLogo(post.getShop().getLogoUrl());
             response.setShopCategory(post.getShop().getCategory().name());
             response.setImageUrl(post.getImageUrl());
             response.setCaption(post.getCaption());
@@ -50,6 +55,8 @@ public class PostDTO {
 
     @Data
     public static class CommentRequest {
+        @NotBlank(message = "Comment is empty")
+        @Size(max = 500, message = "Comment can be at most 500 characters")
         private String content;
     }
 
@@ -65,7 +72,7 @@ public class PostDTO {
             CommentResponse response = new CommentResponse();
             response.setId(comment.getId().toString());
             response.setUserId(comment.getUser().getId().toString());
-            response.setUserName(comment.getUser().getFullName());
+            response.setUserName(ReviewDTO.ReviewResponse.publicName(comment.getUser().getFullName()));
             response.setContent(comment.getContent());
             response.setCreatedAt(comment.getCreatedAt() != null ?
                     comment.getCreatedAt().toString() : "");

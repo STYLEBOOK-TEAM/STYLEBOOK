@@ -1,5 +1,6 @@
 package com.stylebook.controller;
 
+import jakarta.validation.Valid;
 import com.stylebook.dto.BookingDTO;
 import com.stylebook.service.BookingService;
 import lombok.RequiredArgsConstructor;
@@ -19,7 +20,7 @@ public class BookingController {
 
     @PostMapping
     public ResponseEntity<BookingDTO.BookingResponse> createBooking(
-            @RequestBody BookingDTO.CreateBookingRequest request,
+            @Valid @RequestBody BookingDTO.CreateBookingRequest request,
             Authentication authentication) {
         UUID customerId = (UUID) authentication.getPrincipal();
         return ResponseEntity.ok(bookingService.createBooking(customerId, request));
@@ -86,7 +87,7 @@ public class BookingController {
     @PutMapping("/{bookingId}/payment")
     public ResponseEntity<BookingDTO.BookingResponse> recordPayment(
             @PathVariable UUID bookingId,
-            @RequestBody(required = false) BookingDTO.RecordPaymentRequest request,
+            @Valid @RequestBody(required = false) BookingDTO.RecordPaymentRequest request,
             Authentication authentication) {
         UUID ownerId = (UUID) authentication.getPrincipal();
         return ResponseEntity.ok(bookingService.recordPayment(ownerId, bookingId, request));
@@ -95,7 +96,7 @@ public class BookingController {
     @PutMapping("/{bookingId}/reschedule")
     public ResponseEntity<BookingDTO.BookingResponse> rescheduleBooking(
             @PathVariable UUID bookingId,
-            @RequestBody BookingDTO.RescheduleBookingRequest request,
+            @Valid @RequestBody BookingDTO.RescheduleBookingRequest request,
             Authentication authentication) {
         UUID customerId = (UUID) authentication.getPrincipal();
         return ResponseEntity.ok(bookingService.rescheduleBooking(customerId, bookingId, request));

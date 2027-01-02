@@ -1,16 +1,32 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet, Image,
-  FlatList, ActivityIndicator, Alert, RefreshControl, Modal,
+  FlatList, ActivityIndicator, Alert, RefreshControl,
   ScrollView, TextInput,
 } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import { bookingsAPI, reviewsAPI, shopsAPI } from '../../services/api';
 import { useTheme } from '../../context/ThemeContext';
 import ThemedScreen from '../../components/ThemedScreen';
+import BottomSheet from '../../components/BottomSheet';
 import ReviewPhotoPicker from '../../components/ReviewPhotoPicker';
+import ShopAvatar from '../../components/ShopAvatar';
+import Ionicons from '@expo/vector-icons/Ionicons';
+
+/** One line of booking details with a small icon in front. */
+function DetailLine({ icon, color, bold, children }: { icon: any; color: string; bold?: boolean; children: React.ReactNode }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+      <Ionicons name={icon} size={14} color={color} />
+      <Text style={{ fontSize: fs(13), color, fontWeight: bold ? '700' : '400', flexShrink: 1 }}>{children}</Text>
+    </View>
+  );
+}
 import { useLanguage } from '../../context/LanguageContext';
 
+import { FONTS } from '../../theme/fonts';
+import { createStyles, fs } from '../../theme/responsive';
+import Skeleton from '../../components/Skeleton';
 const SECTIONS = [
   { id: 'upcoming', label: 'Upcoming' },
   { id: 'rescheduled', label: 'Rescheduled' },
@@ -263,13 +279,7 @@ export default function BookingsScreen({ navigation }: any) {
   const renderBooking = ({ item }: any) => (
     <View style={[styles.bookingCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
       <View style={styles.bookingHeader}>
-        {/* shopCoverImage has always been in the booking payload — it just wasn't read. */}
-        {item.shopCoverImage ? (
-          <Image
-            source={{ uri: item.shopCoverImage }}
-            style={[styles.shopThumb, { backgroundColor: theme.surfaceSecondary }]}
-          />
-        ) : null}
+        <ShopAvatar name={item.shopName} logoUrl={item.shopLogo} coverUrl={item.shopCoverImage} size={40} style={{ marginRight: 10 }} />
         <Text style={[styles.shopName, { color: theme.text }]}>{item.shopName}</Text>
         <View style={[styles.statusBadge, { backgroundColor: getStatusColor(item.status) + '22' }]}>
           <Text style={[styles.statusText, { color: getStatusColor(item.status) }]}>{item.status}</Text>
@@ -277,19 +287,21 @@ export default function BookingsScreen({ navigation }: any) {
       </View>
       <Text style={[styles.serviceName, { color: theme.accent }]}>{item.serviceName}</Text>
       <View style={styles.bookingDetails}>
-        <Text style={[styles.detailText, { color: theme.textSecondary }]}>📅 {item.bookingDate}</Text>
-        <Text style={[styles.detailText, { color: theme.textSecondary }]}>🕐 {item.bookingTime}</Text>
-        <Text style={[styles.detailText, { color: theme.textSecondary }]}>💰 GHS {item.servicePrice}</Text>
+        <DetailLine icon="calendar-outline" color={theme.textSecondary}>{item.bookingDate}</DetailLine>
+        <DetailLine icon="time-outline" color={theme.textSecondary}>{item.bookingTime}</DetailLine>
+        <DetailLine icon="cash-outline" color={theme.textSecondary}>GHS {item.servicePrice}</DetailLine>
         {item.staffName ? (
-          <Text style={[styles.detailText, { color: theme.textSecondary }]}>💈 {item.staffName}</Text>
+          <DetailLine icon="person-outline" color={theme.textSecondary}>{item.staffName}</DetailLine>
         ) : null}
         {item.loyaltyDiscountPercent ? (
-          <Text style={[styles.detailText, { color: theme.accent, fontWeight: '700' }]}>
-            🎁 {t('loyalty.rewardLine', { percent: item.loyaltyDiscountPercent, price: item.finalPrice })}
-          </Text>
+          <DetailLine icon="gift-outline" color={theme.accent} bold>
+            {t('loyalty.rewardLine', { percent: item.loyaltyDiscountPercent, price: item.finalPrice })}
+          </DetailLine>
         ) : null}
         {item.paymentStatus === 'PAID' && (
-          <Text style={styles.paidLine}>✅ Paid GHS {item.amountPaid} — receipt on file</Text>
+          <DetailLine icon="checkmark-circle" color="#2E7D32" bold>
+            Paid GHS {item.amountPaid} — receipt on file
+          </DetailLine>
         )}
       </View>
       {(item.status === 'PENDING' || item.status === 'CONFIRMED') && (
@@ -318,14 +330,14 @@ export default function BookingsScreen({ navigation }: any) {
             {rebookingId === item.id ? (
               <ActivityIndicator color={theme.accent} size="small" />
             ) : (
-              <Text style={[styles.rescheduleBtnText, { color: theme.accent }]}>🔁 {t('rebook.button')}</Text>
+              <Text style={[styles.rescheduleBtnText, { color: theme.accent }]}>{t('rebook.button')}</Text>
             )}
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.reviewBtn, { backgroundColor: theme.accent, flex: 1 }]}
             onPress={() => { setReviewBooking(item); setReviewModal(true); }}
           >
-            <Text style={styles.reviewBtnText}>⭐ {t('review.leave')}</Text>
+            <Text style={styles.reviewBtnText}>{t('review.leave')}</Text>
           </TouchableOpacity>
         </View>
       )}
@@ -353,7 +365,7 @@ export default function BookingsScreen({ navigation }: any) {
       </View>
 
       {loading ? (
-        <ActivityIndicator color={theme.accent} size="large" style={{ marginTop: 60 }} />
+        <Skeleton kind="cards" />
       ) : (
         <FlatList
           data={sectionData()}
@@ -370,9 +382,12 @@ export default function BookingsScreen({ navigation }: any) {
       )}
 
       {/* Reschedule Modal */}
-      <Modal visible={rescheduleModal} animationType="slide" transparent>
-        <View style={styles.modalOverlay}>
-          <View style={[styles.modalContent, { backgroundColor: theme.surface }]}>
+      <BottomSheet
+        visible={rescheduleModal}
+        onClose={() => setRescheduleModal(false)}
+        scroll={false}
+        sheetStyle={[styles.modalContent, { backgroundColor: theme.surface }]}
+      >
             <Text style={[styles.modalTitle, { color: theme.text }]}>Reschedule Booking</Text>
             <ScrollView>
               <Text style={[styles.modalLabel, { color: theme.textSecondary }]}>Select Date</Text>
@@ -390,7 +405,7 @@ export default function BookingsScreen({ navigation }: any) {
                       loadRescheduleSlots(selectedBooking, day.value);
                     }}
                   >
-                    <Text style={[styles.dateChipText, { color: selectedDate === day.value ? '#000' : theme.textSecondary }]}>
+                    <Text style={[styles.dateChipText, { color: selectedDate === day.value ? '#FFFFFF' : theme.textSecondary }]}>
                       {day.label}
                     </Text>
                   </TouchableOpacity>
@@ -400,7 +415,7 @@ export default function BookingsScreen({ navigation }: any) {
               {!selectedDate ? (
                 <Text style={[styles.slotsHint, { color: theme.textTertiary }]}>Pick a date first</Text>
               ) : slotsLoading ? (
-                <ActivityIndicator color={theme.accent} style={{ marginVertical: 16 }} />
+                <Skeleton kind="times" />
               ) : slots.length === 0 ? (
                 <Text style={[styles.slotsHint, { color: theme.textTertiary }]}>
                   No available times on this day
@@ -417,7 +432,7 @@ export default function BookingsScreen({ navigation }: any) {
                       ]}
                       onPress={() => setSelectedTime(time)}
                     >
-                      <Text style={[styles.timeChipText, { color: selectedTime === time ? '#000' : theme.textSecondary }]}>
+                      <Text style={[styles.timeChipText, { color: selectedTime === time ? '#FFFFFF' : theme.textSecondary }]}>
                         {time}
                       </Text>
                     </TouchableOpacity>
@@ -439,21 +454,26 @@ export default function BookingsScreen({ navigation }: any) {
                 <Text style={styles.modalConfirmBtnText}>Confirm</Text>
               </TouchableOpacity>
             </View>
-          </View>
-        </View>
-      </Modal>
+      </BottomSheet>
 
       {/* Review Modal */}
-      <Modal visible={reviewModal} animationType="slide" transparent>
-        <View style={styles.modalOverlay}>
-          <View style={[styles.modalContent, { backgroundColor: theme.surface }]}>
+      <BottomSheet
+          visible={reviewModal}
+          onClose={() => { setReviewModal(false); setReviewPhoto(null); }}
+          sheetStyle={[styles.modalContent, { backgroundColor: theme.surface }]}
+        >
             <Text style={[styles.modalTitle, { color: theme.text }]}>
               Review {reviewBooking?.shopName}
             </Text>
             <View style={styles.starsRow}>
               {[1, 2, 3, 4, 5].map((star) => (
                 <TouchableOpacity key={star} onPress={() => setReviewRating(star)}>
-                  <Text style={styles.starBtn}>{star <= reviewRating ? '⭐' : '☆'}</Text>
+                  <Ionicons
+                    name={star <= reviewRating ? 'star' : 'star-outline'}
+                    size={32}
+                    color={star <= reviewRating ? '#E0A100' : theme.textTertiary}
+                    style={styles.starBtn}
+                  />
                 </TouchableOpacity>
               ))}
             </View>
@@ -480,16 +500,14 @@ export default function BookingsScreen({ navigation }: any) {
                 <Text style={styles.modalConfirmBtnText}>Submit</Text>
               </TouchableOpacity>
             </View>
-          </View>
-        </View>
-      </Modal>
+      </BottomSheet>
     </ThemedScreen>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles({
   header: { padding: 20, paddingTop: 16 },
-  title: { fontSize: 28, fontWeight: '900' },
+  title: { fontSize: 28, fontFamily: FONTS.heading },
   tabRow: { flexDirection: 'row', borderBottomWidth: 1 },
   tab: { flex: 1, paddingVertical: 14, paddingHorizontal: 4, alignItems: 'center' },
   tabText: { fontSize: 12, fontWeight: '600' },
@@ -516,12 +534,12 @@ const styles = StyleSheet.create({
   },
   cancelBtnText: { color: '#f44336', fontWeight: '600', fontSize: 13 },
   reviewBtn: { borderRadius: 8, padding: 10, alignItems: 'center' },
-  reviewBtnText: { color: '#000', fontWeight: '700', fontSize: 13 },
+  reviewBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 13 },
   empty: { alignItems: 'center', paddingTop: 60 },
   emptyText: { fontSize: 16 },
   modalOverlay: { flex: 1, backgroundColor: '#000a', justifyContent: 'flex-end' },
   modalContent: { borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, maxHeight: '80%' },
-  modalTitle: { fontSize: 20, fontWeight: '700', marginBottom: 20 },
+  modalTitle: { fontSize: 20, fontFamily: FONTS.heading, marginBottom: 20 },
   modalLabel: { fontSize: 13, marginBottom: 12, marginTop: 8 },
   dateChip: {
     paddingHorizontal: 16, paddingVertical: 10, borderRadius: 12,
@@ -533,7 +551,7 @@ const styles = StyleSheet.create({
   timeChipText: { fontSize: 13 },
   slotsHint: { fontSize: 13, textAlign: 'center', paddingVertical: 16 },
   starsRow: { flexDirection: 'row', gap: 8, marginBottom: 16 },
-  starBtn: { fontSize: 30 },
+  starBtn: { marginHorizontal: 2 },
   reviewInput: {
     borderRadius: 8, padding: 12, fontSize: 14,
     borderWidth: 1, minHeight: 80, textAlignVertical: 'top', marginBottom: 8,
@@ -542,5 +560,5 @@ const styles = StyleSheet.create({
   modalCancelBtn: { flex: 1, borderRadius: 12, padding: 16, alignItems: 'center', borderWidth: 1 },
   modalCancelBtnText: { fontWeight: '600' },
   modalConfirmBtn: { flex: 1, borderRadius: 12, padding: 16, alignItems: 'center' },
-  modalConfirmBtnText: { color: '#000', fontWeight: '700' },
+  modalConfirmBtnText: { color: '#FFFFFF', fontWeight: '700' },
 });

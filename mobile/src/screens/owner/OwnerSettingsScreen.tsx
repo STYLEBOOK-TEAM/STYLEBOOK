@@ -5,11 +5,14 @@ import {
 import { shopsAPI, notificationsAPI, NotificationPreferences } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import ThemedScreen from '../../components/ThemedScreen';
 import LanguagePicker from '../../components/LanguagePicker';
 import { useLanguage } from '../../context/LanguageContext';
 import PlanCheckoutModal from '../../components/PlanCheckoutModal';
 
+import { FONTS } from '../../theme/fonts';
+import { createStyles } from '../../theme/responsive';
 const APP_VERSION = '1.0.0';
 
 /**
@@ -48,7 +51,7 @@ const PLAN_INFO: any = {
   ENTERPRISE: { price: 'GHS 300/mo', desc: 'Multi-branch + sponsored pins' },
 };
 
-export default function OwnerSettingsScreen() {
+export default function OwnerSettingsScreen({ navigation }: any) {
   const { user, logout } = useAuth();
   const { theme, isDark, toggleTheme } = useTheme();
   const { t } = useLanguage();
@@ -154,11 +157,11 @@ export default function OwnerSettingsScreen() {
           </View>
         </View>
 
-        <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>{t('settings.appearance')}</Text>
+        <Text style={[styles.sectionTitle, { color: theme.text }]}>{t('settings.appearance')}</Text>
         <View style={[styles.card, { backgroundColor: theme.surface }]}>
           <Row
             theme={theme}
-            label={isDark ? '🌙 Dark Mode' : '☀️ Light Mode'}
+            label={isDark ? 'Dark Mode' : 'Light Mode'}
             sub={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
             value={isDark}
             onChange={toggleTheme}
@@ -166,7 +169,7 @@ export default function OwnerSettingsScreen() {
           <LanguagePicker />
         </View>
 
-        <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>{t('settings.notifications')}</Text>
+        <Text style={[styles.sectionTitle, { color: theme.text }]}>{t('settings.notifications')}</Text>
         <View style={[styles.card, { backgroundColor: theme.surface }]}>
           <Row
             theme={theme}
@@ -198,7 +201,7 @@ export default function OwnerSettingsScreen() {
           />
         </View>
 
-        <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>YOUR PLAN</Text>
+        <Text style={[styles.sectionTitle, { color: theme.text }]}>Your plan</Text>
         {['FREE', 'PRO', 'ENTERPRISE'].map((pl) => (
           <View
             key={pl}
@@ -212,7 +215,7 @@ export default function OwnerSettingsScreen() {
           >
             <View style={styles.planRow}>
               <Text style={[styles.planName, { color: theme.text }]}>
-                {pl} {pl === 'PRO' ? '⭐' : ''}
+                {pl}
               </Text>
               <Text style={[styles.planPrice, { color: theme.accent }]}>
                 {PLAN_INFO[pl]?.price}
@@ -222,7 +225,7 @@ export default function OwnerSettingsScreen() {
               {PLAN_INFO[pl]?.desc}
             </Text>
             {pl === plan ? (
-              <Text style={styles.currentPlanTag}>✓ Current plan</Text>
+              <Text style={styles.currentPlanTag}>Current plan</Text>
             ) : (
               <TouchableOpacity
                 style={[styles.upgradeBtn, { backgroundColor: theme.accent }]}
@@ -236,16 +239,35 @@ export default function OwnerSettingsScreen() {
           </View>
         ))}
 
-        <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>ABOUT</Text>
+        <Text style={[styles.sectionTitle, { color: theme.text }]}>About</Text>
         <View style={[styles.card, { backgroundColor: theme.surface }]}>
           <View style={styles.row}>
             <Text style={[styles.rowLabel, { color: theme.text }]}>App Version</Text>
             <Text style={[styles.rowValue, { color: theme.textSecondary }]}>{APP_VERSION}</Text>
           </View>
+          <TouchableOpacity style={[styles.linkRow, { borderTopColor: theme.border }]} onPress={() => navigation.navigate('Help')} accessibilityRole="button">
+            <Text style={[styles.rowLabel, { color: theme.text }]}>Help & contact</Text>
+            <Ionicons name="chevron-forward" size={18} color={theme.textTertiary} />
+          </TouchableOpacity>
+          <TouchableOpacity style={[styles.linkRow, { borderTopColor: theme.border }]} onPress={() => navigation.navigate('Legal', { doc: 'privacy' })} accessibilityRole="button">
+            <Text style={[styles.rowLabel, { color: theme.text }]}>Privacy policy</Text>
+            <Ionicons name="chevron-forward" size={18} color={theme.textTertiary} />
+          </TouchableOpacity>
+          <TouchableOpacity style={[styles.linkRow, { borderTopColor: theme.border }]} onPress={() => navigation.navigate('Legal', { doc: 'terms' })} accessibilityRole="button">
+            <Text style={[styles.rowLabel, { color: theme.text }]}>Terms and conditions</Text>
+            <Ionicons name="chevron-forward" size={18} color={theme.textTertiary} />
+          </TouchableOpacity>
+          <TouchableOpacity style={[styles.linkRow, { borderTopColor: theme.border }]} onPress={() => navigation.navigate('PhotoCredits')} accessibilityRole="button">
+            <Text style={[styles.rowLabel, { color: theme.text }]}>Photo credits</Text>
+            <Ionicons name="chevron-forward" size={18} color={theme.textTertiary} />
+          </TouchableOpacity>
         </View>
 
         <TouchableOpacity style={styles.signOutBtn} onPress={handleLogout}>
           <Text style={styles.signOutText}>Sign Out</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.deleteLink} onPress={() => navigation.navigate('DeleteAccount')} accessibilityRole="button">
+          <Text style={styles.deleteLinkText}>Delete my account</Text>
         </TouchableOpacity>
         <View style={{ height: 24 }} />
       </ScrollView>
@@ -265,9 +287,9 @@ export default function OwnerSettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles({
   header: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 4 },
-  title: { fontSize: 22, fontWeight: '900' },
+  title: { fontSize: 22, fontFamily: FONTS.heading },
   scroll: { padding: 20, paddingTop: 8 },
   profileCard: {
     alignItems: 'center', borderRadius: 20, padding: 24,
@@ -276,14 +298,14 @@ const styles = StyleSheet.create({
     width: 72, height: 72, borderRadius: 36,
     justifyContent: 'center', alignItems: 'center', marginBottom: 12,
   },
-  avatarText: { color: '#000', fontSize: 30, fontWeight: '900' },
+  avatarText: { color: '#FFFFFF', fontSize: 30, fontWeight: '900' },
   profileName: { fontSize: 18, fontWeight: '800', textAlign: 'center' },
   profileEmail: { fontSize: 13, marginTop: 4 },
   planPill: {
     borderRadius: 16, borderWidth: 1, paddingHorizontal: 14, paddingVertical: 6, marginTop: 12,
   },
   planPillText: { fontSize: 12, fontWeight: '700', letterSpacing: 0.5 },
-  sectionTitle: { fontSize: 12, fontWeight: '700', marginTop: 24, marginBottom: 8, letterSpacing: 1 },
+  sectionTitle: { fontSize: 15, fontWeight: '700', marginTop: 24, marginBottom: 8 },
   card: { borderRadius: 16, paddingHorizontal: 16 },
   row: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
@@ -300,10 +322,16 @@ const styles = StyleSheet.create({
   planDesc: { fontSize: 13 },
   currentPlanTag: { color: '#2E7D32', fontWeight: '700', fontSize: 12, marginTop: 10 },
   upgradeBtn: { borderRadius: 10, padding: 12, alignItems: 'center', marginTop: 12 },
-  upgradeBtnText: { color: '#000', fontWeight: '700', fontSize: 13 },
+  upgradeBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 13 },
   signOutBtn: {
     borderRadius: 12, padding: 16, alignItems: 'center',
     borderWidth: 1, borderColor: '#f44336', marginTop: 32,
   },
   signOutText: { color: '#f44336', fontSize: 15, fontWeight: '700' },
+  linkRow: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    paddingVertical: 14, borderTopWidth: 1,
+  },
+  deleteLink: { alignItems: 'center', paddingVertical: 14, marginTop: 8 },
+  deleteLinkText: { color: '#B3261E', fontSize: 14, fontWeight: '600' },
 });

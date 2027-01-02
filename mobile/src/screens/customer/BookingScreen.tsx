@@ -5,9 +5,13 @@ import {
 } from 'react-native';
 import { bookingsAPI, staffAPI, loyaltyAPI } from '../../services/api';
 import { useTheme } from '../../context/ThemeContext';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useLanguage } from '../../context/LanguageContext';
 import ThemedScreen from '../../components/ThemedScreen';
 
+import { FONTS } from '../../theme/fonts';
+import { createStyles } from '../../theme/responsive';
+import Skeleton from '../../components/Skeleton';
 export default function BookingScreen({ route, navigation }: any) {
   // preselectServiceId / preselectStaffId come from "Book again" on a past booking.
   const { shop, preselectServiceId, preselectStaffId } = route.params;
@@ -194,9 +198,13 @@ export default function BookingScreen({ route, navigation }: any) {
                         onPress={() => selectStaff(member)}
                       >
                         <View style={[styles.staffAvatar, { backgroundColor: chosen ? theme.accent : theme.surfaceSecondary }]}>
-                          <Text style={[styles.staffAvatarText, { color: chosen ? '#000' : theme.text }]}>
-                            {member ? member.name.charAt(0).toUpperCase() : '✨'}
-                          </Text>
+                          {member ? (
+                            <Text style={[styles.staffAvatarText, { color: chosen ? '#FFFFFF' : theme.text }]}>
+                              {member.name.charAt(0).toUpperCase()}
+                            </Text>
+                          ) : (
+                            <Ionicons name="people-outline" size={20} color={chosen ? '#FFFFFF' : theme.text} />
+                          )}
                         </View>
                         <Text style={[styles.staffName, { color: theme.text }]} numberOfLines={1}>
                           {member ? member.name : t('booking.anyStylist')}
@@ -216,7 +224,7 @@ export default function BookingScreen({ route, navigation }: any) {
               onPress={() => selectedService && setStep(2)}
               disabled={!selectedService}
             >
-              <Text style={[styles.nextBtnText, { color: selectedService ? '#000' : theme.textTertiary }]}>{t('common.next')}</Text>
+              <Text style={[styles.nextBtnText, { color: selectedService ? '#FFFFFF' : theme.textTertiary }]}>{t('common.next')}</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -240,13 +248,13 @@ export default function BookingScreen({ route, navigation }: any) {
                 >
                   <Text style={[
                     styles.dateChipText,
-                    { color: selectedDate === day.value ? '#000' : theme.textSecondary }
+                    { color: selectedDate === day.value ? '#FFFFFF' : theme.textSecondary }
                   ]}>
                     {day.label}
                   </Text>
                   <Text style={[
                     styles.dateChipHours,
-                    { color: selectedDate === day.value ? '#000' : day.closed ? '#f44336' : theme.textTertiary }
+                    { color: selectedDate === day.value ? '#FFFFFF' : day.closed ? '#f44336' : theme.textTertiary }
                   ]}>
                     {day.hours}
                   </Text>
@@ -260,7 +268,7 @@ export default function BookingScreen({ route, navigation }: any) {
                 {t('booking.pickDate')}
               </Text>
             ) : slotsLoading ? (
-              <ActivityIndicator color={theme.accent} style={{ marginVertical: 20 }} />
+              <Skeleton kind="times" />
             ) : slots.length === 0 ? (
               <Text style={[styles.slotsHint, { color: theme.textTertiary }]}>
                 {t('booking.noTimes')}
@@ -279,7 +287,7 @@ export default function BookingScreen({ route, navigation }: any) {
                   >
                     <Text style={[
                       styles.timeChipText,
-                      { color: selectedTime === time ? '#000' : theme.textSecondary }
+                      { color: selectedTime === time ? '#FFFFFF' : theme.textSecondary }
                     ]}>
                       {time}
                     </Text>
@@ -293,7 +301,7 @@ export default function BookingScreen({ route, navigation }: any) {
               onPress={() => selectedDate && selectedTime && setStep(3)}
               disabled={!selectedDate || !selectedTime}
             >
-              <Text style={[styles.nextBtnText, { color: (!selectedDate || !selectedTime) ? theme.textTertiary : '#000' }]}>
+              <Text style={[styles.nextBtnText, { color: (!selectedDate || !selectedTime) ? theme.textTertiary : '#FFFFFF' }]}>
                 {t('common.next')}
               </Text>
             </TouchableOpacity>
@@ -328,7 +336,7 @@ export default function BookingScreen({ route, navigation }: any) {
             </View>
             {rewardPercent ? (
               <View style={[styles.pendingNotice, { backgroundColor: theme.accentLight, borderColor: theme.accent }]}>
-                <Text style={[styles.pendingNoticeTitle, { color: theme.accent }]}>🎁 {t('loyalty.rewardTitle')}</Text>
+                <Text style={[styles.pendingNoticeTitle, { color: theme.accent }]}>{t('loyalty.rewardTitle')}</Text>
                 <Text style={[styles.pendingNoticeText, { color: theme.textSecondary }]}>
                   {t('loyalty.rewardText', { percent: rewardPercent })}
                 </Text>
@@ -345,7 +353,7 @@ export default function BookingScreen({ route, navigation }: any) {
               onPress={confirmBooking}
               disabled={loading}
             >
-              {loading ? <ActivityIndicator color="#000" /> :
+              {loading ? <ActivityIndicator color="#FFFFFF" /> :
                 <Text style={styles.confirmBtnText}>{t('booking.confirmBtn')}</Text>}
             </TouchableOpacity>
           </View>
@@ -353,7 +361,7 @@ export default function BookingScreen({ route, navigation }: any) {
 
         {step === 4 && booking && (
           <View style={styles.successContainer}>
-            <Text style={styles.successEmoji}>🎉</Text>
+            <Ionicons name="checkmark-circle" size={72} color={theme.accent} style={{ marginBottom: 16 }} />
             <Text style={[styles.successTitle, { color: theme.text }]}>{t('booking.success')}</Text>
             <Text style={[styles.successSubtitle, { color: theme.textSecondary }]}>
               {booking.serviceName} · {booking.bookingDate} · {booking.bookingTime}
@@ -369,15 +377,15 @@ export default function BookingScreen({ route, navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles({
   header: { padding: 20, paddingTop: 16 },
   backText: { fontSize: 24, marginBottom: 8 },
-  headerTitle: { fontSize: 22, fontWeight: '800' },
+  headerTitle: { fontSize: 22, fontFamily: FONTS.heading },
   shopName: { fontSize: 14, marginTop: 4 },
   progressRow: { flexDirection: 'row', justifyContent: 'center', gap: 8, marginBottom: 16 },
   progressDot: { width: 32, height: 4, borderRadius: 2 },
   scroll: { padding: 20 },
-  stepTitle: { fontSize: 20, fontWeight: '700', marginBottom: 20 },
+  stepTitle: { fontSize: 20, fontFamily: FONTS.heading, marginBottom: 20 },
   serviceCard: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
     borderRadius: 12, padding: 16, marginBottom: 8, borderWidth: 1,
@@ -408,10 +416,10 @@ const styles = StyleSheet.create({
   pendingNoticeTitle: { fontSize: 14, fontWeight: '700', marginBottom: 8 },
   pendingNoticeText: { fontSize: 13, lineHeight: 22 },
   confirmBtn: { borderRadius: 12, padding: 18, alignItems: 'center' },
-  confirmBtnText: { color: '#000', fontSize: 16, fontWeight: '700' },
+  confirmBtnText: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
   successContainer: { alignItems: 'center', paddingTop: 60 },
   successEmoji: { fontSize: 64, marginBottom: 16 },
-  successTitle: { fontSize: 28, fontWeight: '900', marginBottom: 8 },
+  successTitle: { fontSize: 28, fontFamily: FONTS.heading, marginBottom: 8 },
   successSubtitle: { fontSize: 16, marginBottom: 12, textAlign: 'center' },
   successNote: { fontSize: 13 },
   staffRow: { gap: 10, paddingBottom: 4 },

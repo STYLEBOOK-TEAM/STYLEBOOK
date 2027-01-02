@@ -5,9 +5,13 @@ import {
 } from 'react-native';
 import { bookingsAPI } from '../../services/api';
 import { useTheme } from '../../context/ThemeContext';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import ThemedScreen from '../../components/ThemedScreen';
 import { useLanguage } from '../../context/LanguageContext';
 
+import { FONTS } from '../../theme/fonts';
+import { createStyles } from '../../theme/responsive';
+import Skeleton from '../../components/Skeleton';
 export default function OwnerBookingsScreen() {
   const { theme } = useTheme();
   const { t } = useLanguage();
@@ -96,9 +100,9 @@ export default function OwnerBookingsScreen() {
   };
 
   const PAYMENT_METHODS = [
-    { key: 'CASH', label: 'Cash', icon: '💵' },
-    { key: 'MOBILE_MONEY', label: 'Mobile Money', icon: '📱' },
-    { key: 'CARD', label: 'Card', icon: '💳' },
+    { key: 'CASH', label: 'Cash' },
+    { key: 'MOBILE_MONEY', label: 'Mobile Money' },
+    { key: 'CARD', label: 'Card' },
   ];
 
   const deleteBooking = async (id: string) => {
@@ -169,21 +173,21 @@ export default function OwnerBookingsScreen() {
       </View>
 
       <View style={styles.bookingDetails}>
-        <Text style={[styles.serviceName, { color: theme.accent }]}>✂️ {item.serviceName}</Text>
-        <Text style={[styles.detailText, { color: theme.textSecondary }]}>📅 {item.bookingDate}</Text>
-        <Text style={[styles.detailText, { color: theme.textSecondary }]}>🕐 {item.bookingTime}</Text>
-        <Text style={[styles.detailText, { color: theme.textSecondary }]}>💰 GHS {item.servicePrice}</Text>
+        <Text style={[styles.serviceName, { color: theme.accent }]}>{item.serviceName}</Text>
+        <Text style={[styles.detailText, { color: theme.textSecondary }]}>{item.bookingDate}</Text>
+        <Text style={[styles.detailText, { color: theme.textSecondary }]}>{item.bookingTime}</Text>
+        <Text style={[styles.detailText, { color: theme.textSecondary }]}>GHS {item.servicePrice}</Text>
         {item.staffName ? (
-          <Text style={[styles.detailText, { color: theme.textSecondary }]}>💈 {item.staffName}</Text>
+          <Text style={[styles.detailText, { color: theme.textSecondary }]}>{item.staffName}</Text>
         ) : null}
         {item.loyaltyDiscountPercent ? (
           <Text style={[styles.detailText, { color: theme.accent, fontWeight: '700' }]}>
-            🎁 {t('loyalty.rewardLine', { percent: item.loyaltyDiscountPercent, price: item.finalPrice })}
+            {t('loyalty.rewardLine', { percent: item.loyaltyDiscountPercent, price: item.finalPrice })}
           </Text>
         ) : null}
         {item.paymentStatus === 'PAID' && (
           <Text style={styles.paidLine}>
-            ✅ Paid GHS {item.amountPaid} · {formatMethod(item.paymentMethod)}
+            Paid GHS {item.amountPaid} · {formatMethod(item.paymentMethod)}
           </Text>
         )}
       </View>
@@ -194,10 +198,10 @@ export default function OwnerBookingsScreen() {
             style={[styles.confirmBtn, { backgroundColor: theme.accentLight, borderColor: '#4CAF50' }]}
             onPress={() => confirmBooking(item.id)}
           >
-            <Text style={styles.confirmBtnText}>✓ Confirm</Text>
+            <Text style={styles.confirmBtnText}>Confirm</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.cancelBtn} onPress={() => cancelBooking(item.id)}>
-            <Text style={styles.cancelBtnText}>✕ Cancel</Text>
+            <Text style={styles.cancelBtnText}>Cancel</Text>
           </TouchableOpacity>
         </View>
       )}
@@ -209,7 +213,7 @@ export default function OwnerBookingsScreen() {
               style={[styles.payBtn, { backgroundColor: theme.accentLight }]}
               onPress={() => setPayingFor(item)}
             >
-              <Text style={styles.payBtnText}>💵 Mark Paid</Text>
+              <Text style={styles.payBtnText}>Mark Paid</Text>
             </TouchableOpacity>
           )}
           <TouchableOpacity style={styles.cancelBtn} onPress={() => cancelBooking(item.id)}>
@@ -224,7 +228,7 @@ export default function OwnerBookingsScreen() {
           style={[styles.payBtn, { backgroundColor: theme.accentLight }]}
           onPress={() => setPayingFor(item)}
         >
-          <Text style={styles.payBtnText}>💵 Mark Paid</Text>
+          <Text style={styles.payBtnText}>Mark Paid</Text>
         </TouchableOpacity>
       )}
 
@@ -269,7 +273,7 @@ export default function OwnerBookingsScreen() {
       </View>
 
       {loading ? (
-        <ActivityIndicator color={theme.accent} size="large" style={{ marginTop: 60 }} />
+        <Skeleton kind="cards" />
       ) : (
         <FlatList
           data={getActiveData()}
@@ -301,7 +305,7 @@ export default function OwnerBookingsScreen() {
           <Text style={[styles.sheetTitle, { color: theme.text }]}>Record Payment</Text>
           <Text style={[styles.sheetSub, { color: theme.textSecondary }]}>
             GHS {payingFor?.finalPrice ?? payingFor?.servicePrice} for {payingFor?.serviceName}
-            {payingFor?.loyaltyDiscountPercent ? ` (🎁 ${t('loyalty.percentOff', { percent: payingFor.loyaltyDiscountPercent })})` : ''}
+            {payingFor?.loyaltyDiscountPercent ? ` (${t('loyalty.percentOff', { percent: payingFor.loyaltyDiscountPercent })})` : ''}
           </Text>
           <Text style={[styles.sheetSub, { color: theme.textSecondary, marginBottom: 16 }]}>
             How did {payingFor?.customerName} pay?
@@ -317,7 +321,7 @@ export default function OwnerBookingsScreen() {
                 onPress={() => recordPayment(method.key)}
               >
                 <Text style={[styles.methodText, { color: theme.text }]}>
-                  {method.icon}  {method.label}
+                  {method.label}
                 </Text>
               </TouchableOpacity>
             ))
@@ -336,9 +340,9 @@ export default function OwnerBookingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 20, paddingTop: 16 },
-  title: { fontSize: 24, fontWeight: '900' },
+  title: { fontSize: 24, fontFamily: FONTS.heading },
   deleteAllBtn: { color: '#f44336', fontSize: 13, fontWeight: '600' },
   tabRow: { flexDirection: 'row', borderBottomWidth: 1 },
   tab: { flex: 1, padding: 12, alignItems: 'center' },
@@ -367,7 +371,7 @@ const styles = StyleSheet.create({
     position: 'absolute', left: 20, right: 20, top: '28%',
     borderRadius: 20, padding: 24,
   },
-  sheetTitle: { fontSize: 19, fontWeight: '800', marginBottom: 10 },
+  sheetTitle: { fontSize: 19, fontFamily: FONTS.heading, marginBottom: 10 },
   sheetSub: { fontSize: 14, lineHeight: 20 },
   methodBtn: {
     borderRadius: 12, borderWidth: 1, paddingVertical: 15,

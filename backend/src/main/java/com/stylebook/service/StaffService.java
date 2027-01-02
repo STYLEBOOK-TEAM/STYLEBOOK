@@ -26,9 +26,13 @@ public class StaffService {
     private final ShopRepository shopRepository;
     private final UserRepository userRepository;
 
-    public List<StaffDTO.StaffResponse> getShopStaff(UUID shopId) {
+    public List<StaffDTO.StaffResponse> getShopStaff(UUID shopId, UUID currentUserId) {
         Shop shop = shopRepository.findById(shopId)
                 .orElseThrow(() -> new RuntimeException("Shop not found"));
+        // Same message as a missing shop, so ids of hidden shops can't be probed.
+        if (!shop.isVisibleTo(currentUserId)) {
+            throw new RuntimeException("Shop not found");
+        }
         return toResponses(staffRepository.findByShopAndActiveTrueOrderByNameAsc(shop));
     }
 

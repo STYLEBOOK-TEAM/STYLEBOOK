@@ -48,6 +48,9 @@ public class Shop {
 
     private String coverImageUrl;
 
+    // Small square picture shown in round avatars (feed, lists, map). Separate from the cover photo.
+    private String logoUrl;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     @Builder.Default
@@ -100,6 +103,15 @@ public class Shop {
     @Transient
     public boolean isPubliclyVisible() {
         return isActive && (approvalStatus == null || "APPROVED".equals(approvalStatus));
+    }
+
+    /**
+     * Whether this person may open the shop. Shops that are pending, rejected or hidden are
+     * only visible to their own owner. {@code userId} is null for someone not signed in.
+     */
+    @Transient
+    public boolean isVisibleTo(UUID userId) {
+        return isPubliclyVisible() || (userId != null && userId.equals(owner.getId()));
     }
 
     @Transient

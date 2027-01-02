@@ -1,12 +1,21 @@
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet,
-  FlatList, ActivityIndicator, RefreshControl, TextInput,
-  KeyboardAvoidingView, Platform, Modal, Image,
+  FlatList,RefreshControl, TextInput,
+  Platform, Image, Alert,
 } from 'react-native';
 import { postsAPI } from '../../services/api';
 import { useTheme } from '../../context/ThemeContext';
 import ThemedScreen from '../../components/ThemedScreen';
+import ShopAvatar from '../../components/ShopAvatar';
+import BottomSheet from '../../components/BottomSheet';
+import Ionicons from '@expo/vector-icons/Ionicons';
+
+import { createInstantToggle } from '../../utils/instantToggle';
+import { FONTS } from '../../theme/fonts';
+import { createStyles } from '../../theme/responsive';
+import Skeleton from '../../components/Skeleton';
+const sendLike = createInstantToggle(async (id) => (await postsAPI.toggleLike(id)).data.likedByMe);
 
 export default function FeedScreen({ navigation }: any) {
   const { theme } = useTheme();
@@ -32,12 +41,15 @@ export default function FeedScreen({ navigation }: any) {
     }
   };
 
-  const toggleLike = async (postId: string) => {
+  const toggleLike = async (post: any) => {
+    const show = (liked: boolean) => setPosts((prev: any) => prev.map((p: any) => (
+      p.id !== post.id || p.likedByMe === liked ? p
+        : { ...p, likedByMe: liked, likeCount: Math.max(0, p.likeCount + (liked ? 1 : -1)) }
+    )));
     try {
-      const response = await postsAPI.toggleLike(postId);
-      setPosts((prev: any) => prev.map((p: any) => p.id === postId ? response.data : p));
+      await sendLike(post.id, post.likedByMe, show);
     } catch (error) {
-      console.error(error);
+      Alert.alert('Not saved', "Couldn't save your like. Check your connection and try again.");
     }
   };
 
@@ -71,13 +83,7 @@ export default function FeedScreen({ navigation }: any) {
         style={styles.postHeader}
         onPress={() => navigation.navigate('ShopProfile', { shopId: item.shopId })}
       >
-        <View style={[styles.avatar, { backgroundColor: theme.surfaceSecondary }]}>
-          <Text style={styles.avatarText}>
-            {item.shopCategory === 'BARBERSHOP' ? '✂️' :
-             item.shopCategory === 'SALON' ? '💇' :
-             item.shopCategory === 'SPA' ? '🧖' : '💅'}
-          </Text>
-        </View>
+        <ShopAvatar name={item.shopName} logoUrl={item.shopLogo} coverUrl={item.shopCoverImage} size={40} />
         <View>
           <Text style={[styles.shopName, { color: theme.text }]}>{item.shopName}</Text>
           <Text style={[styles.postTime, { color: theme.textTertiary }]}>
@@ -95,7 +101,7 @@ export default function FeedScreen({ navigation }: any) {
         />
       ) : (
         <View style={[styles.postImagePlaceholder, { backgroundColor: theme.surfaceSecondary }]}>
-          <Text style={styles.postImageText}>🖼️</Text>
+          <Ionicons name="image-outline" size={56} color={theme.textTertiary} />
           <Text style={[styles.postImageSubtext, { color: theme.textTertiary }]}>
             Photo by {item.shopName}
           </Text>
@@ -104,13 +110,17 @@ export default function FeedScreen({ navigation }: any) {
 
       {/* Actions */}
       <View style={styles.postActions}>
-        <TouchableOpacity style={styles.actionBtn} onPress={() => toggleLike(item.id)}>
-          <Text style={styles.actionBtnText}>
-            {item.likedByMe ? '❤️' : '🤍'} {item.likeCount}
-          </Text>
+        <TouchableOpacity style={styles.actionBtn} onPress={() => toggleLike(item)} hitSlop={10} accessibilityRole="button" accessibilityLabel={item.likedByMe ? 'Unlike' : 'Like'}>
+          <Ionicons
+            name={item.likedByMe ? 'heart' : 'heart-outline'}
+            size={22}
+            color={item.likedByMe ? '#D93B4A' : theme.text}
+          />
+          <Text style={[styles.actionBtnText, { color: theme.text }]}>{item.likeCount}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.actionBtn} onPress={() => openComments(item)}>
-          <Text style={styles.actionBtnText}>💬 {item.commentCount}</Text>
+          <Ionicons name="chatbubble-outline" size={20} color={theme.text} />
+          <Text style={[styles.actionBtnText, { color: theme.text }]}>{item.commentCount}</Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={[styles.bookBtn, { backgroundColor: theme.accent }]}
@@ -142,12 +152,12 @@ export default function FeedScreen({ navigation }: any) {
     <ThemedScreen>
       <View style={[styles.header, { borderBottomColor: theme.border }]}>
         <Text style={[styles.title, { color: theme.text }]}>
-          STYLE<Text style={{ color: theme.accent }}>FEED</Text>
+          Feed
         </Text>
       </View>
 
       {loading ? (
-        <ActivityIndicator color={theme.accent} size="large" style={{ marginTop: 60 }} />
+        <Skeleton kind="posts" />
       ) : (
         <FlatList
           data={posts}
@@ -172,16 +182,16 @@ export default function FeedScreen({ navigation }: any) {
       )}
 
       {/* Comments Modal */}
-      <Modal visible={commentModal} animationType="slide" transparent>
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          style={styles.modalOverlay}
-        >
-          <View style={[styles.modalContent, { backgroundColor: theme.surface }]}>
+      <BottomSheet
+        visible={commentModal}
+        onClose={() => setCommentModal(false)}
+        scroll={false}
+        sheetStyle={[styles.modalContent, { backgroundColor: theme.surface }]}
+      >
             <View style={styles.modalHeader}>
               <Text style={[styles.modalTitle, { color: theme.text }]}>Comments</Text>
               <TouchableOpacity onPress={() => setCommentModal(false)}>
-                <Text style={[styles.modalClose, { color: theme.textSecondary }]}>✕</Text>
+                <Ionicons name="close" size={22} color={theme.textSecondary} />
               </TouchableOpacity>
             </View>
 
@@ -220,20 +230,16 @@ export default function FeedScreen({ navigation }: any) {
                 <Text style={styles.sendBtnText}>Send</Text>
               </TouchableOpacity>
             </View>
-          </View>
-        </KeyboardAvoidingView>
-      </Modal>
+      </BottomSheet>
     </ThemedScreen>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles({
   header: { padding: 20, paddingTop: 16, paddingBottom: 8, borderBottomWidth: 1 },
-  title: { fontSize: 24, fontWeight: '900', letterSpacing: 2 },
+  title: { fontSize: 28, fontFamily: FONTS.heading },
   postCard: { borderBottomWidth: 1, marginBottom: 4 },
   postHeader: { flexDirection: 'row', alignItems: 'center', padding: 16, gap: 12 },
-  avatar: { width: 40, height: 40, borderRadius: 20, justifyContent: 'center', alignItems: 'center' },
-  avatarText: { fontSize: 20 },
   shopName: { fontWeight: '700', fontSize: 14 },
   postTime: { fontSize: 12 },
   postImage: { width: '100%', aspectRatio: 1 },
@@ -241,13 +247,12 @@ const styles = StyleSheet.create({
     width: '100%', aspectRatio: 1,
     justifyContent: 'center', alignItems: 'center',
   },
-  postImageText: { fontSize: 64 },
   postImageSubtext: { fontSize: 12, marginTop: 8 },
   postActions: { flexDirection: 'row', alignItems: 'center', padding: 12, gap: 16 },
   actionBtn: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   actionBtnText: { fontSize: 15 },
   bookBtn: { marginLeft: 'auto', borderRadius: 8, paddingHorizontal: 14, paddingVertical: 6 },
-  bookBtnText: { color: '#000', fontWeight: '700', fontSize: 13 },
+  bookBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 13 },
   captionRow: { flexDirection: 'row', paddingHorizontal: 16, paddingBottom: 8, flexWrap: 'wrap' },
   captionShop: { fontWeight: '700', fontSize: 13 },
   caption: { fontSize: 13 },
@@ -258,9 +263,9 @@ const styles = StyleSheet.create({
   emptyText: { fontSize: 18, fontWeight: '700' },
   emptySubtext: { fontSize: 14, marginTop: 8 },
   modalOverlay: { flex: 1, justifyContent: 'flex-end' },
-  modalContent: { borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '80%' },
+  modalContent: { borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '80%', padding: 0 },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 20 },
-  modalTitle: { fontSize: 18, fontWeight: '700' },
+  modalTitle: { fontSize: 18, fontFamily: FONTS.heading },
   modalClose: { fontSize: 18 },
   commentsList: { maxHeight: 400, paddingHorizontal: 20 },
   commentItem: { paddingVertical: 12, borderBottomWidth: 1 },
@@ -271,5 +276,5 @@ const styles = StyleSheet.create({
   commentInputRow: { flexDirection: 'row', padding: 16, gap: 8, borderTopWidth: 1 },
   commentInput: { flex: 1, borderRadius: 20, paddingHorizontal: 16, paddingVertical: 10, fontSize: 14 },
   sendBtn: { borderRadius: 20, paddingHorizontal: 16, justifyContent: 'center' },
-  sendBtnText: { color: '#000', fontWeight: '700' },
+  sendBtnText: { color: '#FFFFFF', fontWeight: '700' },
 });

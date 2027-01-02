@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { notificationsAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { createStyles } from '../theme/responsive';
 
 /** How often the badge re-checks for new notifications while the screen is mounted. */
 const POLL_INTERVAL_MS = 30000;
@@ -184,7 +185,7 @@ const NotificationBell = ({ navigation }: { navigation?: any }) => {
   );
 };
 
-const styles = StyleSheet.create({
+const styles = createStyles({
   wrapper: { position: 'relative' },
   bellButton: { padding: 8, position: 'relative' },
   badge: { position: 'absolute', top: 2, right: 2, backgroundColor: '#ef4444', borderRadius: 999, minWidth: 18, height: 18, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 4 },
@@ -196,7 +197,7 @@ const styles = StyleSheet.create({
   markAll: { color: '#2563eb', fontWeight: '600' },
   emptyState: { paddingVertical: 24, alignItems: 'center' },
   emptyText: { color: '#6b7280' },
-  sectionTitle: { fontSize: 12, fontWeight: '700', color: '#6b7280', marginTop: 8, marginBottom: 4, textTransform: 'uppercase' },
+  sectionTitle: { fontSize: 12, fontWeight: '700', color: '#6b7280', marginTop: 8, marginBottom: 4 },
   item: { flexDirection: 'row', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#f3f4f6' },
   unreadItem: { backgroundColor: '#f8fafc' },
   iconWrap: { width: 32, height: 32, borderRadius: 16, backgroundColor: '#eff6ff', justifyContent: 'center', alignItems: 'center', marginRight: 8 },

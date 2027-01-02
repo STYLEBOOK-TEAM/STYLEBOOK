@@ -1,5 +1,6 @@
 package com.stylebook.controller;
 
+import jakarta.validation.Valid;
 import com.stylebook.dto.LoyaltyDTO;
 import com.stylebook.dto.ShopDTO;
 import com.stylebook.service.LoyaltyService;
@@ -30,7 +31,7 @@ public class LoyaltyController {
 
     @PutMapping("/api/loyalty/my-shop")
     public ResponseEntity<ShopDTO.ShopResponse> updateOffer(
-            @RequestBody LoyaltyDTO.UpdateLoyaltyRequest request,
+            @Valid @RequestBody LoyaltyDTO.UpdateLoyaltyRequest request,
             Authentication authentication) {
         return ResponseEntity.ok(loyaltyService.updateOffer((UUID) authentication.getPrincipal(), request));
     }

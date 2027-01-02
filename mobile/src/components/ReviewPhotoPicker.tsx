@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, Image, StyleSheet, ActivityIndicator, Alert } from 'react-native';
-import * as ImagePicker from 'expo-image-picker';
+import { usePhotoPicker } from './PhotoPicker';
 import { Ionicons } from '@expo/vector-icons';
 import { reviewsAPI } from '../services/api';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
+import { createStyles } from '../theme/responsive';
 
 /**
  * "Add a photo of your look" for a review. The photo is uploaded as soon as it's picked,
@@ -23,31 +24,29 @@ export default function ReviewPhotoPicker({
   const [localUri, setLocalUri] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
 
-  const pick = async () => {
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.7,
-    });
-    if (result.canceled) return;
-
-    const uri = result.assets[0].uri;
-    setLocalUri(uri);
-    setUploading(true);
-    try {
-      const formData = new FormData();
-      formData.append('file', { uri, type: 'image/jpeg', name: 'review.jpg' } as any);
-      const response = await reviewsAPI.uploadImage(formData);
-      onChange(String(response.data));
-    } catch (error: any) {
-      Alert.alert(t('common.error'), error.response?.data?.error || t('review.photoFailed'));
-      setLocalUri(null);
-      onChange(null);
-    } finally {
-      setUploading(false);
-    }
-  };
+  // Pick and crop, confirm in a preview, then upload. Nothing is uploaded until "Use this photo".
+  const photoPicker = usePhotoPicker({
+    aspect: [1, 1],
+    quality: 0.7,
+    title: t('review.photoConfirmTitle'),
+    help: t('review.photoConfirmHelp'),
+    onConfirm: async (uri) => {
+      setUploading(true);
+      try {
+        const formData = new FormData();
+        formData.append('file', { uri, type: 'image/jpeg', name: 'review.jpg' } as any);
+        const response = await reviewsAPI.uploadImage(formData);
+        setLocalUri(uri);
+        onChange(String(response.data));
+      } catch (error: any) {
+        Alert.alert(t('common.error'), error.response?.data?.error || t('review.photoFailed'));
+        throw error;
+      } finally {
+        setUploading(false);
+      }
+    },
+  });
+  const pick = photoPicker.pick;
 
   const remove = () => {
     setLocalUri(null);
@@ -58,10 +57,13 @@ export default function ReviewPhotoPicker({
 
   if (!preview) {
     return (
-      <TouchableOpacity style={[styles.addBtn, { borderColor: theme.border }]} onPress={pick}>
-        <Ionicons name="camera-outline" size={18} color={theme.accent} />
-        <Text style={[styles.addText, { color: theme.accent }]}>{t('review.addPhoto')}</Text>
-      </TouchableOpacity>
+      <>
+        <TouchableOpacity style={[styles.addBtn, { borderColor: theme.border }]} onPress={pick}>
+          <Ionicons name="camera-outline" size={18} color={theme.accent} />
+          <Text style={[styles.addText, { color: theme.accent }]}>{t('review.addPhoto')}</Text>
+        </TouchableOpacity>
+        {photoPicker.modal}
+      </>
     );
   }
 
@@ -90,11 +92,12 @@ export default function ReviewPhotoPicker({
           </View>
         )}
       </View>
+      {photoPicker.modal}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles({
   addBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
     borderWidth: 1, borderStyle: 'dashed', borderRadius: 10, padding: 12, marginBottom: 12,
