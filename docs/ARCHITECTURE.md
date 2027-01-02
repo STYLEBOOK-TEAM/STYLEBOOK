@@ -484,7 +484,7 @@ PATCH  /api/notifications/mark-all-read DELETE /api/notifications/devices
 
 The backend ships as a multi-stage Docker build: Maven + Temurin 17 to build the jar, then a
 JRE-only image to run it. `server.port=${PORT:8080}` picks up Render's injected port. Render
-deploys the `demo-release` branch with the `demo` profile (see `render.yaml`). The database is a
+deploys the `main` branch with the `demo` profile (see `render.yaml`). The database is a
 free Neon PostgreSQL given as `DATABASE_URL`; without it the demo falls back to a built-in H2
 file that is lost on every restart.
 

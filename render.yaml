@@ -1,6 +1,6 @@
 # Render Blueprint: the free online DEMO copy of the StyleBook backend.
 # In Render: New > Blueprint > pick this repository. Render reads this file and builds
-# backend/Dockerfile from the demo-release branch.
+# backend/Dockerfile from the main branch.
 #
 # It runs the "demo" profile: the demo shops and demo accounts (password: the DEMO_PASSWORD setting).
 # Add DATABASE_URL (a free Neon PostgreSQL connection string) in the service's Environment
@@ -10,6 +10,7 @@ services:
   - type: web
     name: stylebook-demo
     runtime: docker
+    branch: main
     plan: free
     rootDir: backend
     dockerfilePath: ./Dockerfile

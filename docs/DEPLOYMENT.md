@@ -5,7 +5,7 @@ update.
 
 | Part | Where | Cost |
 |---|---|---|
-| Backend (Spring Boot, Docker) | Render, service `stylebook-demo`, deployed from the `demo-release` branch | Free |
+| Backend (Spring Boot, Docker) | Render, service `stylebook-demo`, deployed from the `main` branch | Free |
 | Database | Neon PostgreSQL | Free |
 | Email | Brevo | Free |
 | Android app | EAS Build (Expo), installable APK | Free |
@@ -17,12 +17,17 @@ Double-click **`tools\update-and-build.bat`**. It:
 
 1. tidies the folder,
 2. installs the app's libraries,
-3. saves everything to GitHub (your current branch and `demo-release`),
+3. saves any changes you made on this computer to a new branch on GitHub, and prints a link to
+   add them to `main`,
 4. builds a new APK and prints its download link.
 
-Render sees the new `demo-release` commit and redeploys the backend by itself (5-10 minutes).
-Open the link on your phone and install the APK over the old one. Everything the script prints
-is also saved in `tools\last-update.log`.
+`main` only takes changes through a pull request, so open that link, wait for the tests to pass
+and choose **Merge**. Render then redeploys the backend by itself (5-10 minutes).
+
+Open the APK's download link on your phone and install it over the old one. Everything the script
+prints is also saved in `tools\last-update.log`.
+
+To get the newest code onto a computer: `git pull --ff-only origin main`.
 
 If you only need a new APK pointing at a different server address, use `tools\build-apk.bat`.
 

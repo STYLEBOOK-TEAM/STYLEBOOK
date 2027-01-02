@@ -3,8 +3,8 @@
 
     1. Tidies the folder (removes old files that are no longer used).
     2. Installs the app's libraries (adds any new ones to package-lock.json).
-    3. Saves everything to GitHub: your current branch and the "demo-release" branch, which
-       Render deploys automatically.
+    3. Saves any changes made on this computer to a new branch on GitHub, and prints a link to
+       add them to "main", which Render deploys automatically.
     4. Builds a new Android APK with EAS (Expo's cloud build) and prints the download link.
 
   Everything it prints is also saved to tools\last-update.log.
@@ -60,22 +60,33 @@ if ($npmExit -ne 0) {
 Write-Host ''
 Write-Host '== 3. Save to GitHub' -ForegroundColor Yellow
 Set-Location $root
-$branch = (git rev-parse --abbrev-ref HEAD).Trim()
-Write-Host "Branch: $branch"
 # Files the Claude app saves here are not part of the app: keep them off GitHub.
 git rm -r --cached --quiet --ignore-unmatch 'Claude outputs' 2>$null | Out-Null
 git add -A
-git commit -m "StyleBook update: green brand colours, real Ghanaian demo shops, logins kept across restarts, tidier folder and docs" | Out-Host
-cmd /c "git push origin HEAD 2>&1" | Out-Host
-Write-Host "PUSH_BRANCH_EXIT=$LASTEXITCODE"
-cmd /c "git push origin HEAD:refs/heads/demo-release 2>&1" | Out-Host
-$pushDemo = $LASTEXITCODE
-Write-Host "PUSH_DEMO_EXIT=$pushDemo"
-if ($pushDemo -ne 0) {
-    Write-Host 'The push did not go through. If a GitHub sign-in window appeared, finish it and run this again.' -ForegroundColor Red
+cmd /c "git fetch origin main 2>&1" | Out-Host
+if ($LASTEXITCODE -ne 0) {
+    Write-Host 'GitHub could not be reached. Check the internet connection and run this again.' -ForegroundColor Red
     Stop-Transcript | Out-Null; Read-Host 'Press Enter to close'; exit 1
 }
-Write-Host 'Saved to GitHub. Render will now redeploy the backend by itself (about 5-10 minutes).' -ForegroundColor Green
+git diff --cached --quiet
+if ($LASTEXITCODE -ne 0) {
+    git commit -m "StyleBook update from the laptop" | Out-Host
+}
+$new = (git rev-list --count FETCH_HEAD..HEAD)
+if ([int]$new -eq 0) {
+    Write-Host 'Nothing new to save: this computer has no changes that are not in main.' -ForegroundColor Green
+} else {
+    $branch = 'update/' + (Get-Date -Format 'yyyy-MM-dd-HHmm')
+    cmd /c "git push origin HEAD:refs/heads/$branch 2>&1" | Out-Host
+    $push = $LASTEXITCODE
+    Write-Host "PUSH_EXIT=$push"
+    if ($push -ne 0) {
+        Write-Host 'The push did not go through. If a GitHub sign-in window appeared, finish it and run this again.' -ForegroundColor Red
+        Stop-Transcript | Out-Null; Read-Host 'Press Enter to close'; exit 1
+    }
+    Write-Host 'Saved to GitHub. To add it to main and the online demo, open this link, create the pull request and merge it:' -ForegroundColor Green
+    Write-Host "https://github.com/STYLEBOOK-TEAM/STYLEBOOK/compare/main...$($branch)?expand=1"
+}
 
 Write-Host ''
 Write-Host '== 4. Build the APK' -ForegroundColor Yellow
