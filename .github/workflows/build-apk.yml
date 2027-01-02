@@ -1,0 +1,45 @@
+name: Build the Android app
+
+# A button instead of Command Prompt: Actions > Build the Android app > Run workflow.
+# Expo builds the APK in its cloud, signed with the same key as before, so it installs over the
+# old app. Needs one secret, EXPO_TOKEN (see docs/DEPLOYMENT.md).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: build-apk  # one at a time, so a double tap doesn't use up two of the free builds
+
+jobs:
+  apk:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: mobile
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    steps:
+      - name: Check the Expo token is there
+        working-directory: .
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::Add the EXPO_TOKEN secret first: repository Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm ci --include=dev
+      - name: Build
+        run: |
+          npx --yes eas-cli@latest build --platform android --profile preview --non-interactive --json > "$RUNNER_TEMP/build.json"
+          node -e '
+            const b = [].concat(JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")))[0];
+            const link = b.artifacts && (b.artifacts.applicationArchiveUrl || b.artifacts.buildUrl);
+            if (!link) { console.error("No APK link in the answer from Expo. Status: " + b.status); process.exit(1); }
+            require("fs").appendFileSync(process.env.GITHUB_STEP_SUMMARY, "## The app is ready\n\nOpen this on your phone and install it over the old one:\n\n**[Download the APK](" + link + ")**\n");
+          ' "$RUNNER_TEMP/build.json"
